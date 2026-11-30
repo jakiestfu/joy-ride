@@ -224,6 +224,23 @@ if (typeof JoyRide.mount !== 'function' || EmbeddedJoyRide !== JoyRide ||
     { cwd: temp, env, stdio: 'pipe' },
   );
   const bundledEntry = join(temp, 'consumer-runtime.js');
+  // Loading the initial API misses CommonJS externals used only by the lazy menu.
+  // Node's ESM environment, like a browser, has no global require function.
+  execFileSync(
+    process.execPath,
+    [
+      '--input-type=module',
+      '-e',
+      `import { readdirSync } from 'node:fs';
+import { pathToFileURL } from 'node:url';
+import { resolve } from 'node:path';
+const directory = resolve('node_modules/@joy-ride/joy-ride/npm-chunks');
+const menu = readdirSync(directory).find(name => /^vehicle-popover-.*\\.js$/.test(name));
+if (!menu) throw new Error('The installed npm package has no lazy vehicle menu');
+await import(pathToFileURL(resolve(directory, menu)).href);`,
+    ],
+    { cwd: temp, env, stdio: 'pipe' },
+  );
   await writeFile(
     bundledEntry,
     `import JoyRide from '@joy-ride/joy-ride';

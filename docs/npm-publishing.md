@@ -6,6 +6,8 @@ The npm exports resolve to `npm.js`, `npm-embed.js`, and `npm-bookmarklet.js`, w
 
 The npm build disables Vite's JavaScript module preloading. The consuming bundler owns chunk URLs and preloading; Vite's relative dependency links otherwise resolve to `file://ROOT` module URLs in Turbopack development mode. Package verification rejects those Vite preload dependency maps in npm entrypoints and chunks. The standalone CDN build keeps its browser preloading.
 
+React externals are owned by `esmExternalRequirePlugin`, which also converts bundled CommonJS UI dependencies to ESM peer imports. A top-level `external` rule for React would bypass that conversion and leave browser-incompatible runtime `require` calls in the lazy menu. Package verification imports that menu without a global `require` to check this integration.
+
 ## Release through GitHub
 
 1. Update the version in the root `package.json`.

@@ -1,10 +1,17 @@
 import { defineConfig, type UserConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
+import { esmExternalRequirePlugin } from 'rolldown/plugins';
 import { brotliChunkBudget, runtimeCodeSplitting } from '../../scripts/build-chunks.ts';
 
 export default defineConfig(({ mode }): UserConfig => ({
-  plugins: [react(), tailwindcss(), brotliChunkBudget()],
+  plugins: [
+    react(),
+    tailwindcss(),
+    // CommonJS UI dependencies must import the host React runtime through ESM too.
+    mode === 'package' && esmExternalRequirePlugin({ external: [/^react(?:-dom)?(?:\/|$)/] }),
+    brotliChunkBudget(),
+  ],
   define: { 'process.env.NODE_ENV': JSON.stringify('production') },
   base: './',
   build: {
@@ -16,7 +23,6 @@ export default defineConfig(({ mode }): UserConfig => ({
     modulePreload: mode === 'package' ? false : undefined,
     rollupOptions: {
       preserveEntrySignatures: 'strict',
-      external: mode === 'package' ? /^react(?:-dom)?(?:\/|$)/ : undefined,
       input:
         mode === 'package'
           ? {
