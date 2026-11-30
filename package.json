@@ -1,7 +1,7 @@
 {
   "name": "@joy-ride/joy-ride",
   "private": false,
-  "version": "0.24.3",
+  "version": "0.24.4",
   "description": "Drive through any website with cars, tire marks, liquids, fire, and breakable artwork.",
   "type": "module",
   "repository": {
@@ -23,24 +23,34 @@
     "*.d.ts",
     "embed-assets",
     "embed-chunks",
+    "npm-chunks",
     "THIRD_PARTY_NOTICES.md",
     "LICENSE.md"
   ],
-  "sideEffects": true,
+  "sideEffects": [
+    "./embed.js",
+    "./npm-embed.js",
+    "./embed-chunks/**",
+    "./embed-assets/**"
+  ],
   "types": "./index.d.ts",
   "exports": {
     ".": {
       "types": "./index.d.ts",
-      "default": "./index.js"
+      "default": "./npm.js"
     },
     "./embed": {
       "types": "./index.d.ts",
-      "default": "./embed.js"
+      "default": "./npm-embed.js"
     },
     "./bookmarklet": {
       "types": "./bookmarklet.d.ts",
-      "default": "./bookmarklet.js"
+      "default": "./npm-bookmarklet.js"
     }
+  },
+  "peerDependencies": {
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
   },
   "scripts": {
     "dev": "pnpm --filter @joy-ride/site dev",

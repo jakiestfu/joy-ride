@@ -123,7 +123,7 @@ export function mount(input: MountOptions | PlaygroundConfiguration = {}): RideC
         stopThemeSync = syncShadowTheme(host, themeMode);
       }
       reactRoot.render(
-        <>
+        <Suspense fallback={null}>
           <JoyRide
             {...presentation.settings}
             ref={driveRef}
@@ -229,7 +229,7 @@ export function mount(input: MountOptions | PlaygroundConfiguration = {}): RideC
               />
             </Suspense>
           )}
-        </>,
+        </Suspense>,
       );
     };
     runtime.connect();

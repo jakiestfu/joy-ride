@@ -1,4 +1,4 @@
-import { type BrowserPresentation, type BrowserSession } from '@joy-ride/browser';
+import type { BrowserPresentation, BrowserSession } from '@joy-ride/browser';
 import { invokeHost } from '@joy-ride/game/engine';
 import { overlayZIndex } from '@joy-ride/game/rendering';
 import { InfoIcon, SpeakerHighIcon, SpeakerSlashIcon, XIcon } from '@phosphor-icons/react';

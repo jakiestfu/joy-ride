@@ -7,6 +7,9 @@ const files = await readdir(output);
 for (const required of [
   'index.js',
   'embed.js',
+  'npm.js',
+  'npm-embed.js',
+  'npm-bookmarklet.js',
   'bookmarklet.js',
   'index.d.ts',
   'bookmarklet.d.ts',
@@ -38,6 +41,7 @@ const manifest = Object.fromEntries(
     'sideEffects',
     'types',
     'exports',
+    'peerDependencies',
   ]
     .filter((key) => key in source)
     .map((key) => [key, source[key]]),

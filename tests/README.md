@@ -50,4 +50,4 @@ Add future scene recipes in `packages/ui/tests/browser/fixtures/scene-capture.ts
 
 Every site and embed production build enforces a 230 KB (230,000 bytes) Brotli limit per JavaScript chunk, measured from emitted minified code with Node's default Brotli compression (quality 11). Both builds share React vendor and rendering chunk boundaries; the pause menu and documentation remain deferred. `pnpm build:pages` also checks aggregate budgets: 900 KB gzip for embed JavaScript, 1.75 MB estimated transfer for non-audio embed files, and 700 KB gzip for the largest site chunk. Publish all adjacent chunks and assets together.
 
-`pnpm build:package` builds the npm package. `pnpm check:package` verifies it from an isolated install before publishing.
+`pnpm build:package` builds the standalone CDN files and the separate npm entrypoints with React 19 peers. `pnpm check:package` verifies the packed package from an isolated install, then rebundles a consumer and checks the 230 KB Brotli limit on its emitted chunks and its startup/session/renderer static import closures. It also rejects static startup imports of the session or renderer.

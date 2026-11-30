@@ -38,3 +38,5 @@ export { WebGLElectricity } from '../rendering/weapons/webgl-electricity';
 export type { ElectricityStyle } from '../rendering/weapons/webgl-electricity';
 
 export { applyRenderingSettings } from '../options/render-options';
+
+export { loadRenderer } from '../rendering/load-renderer';

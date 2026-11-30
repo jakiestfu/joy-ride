@@ -2,6 +2,8 @@
 
 The private `packages/embed` workspace builds `@joy-ride/joy-ride` into `packages/embed/dist/`. That directory is the published package: JavaScript entrypoints, types, styles, and assets sit at its root. Run the release commands below from the repository root.
 
+The npm exports resolve to `npm.js`, `npm-embed.js`, and `npm-bookmarklet.js`, with shared code in `npm-chunks/`. This build leaves React and React DOM external and declares React 19 peers. The separate `index.js`, `embed.js`, and `embed-chunks/` distribution bundles React for direct browser/CDN loading. Keep both distributions when publishing the package.
+
 ## Release through GitHub
 
 1. Update the version in the root `package.json`.
@@ -28,7 +30,7 @@ Your npm account needs permission to publish to `@joy-ride`. The publishing scri
 
 ## Check the package
 
-`pnpm build:package` prepares the distribution. `pnpm check:package` packs it and verifies imports, types, and bundling from an isolated install. Use `pnpm run publish:package` to release it; do not publish the repository root directly.
+`pnpm build:package` prepares both distributions. `pnpm check:package` packs them and verifies imports, types, React peers, and consumer rebundling from an isolated install. It checks a 230,000-byte Brotli limit for every consumer chunk and for the complete static import closures of the startup, browser session, and renderer. This catches a static vendor split being merged back into an oversized runtime by an application bundler. Use `pnpm run publish:package` to release it; do not publish the repository root directly.
 
 ## Check the published files
 

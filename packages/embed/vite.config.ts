@@ -1,29 +1,38 @@
-import { defineConfig } from 'vite';
+import { defineConfig, type UserConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
 import { brotliChunkBudget, runtimeCodeSplitting } from '../../scripts/build-chunks.ts';
 
-export default defineConfig({
+export default defineConfig(({ mode }): UserConfig => ({
   plugins: [react(), tailwindcss(), brotliChunkBudget()],
   define: { 'process.env.NODE_ENV': JSON.stringify('production') },
   base: './',
   build: {
     outDir: 'dist',
-    emptyOutDir: true,
+    emptyOutDir: mode !== 'package',
     assetsInlineLimit: 0,
     rollupOptions: {
       preserveEntrySignatures: 'strict',
-      input: {
-        index: 'src/index.tsx',
-        embed: 'src/startup/browser-entry.ts',
-        bookmarklet: 'src/startup/bookmarklet.ts',
-      },
+      external: mode === 'package' ? /^react(?:-dom)?(?:\/|$)/ : undefined,
+      input:
+        mode === 'package'
+          ? {
+              npm: 'src/index.tsx',
+              'npm-embed': 'src/startup/browser-entry.ts',
+              'npm-bookmarklet': 'src/startup/bookmarklet.ts',
+            }
+          : {
+              index: 'src/index.tsx',
+              embed: 'src/startup/browser-entry.ts',
+              bookmarklet: 'src/startup/bookmarklet.ts',
+            },
       output: {
-        codeSplitting: runtimeCodeSplitting,
+        codeSplitting: mode === 'package' ? true : runtimeCodeSplitting,
         entryFileNames: '[name].js',
-        chunkFileNames: 'embed-chunks/[name]-[hash].js',
+        chunkFileNames:
+          mode === 'package' ? 'npm-chunks/[name]-[hash].js' : 'embed-chunks/[name]-[hash].js',
         assetFileNames: 'embed-assets/[name]-[hash][extname]',
       },
     },
   },
-});
+}));

@@ -1,7 +1,9 @@
 import { execFileSync } from 'node:child_process';
-import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { cp, mkdtemp, readFile, realpath, rm, writeFile } from 'node:fs/promises';
+import { brotliCompressSync } from 'node:zlib';
+import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
-import { join, resolve } from 'node:path';
+import { dirname, join, resolve } from 'node:path';
 import process from 'node:process';
 import { rolldown } from 'rolldown';
 
@@ -18,6 +20,7 @@ interface InstalledManifest {
   devDependencies?: Record<string, string>;
   scripts?: Record<string, string>;
   packageManager?: string;
+  peerDependencies?: Record<string, string>;
   exports: Record<string, Record<string, string>>;
 }
 
@@ -43,6 +46,9 @@ try {
   for (const required of [
     'index.js',
     'embed.js',
+    'npm.js',
+    'npm-embed.js',
+    'npm-bookmarklet.js',
     'bookmarklet.js',
     'index.d.ts',
     'bookmarklet.d.ts',
@@ -56,6 +62,7 @@ try {
     if (
       !path.startsWith('embed-assets/') &&
       !path.startsWith('embed-chunks/') &&
+      !path.startsWith('npm-chunks/') &&
       !/^[\w-]+\.(?:js|d\.ts)$/.test(path) &&
       !['README.md', 'LICENSE.md', 'THIRD_PARTY_NOTICES.md', 'package.json'].includes(path)
     )
@@ -65,13 +72,29 @@ try {
   const tarball = join(temp, packed.filename);
   execFileSync(
     'npm',
-    ['install', '--offline', '--ignore-scripts', '--no-audit', '--no-fund', tarball],
+    [
+      'install',
+      '--offline',
+      '--ignore-scripts',
+      '--no-audit',
+      '--no-fund',
+      '--legacy-peer-deps',
+      tarball,
+    ],
     {
       cwd: temp,
       env,
       stdio: 'pipe',
     },
   );
+  // Supply an existing host's React installation without fetching anything from npm.
+  const hostRequire = createRequire(
+    await realpath(join(root, 'node_modules/react-dom/package.json')),
+  );
+  for (const dependency of ['react', 'react-dom', 'scheduler']) {
+    const source = dirname(hostRequire.resolve(`${dependency}/package.json`));
+    await cp(source, join(temp, 'node_modules', dependency), { recursive: true });
+  }
   const installed: InstalledManifest = JSON.parse(
     await readFile(join(temp, 'node_modules/@joy-ride/joy-ride/package.json'), 'utf8'),
   );
@@ -88,6 +111,11 @@ try {
     installed.packageManager
   )
     throw new Error('The public package must contain release metadata without workspace tooling');
+  if (
+    installed.peerDependencies?.react !== '^19.0.0' ||
+    installed.peerDependencies?.['react-dom'] !== '^19.0.0'
+  )
+    throw new Error('The npm entry must share the host React 19 runtime through peers');
   for (const entry of Object.values(installed.exports)) {
     for (const target of Object.values(entry)) {
       if (!paths.has(target.replace(/^\.\//, '')))
@@ -197,11 +225,56 @@ if (typeof JoyRide.mount !== 'function' || EmbeddedJoyRide !== JoyRide ||
 export const mount = JoyRide.mount;
 `,
   );
-  const bundle = await rolldown({ input: bundledEntry });
+  const bundle = await rolldown({
+    input: bundledEntry,
+    onwarn: (warning, warn) => {
+      if (warning.code !== 'MODULE_LEVEL_DIRECTIVE') warn(warning);
+    },
+    external: /^react(?:-dom)?(?:\/|$)/,
+  });
   try {
-    const result = await bundle.generate({ format: 'es' });
+    const result = await bundle.generate({ format: 'es', minify: true });
     if (!result.output.some((file) => file.type === 'chunk' && file.code.includes('mount')))
       throw new Error('A bundler could not import the package entry');
+    const chunks = new Map(
+      result.output.filter((file) => file.type === 'chunk').map((chunk) => [chunk.fileName, chunk]),
+    );
+    // Consumers may merge static imports, so check the complete startup and engine
+    // closures as well as every emitted chunk. Other async features can share loaded code.
+    for (const chunk of chunks.values()) {
+      const closure = new Set<string>();
+      const visit = (name: string) => {
+        if (closure.has(name) || !chunks.has(name)) return;
+        closure.add(name);
+        for (const dependency of chunks.get(name)!.imports) visit(dependency);
+      };
+      visit(chunk.fileName);
+      const bytes = brotliCompressSync(chunk.code).byteLength;
+      if (bytes > 230_000)
+        throw new Error(
+          `Consumer chunk ${chunk.fileName}: ${bytes} bytes Brotli exceeds 230000-byte budget`,
+        );
+      if (chunk.isEntry || /^(?:browser-session-core|renderer|JoyRideView)-/.test(chunk.fileName)) {
+        const source = [...closure].map((name) => chunks.get(name)!.code).join('\n');
+        const closureBytes = brotliCompressSync(source).byteLength;
+        if (closureBytes > 230_000)
+          throw new Error(
+            `Consumer static import closure ${chunk.fileName}: ${closureBytes} bytes Brotli exceeds 230000-byte budget`,
+          );
+        if (
+          chunk.isEntry &&
+          [...closure].some((name) => /^(?:browser-session-core|renderer)-/.test(name))
+        )
+          throw new Error('The startup chunk must not statically import the session or renderer');
+        console.log(
+          `Consumer ${chunk.fileName}: ${closureBytes} bytes Brotli including static imports`,
+        );
+      }
+    }
+    if (![...chunks.values()].some((chunk) => chunk.dynamicImports.length >= 2))
+      throw new Error(
+        'The runtime must preserve separate dynamic imports for session and rendering',
+      );
   } finally {
     await bundle.close();
   }

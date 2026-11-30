@@ -1,6 +1,6 @@
 {
   "name": "@joy-ride/game",
-  "version": "0.24.3",
+  "version": "0.24.4",
   "type": "module",
   "private": false,
   "dependencies": {
@@ -22,5 +22,6 @@
     "./intro": "./src/public/intro.ts",
     "./tutorial": "./src/public/tutorial.ts",
     "./debris": "./src/public/debris.ts"
-  }
+  },
+  "sideEffects": false
 }

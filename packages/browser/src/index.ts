@@ -1,6 +1,7 @@
 export { entryFromMarker, markedInitialArrival } from './vehicle/entry-marker';
 /** Framework-independent browser host. React presentation lives in @joy-ride/ui. */
 export { BrowserSession } from './session/browser-session';
+export { loadBrowserSession } from './session/load-session';
 export { sessionOptionDefaults } from './session/session-option-policy';
 export { vehicleReadout } from './vehicle/vehicle-readout';
 export { driveHereArrival } from './vehicle/vehicle-arrival';

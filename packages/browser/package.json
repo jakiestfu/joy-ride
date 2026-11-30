@@ -1,6 +1,6 @@
 {
   "name": "@joy-ride/browser",
-  "version": "0.24.3",
+  "version": "0.24.4",
   "type": "module",
   "private": false,
   "dependencies": {
@@ -8,6 +8,7 @@
   },
   "exports": {
     ".": "./src/index.ts",
-    "./lifecycle": "./src/browser-runtime.ts"
-  }
+    "./lifecycle": "./src/lifecycle.ts"
+  },
+  "sideEffects": false
 }

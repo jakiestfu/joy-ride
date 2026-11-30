@@ -1,6 +1,6 @@
 {
   "name": "@joy-ride/embed",
-  "version": "0.24.3",
+  "version": "0.24.4",
   "type": "module",
   "private": true,
   "dependencies": {
@@ -19,10 +19,13 @@
   },
   "scripts": {
     "build": "vite build && cd ../.. && vitest run --config vitest.build.config.ts",
-    "build:package": "vite build && node scripts/build-types.ts && node scripts/prepare-package.ts"
+    "build:package": "vite build && vite build --mode package && node scripts/build-types.ts && node scripts/prepare-package.ts"
   },
   "exports": {
     ".": "./src/index.tsx",
     "./bookmarklet": "./src/startup/bookmarklet.ts"
-  }
+  },
+  "sideEffects": [
+    "src/startup/browser-entry.ts"
+  ]
 }

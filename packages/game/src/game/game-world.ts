@@ -4,7 +4,7 @@ import { EngineAudio } from '../audio/engine-audio';
 import { sampleTireAudioContacts } from '../audio/tire-audio';
 import { clampVolume, documentProximity, vehicleProximity } from '../audio/proximity';
 import { EmptySceneGeometry, type SceneGeometry } from './scene-geometry';
-import { Renderer } from '../rendering/renderer';
+import type { Renderer } from '../rendering/renderer';
 import { recordDriveTiming } from '../rendering/performance';
 import { Odometer } from '../vehicle/odometer';
 import { flamethrowerProfile, type VehiclePreset } from '../vehicle/presets';

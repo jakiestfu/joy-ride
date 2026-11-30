@@ -70,6 +70,8 @@ The script starts automatically. Drive with **WASD** or the arrow keys, and clic
 npm install @joy-ride/joy-ride
 ```
 
+The npm package uses your app's React 19 and React DOM 19 through peer dependencies. Its browser session, renderer, and pause menu load through runtime imports so application bundlers can keep them in separate chunks. CDN scripts bundle their own React and work without an installed framework.
+
 ```ts
 import JoyRide from '@joy-ride/joy-ride';
 
