@@ -11,6 +11,9 @@ export default defineConfig(({ mode }): UserConfig => ({
     outDir: 'dist',
     emptyOutDir: mode !== 'package',
     assetsInlineLimit: 0,
+    // Host bundlers own npm chunk URLs. Vite's relative preload links resolve to
+    // file://ROOT module URLs in Turbopack development builds.
+    modulePreload: mode === 'package' ? false : undefined,
     rollupOptions: {
       preserveEntrySignatures: 'strict',
       external: mode === 'package' ? /^react(?:-dom)?(?:\/|$)/ : undefined,

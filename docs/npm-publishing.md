@@ -4,6 +4,8 @@ The private `packages/embed` workspace builds `@joy-ride/joy-ride` into `package
 
 The npm exports resolve to `npm.js`, `npm-embed.js`, and `npm-bookmarklet.js`, with shared code in `npm-chunks/`. This build leaves React and React DOM external and declares React 19 peers. The separate `index.js`, `embed.js`, and `embed-chunks/` distribution bundles React for direct browser/CDN loading. Keep both distributions when publishing the package.
 
+The npm build disables Vite's JavaScript module preloading. The consuming bundler owns chunk URLs and preloading; Vite's relative dependency links otherwise resolve to `file://ROOT` module URLs in Turbopack development mode. Package verification rejects those Vite preload dependency maps in npm entrypoints and chunks. The standalone CDN build keeps its browser preloading.
+
 ## Release through GitHub
 
 1. Update the version in the root `package.json`.

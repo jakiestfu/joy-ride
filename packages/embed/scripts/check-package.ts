@@ -59,6 +59,11 @@ try {
   if (![...paths].some((path) => path.startsWith('embed-assets/')))
     throw new Error('Packed package has no browser assets');
   for (const path of paths) {
+    if (path.startsWith('npm') && path.endsWith('.js')) {
+      const source = await readFile(join(packageRoot, path), 'utf8');
+      if (source.includes('__vite__mapDeps'))
+        throw new Error(`Vite's browser preload dependency map must not ship in npm chunk ${path}`);
+    }
     if (
       !path.startsWith('embed-assets/') &&
       !path.startsWith('embed-chunks/') &&

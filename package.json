@@ -1,7 +1,7 @@
 {
   "name": "@joy-ride/joy-ride",
   "private": false,
-  "version": "0.24.4",
+  "version": "0.24.5",
   "description": "Drive through any website with cars, tire marks, liquids, fire, and breakable artwork.",
   "type": "module",
   "repository": {
