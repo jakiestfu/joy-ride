@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Objectives review</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        min-height: 900px;
+        background: #17232d;
+        color: #edf4f8;
+        font: 15px system-ui;
+      }
+      header {
+        position: fixed;
+        left: 36px;
+        right: 36px;
+        top: 24px;
+      }
+      h1 {
+        margin: 0 0 14px;
+        font-size: 28px;
+      }
+      #goals {
+        display: flex;
+        gap: 12px;
+        flex-wrap: wrap;
+      }
+      #goals span {
+        padding: 10px 14px;
+        border: 1px solid #405364;
+        border-radius: 8px;
+      }
+      #goals span.done {
+        color: #73e5ba;
+        border-color: #3c9477;
+      }
+      button {
+        margin-top: 18px;
+        padding: 10px 18px;
+        color: white;
+        background: #315779;
+        border: 0;
+        border-radius: 6px;
+      }
+      .pickup {
+        position: fixed;
+        top: 282px;
+        width: 36px;
+        height: 36px;
+        border: 2px solid #5cafff;
+        border-radius: 50%;
+        color: #83c3ff;
+        text-align: center;
+        line-height: 32px;
+      }
+      .crate {
+        position: fixed;
+        top: 486px;
+        width: 28px;
+        height: 28px;
+        background: #c39662;
+        border: 2px solid #efca98;
+      }
+      .sign {
+        position: fixed;
+        top: 640px;
+        width: 54px;
+        height: 64px;
+        color: #dfecf8;
+        font: bold 58px/64px system-ui;
+      }
+      .fuel {
+        position: fixed;
+        top: 650px;
+        width: 50px;
+        height: 50px;
+        background: #cc934e;
+        border-radius: 5px;
+      }
+      .stop {
+        position: fixed;
+        top: 450px;
+        width: 140px;
+        height: 100px;
+        border: 1px dashed #6d99b8;
+        color: #6d99b8;
+        text-align: center;
+      }
+      #canvas {
+        position: fixed;
+        inset: 0;
+        width: 100vw;
+        height: 100vh;
+        pointer-events: none;
+      }
+      #spawn {
+        position: fixed;
+        left: 99px;
+        top: 299px;
+        width: 1px;
+        height: 1px;
+      }
+    </style>
+  </head>
+  <body>
+    <header data-jr-ui>
+      <h1>Objectives <output data-jr-hud="points">0</output> points</h1>
+      <div id="goals">
+        <span
+          data-jr-objective="collect-display"
+          data-jr-objective-type="collect"
+          data-jr-objective-count="3"
+          id="goal-collect-display"
+          >Collect 0 / 3</span
+        >
+        <span id="goal-crush">Crush 0 / 2</span><span id="goal-break">Break 0 / 2</span>
+        <span id="goal-ignite">Ignite 0 / 2</span><span id="goal-score">Score 0 / 100</span>
+        <span id="goal-delivery">Stops 0 / 2</span>
+      </div>
+      <button id="run">Run objectives demo</button>
+    </header>
+    <div id="spawn"></div>
+    <span
+      class="pickup"
+      style="left: 282px"
+      data-jr-id="pickup-a"
+      data-jr-trigger="pickup"
+      data-jr-points="10"
+      data-jr-pickup-effect-color="#349dff"
+      >✦</span
+    >
+    <span
+      class="pickup"
+      style="left: 432px"
+      data-jr-id="pickup-b"
+      data-jr-trigger="pickup"
+      data-jr-points="10"
+      data-jr-pickup-effect-color="#bd6dff"
+      >✦</span
+    >
+    <span
+      class="pickup"
+      style="left: 582px"
+      data-jr-id="pickup-c"
+      data-jr-trigger="pickup"
+      data-jr-points="10"
+      data-jr-pickup-effect-color="#37dfb0"
+      >✦</span
+    >
+    <div
+      class="crate"
+      style="left: 286px"
+      data-jr-id="crate-a"
+      data-jr-crushable
+      data-jr-points="20"
+    ></div>
+    <div
+      class="crate"
+      style="left: 486px"
+      data-jr-id="crate-b"
+      data-jr-crushable
+      data-jr-points="20"
+    ></div>
+    <span
+      class="sign"
+      style="left: 273px"
+      data-jr-id="sign-a"
+      data-jr-breakable
+      data-jr-breakable-health="1"
+      data-jr-points="15"
+      >X</span
+    >
+    <span
+      class="sign"
+      style="left: 473px"
+      data-jr-id="sign-b"
+      data-jr-breakable
+      data-jr-breakable-health="1"
+      data-jr-points="15"
+      >X</span
+    >
+    <div
+      class="fuel"
+      style="left: 675px"
+      data-jr-id="fire-a"
+      data-jr-burnable
+      data-jr-points="0"
+    ></div>
+    <div
+      class="fuel"
+      style="left: 875px"
+      data-jr-id="fire-b"
+      data-jr-burnable
+      data-jr-points="0"
+    ></div>
+    <section data-jr-objective="delivery">
+      <div
+        class="stop"
+        style="left: 730px"
+        data-jr-id="stop-a"
+        data-jr-trigger="parking"
+        data-jr-trigger-dwell-seconds=".15"
+      >
+        Stop A
+      </div>
+      <div
+        class="stop"
+        style="left: 930px"
+        data-jr-id="stop-b"
+        data-jr-trigger="parking"
+        data-jr-trigger-dwell-seconds=".15"
+      >
+        Stop B
+      </div>
+    </section>
+    <canvas id="canvas"></canvas>
+    <script type="module" src="./objectives.ts"></script>
+  </body>
+</html>

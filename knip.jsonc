@@ -1,0 +1,29 @@
+{
+  "$schema": "https://unpkg.com/knip@6/schema-jsonc.json",
+  "workspaces": {
+    ".": {
+      // Run directly by package scripts or documented maintenance commands.
+      "entry": ["vitest.build.config.ts", "tests/embed-exports.build-test.mjs"],
+    },
+    "apps/desktop": {
+      // Electron loads the compiled preload by filename at runtime.
+      "entry": ["src/main.ts", "src/preload.cts"],
+      // The package script runs its own declared Electron binary.
+      "ignoreBinaries": ["electron"],
+    },
+    "apps/site": {
+      "entry": ["vehicle-editor/main.tsx"],
+      // Tailwind is resolved from the UI package's CSS @import, outside Knip's JS graph.
+      "ignoreDependencies": ["tailwindcss"],
+    },
+    "packages/game": {
+      // TypeScript checks these even though runtime imports do not reach them.
+      "entry": ["src/playground/schema.typecheck.ts", "src/vendor/engine-sim/engine-sim.d.ts"],
+    },
+    "packages/ui": {
+      // Vite serves these from HTML fixtures through /@fs in browser checks.
+      "entry": ["tests/browser/fixtures/*.{ts,tsx,mjs}"],
+      "ignoreUnresolved": ["/@react-refresh"],
+    },
+  },
+}

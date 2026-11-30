@@ -1,0 +1,27 @@
+repos:
+  - repo: local
+    hooks:
+      - id: prettier
+        name: Prettier
+        entry: pnpm exec prettier --check
+        language: system
+        types: [file]
+        files: '\.(?:cjs|css|html|js|json|jsonc|jsx|md|mjs|ts|tsx|yaml|yml)$'
+      - id: eslint
+        name: ESLint
+        entry: pnpm exec eslint
+        language: system
+        types: [file]
+        files: '\.(?:cjs|js|jsx|mjs|ts|tsx)$'
+      - id: knip
+        name: Knip
+        entry: pnpm run knip
+        language: system
+        pass_filenames: false
+        always_run: true
+      - id: typecheck
+        name: TypeScript
+        entry: pnpm run typecheck
+        language: system
+        pass_filenames: false
+        always_run: true

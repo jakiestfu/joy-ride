@@ -1,0 +1,126 @@
+import { test, vi } from 'vitest';
+import assert from 'node:assert/strict';
+test('vehicle configuration regressions', async () => {
+  const previousDocument = globalThis.document;
+  vi.stubGlobal('document', { hidden: true });
+  try {
+    const [{ GameWorld }, { Simulation }, { vehiclePresets }] = await Promise.all([
+      import('../packages/game/src/game/game-world.ts'),
+      import('../packages/game/src/vehicle/simulation.ts'),
+      import('../packages/game/src/vehicle/presets.ts'),
+    ]);
+    const sounds = [];
+    const masks = [];
+    let resetDamage = 0;
+    let preparationFailure = false;
+    const renderer = {
+      bindVehicle() {},
+      resetVehicleDamage() {
+        resetDamage++;
+      },
+      render() {},
+      dispose() {},
+    };
+    const geometry = {
+      setEvents() {},
+      prepare(preset) {
+        if (preparationFailure) throw new Error('Artwork preparation failed');
+        masks.push(preset.id);
+      },
+      destroy() {},
+    };
+    const sound = {
+      setTimeScale() {},
+      setPreset(preset) {
+        sounds.push(preset.id);
+      },
+    };
+    const sim = new Simulation();
+    sim.setMode('car');
+    sim.setPreset(vehiclePresets.porsche911997);
+    sim.body.position = { x: 12, y: 8 };
+    sim.body.velocity = { x: 3, y: 2 };
+    sim.body.angle = 0.6;
+    const pose = structuredClone({
+      position: sim.body.position,
+      velocity: sim.body.velocity,
+      angle: sim.body.angle,
+    });
+    const world = new GameWorld(sim, renderer, {}, () => sound, false, geometry);
+    const electric = Object.values(vehiclePresets).find((preset) => preset.id === 'electric-gt');
+    assert(electric);
+    assert.equal(
+      world.configureVehicle('player', {
+        preset: electric,
+        appearance: 'dark',
+        slots: { 1: { action: 'eject', liquid: 'mud' } },
+      }),
+      true,
+    );
+    assert.equal(world.playerVehicle.sim.car.preset, electric);
+    assert.equal(sounds.at(-1), electric.id, 'the same command projects the selected sound preset');
+    assert.equal(masks.at(-1), electric.id, 'the same command prepares matching collision artwork');
+    assert.equal(resetDamage, 1, 'changing the preset resets presentation damage once');
+    assert.equal(world.playerVehicle.appearance, 'dark');
+    assert.equal(world.playerVehicle.slots[1].liquid, 'mud');
+    assert.deepEqual(
+      { position: sim.body.position, velocity: sim.body.velocity, angle: sim.body.angle },
+      pose,
+      'configuration retains motion and placement',
+    );
+    const before = {
+      preset: sim.car.preset,
+      appearance: world.playerVehicle.appearance,
+      slots: world.playerVehicle.slots,
+    };
+    for (const invalid of [
+      {
+        preset: vehiclePresets.porsche911997,
+        appearance: 'light',
+        slots: { 1: { action: 'eject', liquid: 'missing-liquid' } },
+      },
+      {
+        preset: vehiclePresets.porsche911997,
+        appearance: 'light',
+        slots: { 1: { action: 'rocket', liquid: 'oil' } },
+      },
+      { preset: vehiclePresets.porsche911997, appearance: 'unknown' },
+    ]) {
+      assert.throws(() => world.configureVehicle('player', invalid));
+      assert.equal(sim.car.preset, before.preset, 'rejection preserves the physical preset');
+      assert.equal(world.playerVehicle.appearance, before.appearance);
+      assert.equal(
+        world.playerVehicle.slots,
+        before.slots,
+        'rejection preserves action assignment',
+      );
+      assert.equal(sounds.length, 1, 'rejection cannot project a different engine sound');
+    }
+    preparationFailure = true;
+    assert.throws(
+      () =>
+        world.configureVehicle('player', {
+          preset: vehiclePresets.porsche911997,
+          appearance: 'light',
+        }),
+      /preparation/,
+    );
+    assert.equal(sim.car.preset, electric, 'failed preparation cannot replace the live car');
+    preparationFailure = false;
+    world.configureVehicle('player', { appearance: 'light' });
+    assert.equal(sounds.length, 1, 'appearance-only edits do not restart sound');
+    assert.equal(resetDamage, 1, 'appearance-only edits do not erase visual damage');
+    // Presentation also observes focus changes/restored entities that did not issue a new command.
+    sim.setPreset(vehiclePresets.porsche911997);
+    world.present(0, 0, { throttle: 0, steer: 0, action: false }, false, false, 0);
+    assert.equal(sounds.at(-1), vehiclePresets.porsche911997.id);
+    assert.equal(masks.at(-1), vehiclePresets.porsche911997.id);
+    world.dispose();
+    console.log(
+      'Vehicle configuration passed: physical/audio/collision projection, pose retention, atomic validation and preparation, lightweight appearance updates.',
+    );
+  } finally {
+    if (previousDocument) vi.stubGlobal('document', previousDocument);
+    else delete globalThis.document;
+  }
+});

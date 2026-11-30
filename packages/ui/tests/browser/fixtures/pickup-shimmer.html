@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Pickup refraction review</title>
+    <style>
+      body {
+        margin: 0;
+        background: #101820;
+        color: #e8f2f8;
+        font: 14px system-ui;
+      }
+      main {
+        max-width: 1000px;
+        margin: 40px auto;
+      }
+      h1 {
+        font-size: 26px;
+        letter-spacing: -1px;
+      }
+      p {
+        color: #a9bac7;
+      }
+      canvas {
+        width: 100%;
+        border: 1px solid #344451;
+        border-radius: 16px;
+        background: #17232d;
+      }
+      nav {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        margin: 22px 0;
+        flex-wrap: wrap;
+      }
+      button {
+        border: 1px solid #3c6078;
+        border-radius: 8px;
+        padding: 10px 16px;
+        background: #233a4a;
+        color: white;
+        cursor: pointer;
+      }
+      label {
+        display: flex;
+        gap: 8px;
+        align-items: center;
+      }
+      output {
+        font-variant-numeric: tabular-nums;
+        color: #94c7e2;
+      }
+      #hex {
+        width: 86px;
+        border: 1px solid #3c6078;
+        border-radius: 6px;
+        padding: 8px;
+        color: #e8f2f8;
+        background: #17232d;
+        font: 13px monospace;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>Pickup / refractive shield</h1>
+      <p>
+        A soft radial ripple and round colored particles. Click anywhere on the body to choose a
+        contact point. Speed controls the response; choose any hex color.
+      </p>
+      <nav>
+        <label>Hex color <input id="hex" value="#349dff" maxlength="7" spellcheck="false" /></label>
+        <input id="color" type="color" value="#349dff" aria-label="Choose pickup color" />
+        <button id="front">Front pulse</button><button id="side">Side pulse</button>
+        <button id="diagonal">Diagonal pulse</button><button id="overlap">Rapid pickups</button>
+        <label
+          >Impact speed <input id="speed" type="range" min="0" max="60" value="22" /><output
+            id="speed-value"
+            >22 m/s</output
+          ></label
+        >
+        <label><input id="repeat" type="checkbox" /> Repeat</label>
+      </nav>
+      <canvas width="1800" height="900" aria-label="Vehicle pickup refraction preview"></canvas>
+      <nav>
+        <label>Freeze time <input id="time" type="range" min="0" max="100" value="0" /></label
+        ><output id="status">Preparing material…</output>
+      </nav>
+    </main>
+    <script type="module" src="./pickup-shimmer.ts"></script>
+  </body>
+</html>

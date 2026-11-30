@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Burning breakable performance</title>
+    <style>
+      body {
+        margin: 0;
+        background: #f4f3ef;
+        color: #212121;
+        font-family: system-ui;
+      }
+      header {
+        position: fixed;
+        z-index: 5;
+        right: 12px;
+        bottom: 12px;
+        padding: 12px;
+        background: #fffc;
+        border-radius: 8px;
+        font: 12px system-ui;
+      }
+      pre {
+        max-width: 480px;
+        max-height: 180px;
+        overflow: auto;
+        white-space: pre-wrap;
+      }
+      main {
+        padding: 54px 35px;
+      }
+      #target {
+        width: min(90vw, 980px);
+        margin: 0;
+        font: 800 29px/1.14 system-ui;
+        letter-spacing: -0.02em;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1 id="target" data-jr-breakable data-jr-burnable data-jr-burnable-burn-seconds="20"></h1>
+    </main>
+    <header data-jr-ui>
+      <strong>Flaming breakable artwork</strong>
+      <button disabled id="measure">Measure burning pieces</button>
+      <pre id="result" role="status">Loading…</pre>
+    </header>
+    <script type="module" src="./burning-breakable.mjs"></script>
+  </body>
+</html>

@@ -1,0 +1,54 @@
+import type { LetterMotion } from './letter-motion';
+import type { Vec2 } from '../../vehicle/simulation';
+
+export type Rect = { x: number; y: number; width: number; height: number };
+export type Glyph = LetterMotion & {
+  character: string;
+  breakable?: boolean;
+  burnable?: boolean;
+  root?: Element;
+  range: Range;
+  bitmap?: HTMLCanvasElement;
+  bitmapColor?: string;
+  bitmapFont?: string;
+  intactBitmap?: HTMLCanvasElement;
+  fragments?: TextFragment[];
+  fragmentOrigin?: Vec2;
+  burnAmount?: number;
+  burnFinished?: boolean;
+  fireAge?: number;
+  fireOrigin?: Vec2;
+  fireMaskAlpha?: Uint8Array;
+  fireMaskBitmap?: HTMLCanvasElement;
+  fireMaskDirty?: boolean;
+  fireMaskRevision?: number;
+  fireBurnSeconds?: number;
+  fireSpreadSeconds?: number;
+  fireSmokeRate?: number;
+  fireTotalSeconds?: number;
+};
+export type TextFragment = LetterMotion & {
+  source: Rect;
+  destroyed?: boolean;
+  burnAmount?: number;
+  burnFinished?: boolean;
+  fireAlpha?: Uint8Array;
+  fireRevision?: number;
+  damage?: number;
+  bitmap?: HTMLCanvasElement;
+};
+export type TextRun = {
+  wrapper: HTMLSpanElement;
+  original: Text | SVGSVGElement | HTMLImageElement;
+  graphic?: SVGSVGElement | HTMLImageElement;
+  graphicOpacity?: string;
+  source: string;
+  glyphs: Glyph[];
+  font: string;
+  color: string;
+  baseline: number;
+  letterSpacing: string;
+  canvasText?: boolean;
+  kind: 'pushable' | 'destructible';
+  root?: Element;
+};

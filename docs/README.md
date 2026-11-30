@@ -1,0 +1,17 @@
+# Documentation map
+
+## Add Joy Ride to a website
+
+- [Quick start](../README.md): add the script or install the package.
+- [API guide](../packages/ui/src/documentation/api.md): examples, options, objects, objectives, and integrations.
+
+## Contribute or release
+
+- [Vehicle editor](vehicle-editor.md): tune a vehicle and export its preset.
+- [Package architecture](package-architecture.md): where code belongs.
+- [Testing guide](../tests/README.md): checks and browser fixtures.
+- [Publishing guide](npm-publishing.md): build and publish the npm package.
+- [Playground performance checks](playground-performance.md): CPU budgets and diagnostics.
+- [Browser visual audit](performance/cross-browser-audit.md): compare browser output.
+- [Article benchmark](performance/article-benchmark.md): reproduce the article workload.
+- [Rendering performance evaluation](performance/architecture-evaluation.md): fluid quality decisions and profiling methods.

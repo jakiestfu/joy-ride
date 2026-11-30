@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" />
+  <title>Vehicle shadow browser audit</title>
+  <style>
+    body {
+      margin: 24px;
+      font: 14px system-ui;
+      color: #17201d;
+      background: #fff;
+    }
+    canvas {
+      display: block;
+      max-width: 100%;
+      border: 1px solid #d9dfd9;
+    }
+    pre {
+      white-space: pre-wrap;
+    }
+  </style>
+  <h1>Vehicle shadow browser audit</h1>
+  <canvas id="scene" width="640" height="320" aria-label="Porsche and its cached shadow"></canvas>
+  <pre id="result">Loading vehicle image…</pre>
+  <script type="module" src="./shadow-audit.ts"></script>
+</html>

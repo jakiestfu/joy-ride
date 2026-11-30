@@ -1,0 +1,56 @@
+import { useState } from 'react';
+import { EmbedSettings } from '../embed/EmbedSettings';
+import { CodeBlock } from '../documentation/CodeBlock';
+import { Tabs, TabsList, TabsTrigger } from '../ui/tabs';
+import type { VehiclePopoverProps } from './types';
+export function EmbedPanel({ embed }: { embed: NonNullable<VehiclePopoverProps['embed']> }) {
+  const [codeTab, setCodeTab] = useState<'html' | 'async' | 'npm' | 'bookmarklet'>('html');
+  const formats = {
+    html: { code: embed.html, language: 'html', title: 'HTML embed' },
+    async: { code: embed.async, language: 'javascript', title: 'Async CDN' },
+    npm: { code: embed.npm, language: 'javascript', title: 'npm module' },
+    bookmarklet: { code: embed.bookmarklet, language: 'javascript', title: 'Bookmarklet URL' },
+  } as const;
+  const selected = formats[codeTab];
+  return (
+    <section className="min-h-full px-3 py-2.5 text-sm">
+      {embed.error ? (
+        <p role="alert">{embed.error}</p>
+      ) : (
+        <>
+          <Tabs
+            value={codeTab}
+            onValueChange={(value) => setCodeTab(value as typeof codeTab)}
+            className="my-2.5 gap-0"
+          >
+            <TabsList className="w-full" aria-label="Embed format">
+              <TabsTrigger value="html" className="text-sm">
+                HTML
+              </TabsTrigger>
+              <TabsTrigger value="async" className="text-sm">
+                Async CDN
+              </TabsTrigger>
+              <TabsTrigger value="npm" className="text-sm">
+                npm
+              </TabsTrigger>
+              <TabsTrigger value="bookmarklet" className="text-sm">
+                Bookmarklet
+              </TabsTrigger>
+            </TabsList>
+          </Tabs>
+          <CodeBlock
+            code={selected.code}
+            language={selected.language}
+            title={selected.title}
+            compact
+            maxHeight={210}
+            wrap={codeTab === 'html' || codeTab === 'bookmarklet'}
+          />
+        </>
+      )}
+      {embed.configuration && embed.onConfigure && (
+        <EmbedSettings value={embed.configuration} onChange={embed.onConfigure} />
+      )}
+    </section>
+  );
+}

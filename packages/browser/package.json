@@ -1,0 +1,13 @@
+{
+  "name": "@joy-ride/browser",
+  "version": "0.24.3",
+  "type": "module",
+  "private": false,
+  "dependencies": {
+    "@joy-ride/game": "workspace:*"
+  },
+  "exports": {
+    ".": "./src/index.ts",
+    "./lifecycle": "./src/browser-runtime.ts"
+  }
+}

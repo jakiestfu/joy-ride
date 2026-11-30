@@ -1,0 +1,301 @@
+import { BrowserResources } from '@joy-ride/browser/lifecycle';
+import { driveHereArrival, markedInitialArrival } from '@joy-ride/browser';
+import { resolvePersistOptions } from '@joy-ride/browser';
+import {
+  parsePlaygroundConfiguration,
+  type PlaygroundConfiguration,
+  PlaygroundRegistry,
+  validatePlayerConfiguration,
+  validatePortableEntry,
+} from '@joy-ride/game/playground';
+import { listVehiclePresets } from '@joy-ride/game/vehicles';
+import { JoyRide, VehicleHint, type JoyRideHandle } from '@joy-ride/ui/embed-core';
+import { shadowCss, syncShadowTheme } from '@joy-ride/ui/theme';
+import rawThemeCss from '@joy-ride/ui/theme.css?inline';
+import { createRef, lazy, Suspense } from 'react';
+import { createRoot, type Root } from 'react-dom/client';
+import {
+  mountOptionNames,
+  validateMountHost,
+  type RideController,
+  type MountOptions,
+} from './contracts';
+import { createEmbedRuntime } from './controller/controller-runtime';
+import {
+  arrivalTargetPoint,
+  defaultInitialArrival,
+  followInitialArrivalTarget,
+  waitForInitialArrivalDelay,
+  waitForInitialArrivalTarget,
+} from './startup/initial-arrival';
+const themeCss = shadowCss(rawThemeCss);
+const VehiclePopover = lazy(() =>
+  import('@joy-ride/ui/vehicle-popover').then((module) => ({ default: module.VehiclePopover })),
+);
+let active: RideController | undefined;
+export const getActive = () => active;
+export function mount(input: MountOptions | PlaygroundConfiguration = {}): RideController {
+  const mountedAt = performance.now();
+  const parsed = 'format' in input ? parsePlaygroundConfiguration(input) : input;
+  const {
+    format: _format,
+    version: _version,
+    ...raw
+  } = parsed as MountOptions & { format?: string; version?: number };
+  const allowed = new Set(mountOptionNames);
+  for (const key of Object.keys(raw))
+    if (!allowed.has(key)) throw new TypeError(`Unknown mount option: ${key}`);
+  const options = raw as MountOptions;
+  resolvePersistOptions(options.persist);
+  if (options.host !== undefined) validateMountHost(options.host);
+  if (options.entry !== undefined) {
+    const target = options.entry.target;
+    validatePortableEntry({
+      ...options.entry,
+      target: target instanceof Element ? { xPx: 0, yPx: 0 } : target,
+    });
+  }
+  if (typeof options.entry?.target === 'string' && !document.querySelector(options.entry.target))
+    throw new Error(`Entry target not found: ${options.entry.target}`);
+  if (options.entry?.target instanceof Element && !options.entry.target.isConnected)
+    throw new Error('Entry target is not connected');
+  const initialEntry = options.entry ?? markedInitialArrival(document);
+  if (options.audioSet !== undefined && !/^[a-z0-9][a-z0-9_-]*$/.test(options.audioSet))
+    throw new TypeError('Audio set must be a folder name');
+  if (active)
+    throw new Error(
+      'JoyRide is already mounted. Dispose the current playground before mounting another.',
+    );
+  const resources = new BrowserResources();
+  try {
+    const registry = new PlaygroundRegistry(document, options.definitions);
+    resources.own(() => registry.dispose());
+    if (options.player) {
+      const player = validatePlayerConfiguration(options.player);
+      registry.resolveVehicle(player.vehicle);
+      for (const slot of Object.values(player.slots ?? {}))
+        if (slot && slot.action === 'eject') registry.resolveLiquid(slot.liquid);
+    }
+    const driveRef = createRef<JoyRideHandle>();
+    let initialArrivalPending = true;
+    let hintActive = false;
+    let hasInteracted = false;
+    let stopFollowingArrival = () => {};
+    resources.own(() => stopFollowingArrival());
+    let activateInitialVehicle = () => {};
+    let render = () => {};
+    const runtime = createEmbedRuntime({
+      options,
+      registry,
+      resources,
+      getDrive: () => driveRef.current,
+      render: () => render(),
+      onDisposed: (controller) => {
+        if (active === controller) active = undefined;
+      },
+    });
+    const { controller, events, audio } = runtime;
+    const host = document.createElement('div');
+    resources.own(() => host.remove());
+    host.dataset.jrEmbed = '';
+    host.style.display = 'contents';
+    const shadow = options.host?.shadowDom === false ? null : host.attachShadow({ mode: 'open' });
+    if (shadow) {
+      const style = document.createElement('style');
+      style.textContent = themeCss;
+      shadow.append(style);
+    }
+    let themeMode = runtime.presentation().settings.dialogTheme;
+    let stopThemeSync = shadow ? syncShadowTheme(host, themeMode) : () => {};
+    resources.own(() => stopThemeSync());
+    document.body.append(host);
+    const reactRoot: Root = createRoot(shadow ?? host, {
+      onUncaughtError: (error) => runtime.onReactError(error),
+    });
+    resources.own(() => reactRoot.unmount());
+    render = () => {
+      if (runtime.stopped) return;
+      const presentation = runtime.presentation();
+      const { preset, popover } = presentation;
+      if (shadow && themeMode !== presentation.settings.dialogTheme) {
+        stopThemeSync();
+        themeMode = presentation.settings.dialogTheme;
+        stopThemeSync = syncShadowTheme(host, themeMode);
+      }
+      reactRoot.render(
+        <>
+          <JoyRide
+            {...presentation.settings}
+            ref={driveRef}
+            playground={registry}
+            initialArrivalPending
+            onReady={(world) => {
+              if (initialArrivalPending) {
+                activateInitialVehicle = () => {
+                  if (!initialArrivalPending) return;
+                  initialArrivalPending = false;
+                  world.sim.paused = false;
+                };
+              }
+              runtime.onReady();
+            }}
+            overlay
+            overlayRoot={shadow ?? undefined}
+            onControlsHelp={() => {
+              const anchor = driveRef.current?.getCarAnchor();
+              if (anchor) {
+                stopFollowingArrival();
+                hasInteracted = true;
+                runtime.updateUi({ popoverAnchor: anchor, popoverTab: 'controls' });
+              }
+            }}
+            mode="car"
+            preset={preset}
+            canPlaceManually={options.host?.canPlaceManually}
+            audioEngine={audio}
+            paused={!!popover.anchor}
+            onLightingChange={(lighting) => runtime.applySettings({ lighting })}
+            onAudioInteraction={runtime.onAudioInteraction}
+            onDriveInput={() => {
+              stopFollowingArrival();
+              let changed = !hasInteracted;
+              hasInteracted = true;
+              if (hintActive) {
+                const hint = runtime.presentation().settings.hint;
+                if (hint !== false && (hint.dismiss ?? 'move') === 'move') {
+                  hintActive = false;
+                  changed = true;
+                }
+              }
+              if (changed) render();
+            }}
+            onToggleMute={runtime.toggleMute}
+            showHealthBars={hasInteracted && presentation.settings.showHealthBars}
+            screenShakeProfiles={options.host?.screenShakeProfiles}
+            bindings={options.bindings}
+            foregroundSelector={options.host?.foregroundSelector}
+            onCarClick={(anchor) => {
+              stopFollowingArrival();
+              hasInteracted = true;
+              const hint = runtime.presentation().settings.hint;
+              if (hint !== false && hint.dismiss === 'click') hintActive = false;
+              runtime.updateUi({
+                popoverAnchor: runtime.ui.popoverAnchor ? null : anchor,
+                popoverTab: 'vehicle',
+              });
+            }}
+            onStateChange={() => events.emitStateChange(controller.state)}
+            onExit={() => {
+              controller.dispose();
+            }}
+          />
+          <VehicleHint
+            hint={presentation.settings.hint}
+            active={hintActive}
+            getAnchor={() => driveRef.current?.getCarAnchor() ?? null}
+            overlayRoot={shadow ?? undefined}
+          />
+          {popover.anchor && (
+            <Suspense fallback={null}>
+              <VehiclePopover
+                objects={driveRef.current?.getPlayground()?.objects}
+                onDriveToObject={(target) => {
+                  const origin = driveRef.current?.getPose() ?? null;
+                  runtime.updateUi({ popoverAnchor: null });
+                  requestAnimationFrame(() => {
+                    target.scrollIntoView({
+                      block: 'center',
+                      inline: 'center',
+                      behavior: 'instant',
+                    });
+                    void driveRef.current?.enterAt(driveHereArrival(target, origin));
+                  });
+                }}
+                {...presentation.settings}
+                preset={preset}
+                slots={controller.player?.state.slots}
+                presets={listVehiclePresets()}
+                options={presentation.settings}
+                initialTab={popover.tab}
+                embed={{
+                  ...presentation.embed,
+                  onConfigure: (next) => runtime.updateUi({ embedSettings: next }),
+                }}
+                onSelectPreset={(next) => runtime.selectPreset(next.id)}
+                onChange={(changes) => runtime.applySettings(changes)}
+                onClose={() => runtime.updateUi({ popoverAnchor: null })}
+                onReset={() => driveRef.current?.reset()}
+                onQuit={() => queueMicrotask(() => controller.dispose())}
+              />
+            </Suspense>
+          )}
+        </>,
+      );
+    };
+    runtime.connect();
+    active = controller;
+    render();
+    const arrivalAbort = new AbortController();
+    resources.own(() => arrivalAbort.abort());
+    void controller.ready
+      .then(async () => {
+        const target =
+          typeof initialEntry?.target === 'string'
+            ? document.querySelector(initialEntry.target)
+            : initialEntry?.target;
+        const settled =
+          target instanceof Element
+            ? await waitForInitialArrivalTarget(target, () => runtime.stopped)
+            : !!target;
+        if (runtime.stopped) return;
+        const arrival = settled
+          ? { ...initialEntry!, target: target! }
+          : defaultInitialArrival(window);
+        const elapsed = await waitForInitialArrivalDelay(
+          arrival.delayMs ?? 0,
+          mountedAt,
+          arrivalAbort.signal,
+        );
+        if (runtime.stopped || !elapsed) return;
+        const markerPoint =
+          settled && target instanceof Element ? arrivalTargetPoint(target, arrival.stopAt) : null;
+        activateInitialVehicle();
+        const entrance = driveRef.current?.enterAt({ ...arrival, delayMs: 0 });
+        if (!entrance) {
+          driveRef.current?.getPlayground()?.world.renderer.setVehicleArrivalOpacity(1);
+          return;
+        }
+        void entrance
+          .then((result) => {
+            if (!runtime.stopped && result === 'completed') {
+              const drive = driveRef.current;
+              if (!hasInteracted && markerPoint && target instanceof Element && drive)
+                stopFollowingArrival = followInitialArrivalTarget(
+                  target,
+                  arrival.stopAt,
+                  markerPoint,
+                  drive,
+                  () => runtime.stopped || hasInteracted,
+                );
+              hintActive = true;
+              render();
+            }
+          })
+          .finally(() => {
+            if (runtime.stopped) return;
+            driveRef.current?.getPlayground()?.world.renderer.setVehicleArrivalOpacity(1);
+          });
+      })
+      .catch((error) => {
+        registry.report(error);
+        if (!runtime.stopped) {
+          activateInitialVehicle();
+          driveRef.current?.getPlayground()?.world.renderer.setVehicleArrivalOpacity(1);
+        }
+      });
+    return controller;
+  } catch (error) {
+    resources.dispose();
+    throw error;
+  }
+}

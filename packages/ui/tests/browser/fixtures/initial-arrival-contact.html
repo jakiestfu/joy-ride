@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Initial arrival contact</title>
+    <style>
+      body {
+        margin: 0;
+        min-height: 100vh;
+      }
+      #paint {
+        position: absolute;
+        left: calc(50% - 70px);
+        top: calc(50% - 35px);
+        width: 140px;
+        height: 70px;
+        border: 0;
+        border-radius: 12px;
+        background: #493cff;
+        color: white;
+      }
+      #destination {
+        position: absolute;
+        right: 220px;
+        top: 110px;
+        width: 1px;
+        height: 1px;
+      }
+    </style>
+  </head>
+  <body>
+    <button id="paint">Painted button</button>
+    <span
+      id="destination"
+      data-jr-entry
+      data-jr-entry-angle-rad="3.141592653589793"
+      data-jr-entry-distance-px="120"
+      data-jr-entry-delay-ms="3000"
+    ></span>
+    <output id="result"></output>
+    <script type="module">
+      const refresh = await import('/@react-refresh');
+      refresh.default.injectIntoGlobalHook(window);
+      window.$RefreshReg$ = () => {};
+      window.$RefreshSig$ = () => (type) => type;
+      window.__vite_plugin_react_preamble_installed__ = true;
+      const JoyRide = (await import('../../../../embed/src/index.tsx')).default;
+      window.__drivePerf = {};
+      const ride = JoyRide.mount({ game: { autoPaint: true } });
+      import.meta.hot?.dispose(() => ride.dispose());
+      await ride.ready;
+      const start = ride.player?.state.position;
+      setTimeout(() => {
+        const waitingSteps = window.__drivePerf['collisions.step']?.count ?? 0;
+        setTimeout(() => {
+          const end = ride.player?.state.position;
+          const drivingSteps = window.__drivePerf['collisions.step']?.count ?? 0;
+          const moved = start && end ? Math.hypot(end.x - start.x, end.y - start.y) : 0;
+          const result = {
+            waitingSteps,
+            drivingSteps,
+            moved,
+            pass: waitingSteps === 0 && drivingSteps > 0 && moved > 20,
+          };
+          document.querySelector('#result').textContent = JSON.stringify(result);
+        }, 3400);
+      }, 300);
+    </script>
+  </body>
+</html>

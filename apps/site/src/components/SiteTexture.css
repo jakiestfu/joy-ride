@@ -1,0 +1,30 @@
+.site-texture[data-site-texture] {
+  background-color: var(--background);
+  color: var(--foreground);
+  background-repeat: repeat;
+}
+.site-texture[data-site-texture='grid'] {
+  --site-grid-line: color-mix(in oklab, var(--border) 65%, transparent);
+  background-image:
+    linear-gradient(to right, var(--site-grid-line) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--site-grid-line) 1px, transparent 1px);
+  background-size: var(--site-grid-size) var(--site-grid-size);
+}
+.site-texture[data-site-texture='asphalt'] {
+  background-color: color-mix(in oklab, var(--background) 88%, var(--foreground));
+  /* SVG stays resolution-independent; stitchTiles joins the noise across every edge. */
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='128' height='128'%3E%3Cfilter id='n' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' seed='7' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3CfeComponentTransfer%3E%3CfeFuncA type='linear' slope='.18'/%3E%3C/feComponentTransfer%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size: 128px 128px;
+}
+.site-texture[data-site-tone='light'] {
+  color-scheme: light;
+  --background: oklch(1 0 0);
+  --foreground: oklch(0.145 0 0);
+  --border: oklch(0.922 0 0);
+}
+.site-texture[data-site-tone='dark'] {
+  color-scheme: dark;
+  --background: oklch(0.145 0 0);
+  --foreground: oklch(0.985 0 0);
+  --border: oklch(0.35 0 0);
+}

@@ -1,0 +1,107 @@
+/* React Markdown owns these descendants; the component cannot put utility classes on them. */
+.joy-docs-prose :is(h2, h3, h4) {
+  color: var(--foreground);
+  font-weight: 600;
+  letter-spacing: -0.025em;
+  line-height: 1.35;
+  scroll-margin-top: 20px;
+}
+.joy-docs-prose h2 {
+  font-size: 24px;
+  margin: 0 0 12px;
+}
+.joy-docs-prose h3 {
+  font-size: 16px;
+  margin: 32px 0 12px;
+  padding-top: 20px;
+  border-top: 1px solid var(--border);
+}
+.joy-docs-prose h4 {
+  font-size: 13px;
+  margin: 24px 0 8px;
+}
+.joy-docs-prose :is(h2, h3, h4):focus {
+  outline: none;
+}
+.joy-docs-prose :is(h2, h3, h4):focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 4px;
+}
+.joy-docs-prose p {
+  margin: 12px 0;
+  max-width: 74ch;
+}
+.joy-docs-prose :is(ul, ol) {
+  margin: 14px 0;
+  padding-left: 22px;
+  max-width: 74ch;
+}
+.joy-docs-prose ul {
+  list-style: disc;
+}
+.joy-docs-prose ol {
+  list-style: decimal;
+}
+.joy-docs-prose li {
+  margin-block: 5px;
+}
+.joy-docs-prose strong {
+  color: var(--foreground);
+  font-weight: 600;
+}
+.joy-docs-prose a {
+  color: var(--foreground);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.joy-docs-prose a:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+.joy-docs-prose a.joy-docs-property-link,
+.joy-docs-table a {
+  color: inherit;
+  text-decoration: none;
+}
+.joy-docs-prose a.joy-docs-property-link:hover,
+.joy-docs-table a:hover {
+  text-decoration: underline;
+}
+.joy-docs-prose :not(pre) > code {
+  color: var(--foreground);
+  background: var(--muted);
+  border-radius: var(--radius-sm);
+  padding: 2px 4px;
+  font-size: 0.9em;
+  font-family: ui-monospace, monospace;
+}
+.joy-docs-prose blockquote {
+  margin: 18px 0;
+  padding: 4px 16px;
+  border-left: 2px solid var(--border);
+  color: var(--muted-foreground);
+}
+.joy-docs-prose [data-slot='code-block'] {
+  margin-block: 16px;
+  max-width: 100%;
+}
+.joy-docs-table :is(th, td):first-child {
+  white-space: nowrap;
+}
+
+/* The docs view changes the host dialog's clipping and chrome spacing. */
+.joy-pause-panels[data-documentation] {
+  overflow: clip;
+}
+.joy-pause-menu[data-documentation] .joy-pause-header {
+  padding-bottom: 28px;
+}
+.joy-pause-menu[data-documentation] .joy-pause-footer {
+  padding-block: 8px;
+}
+
+@media (max-width: 800px) {
+  .joy-docs-prose h2 {
+    font-size: 21px;
+  }
+}

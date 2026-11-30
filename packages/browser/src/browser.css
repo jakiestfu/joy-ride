@@ -1,0 +1,36 @@
+/* This transform targets arbitrary host-page children while overlay controls stay in their own layer. */
+body[data-jr-virtual-camera]
+  > :not([data-jr-overlay]):not([data-jr-ui]):not([data-jr-touch-controls]):not([data-jr-embed]) {
+  translate: var(--joy-ride-scene-x, 0px) var(--joy-ride-scene-y, 0px);
+}
+
+/* Shared DOM object appearance. Hosts can override --stop-zone-color or these selectors. */
+[data-jr-trigger='parking'] {
+  --stop-zone-color: var(--drive-ink, currentColor);
+  box-sizing: border-box;
+  border: 2px solid color-mix(in srgb, var(--stop-zone-color) 28%, transparent);
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--stop-zone-color) 3%, transparent);
+  color: color-mix(in srgb, var(--stop-zone-color) 55%, transparent);
+  transition:
+    opacity 0.3s,
+    background 0.2s;
+}
+[data-jr-trigger='parking'][data-jr-trigger-state='entered'],
+[data-jr-trigger='parking'][data-jr-trigger-state='dwelling'],
+[data-jr-trigger='parking'][data-jr-trigger-state='success'] {
+  background: color-mix(in srgb, var(--stop-zone-color) 8%, transparent);
+}
+[data-jr-trigger='parking'][data-jr-trigger-reveal='departed'] {
+  opacity: 0;
+}
+[data-jr-trigger='parking'][data-jr-trigger-reveal='departed'][data-jr-trigger-departed='true']:not(
+    [data-jr-enabled='false']
+  ) {
+  opacity: 1;
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-jr-trigger='parking'] {
+    transition: none;
+  }
+}

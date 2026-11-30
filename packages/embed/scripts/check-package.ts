@@ -1,0 +1,213 @@
+import { execFileSync } from 'node:child_process';
+import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join, resolve } from 'node:path';
+import process from 'node:process';
+import { rolldown } from 'rolldown';
+
+interface PackedArchive {
+  filename: string;
+  files: { path: string }[];
+}
+
+interface InstalledManifest {
+  name: string;
+  version: string;
+  private?: boolean;
+  dependencies?: Record<string, string>;
+  devDependencies?: Record<string, string>;
+  scripts?: Record<string, string>;
+  packageManager?: string;
+  exports: Record<string, Record<string, string>>;
+}
+
+const root = resolve(import.meta.dirname, '../../..');
+const packageRoot = resolve(root, 'packages/embed/dist');
+const { version: releaseVersion } = JSON.parse(await readFile(join(root, 'package.json'), 'utf8'));
+const temp = await mkdtemp(join(tmpdir(), 'joy-ride-package-'));
+const env = {
+  ...process.env,
+  npm_config_cache: join(temp, 'npm-cache'),
+  npm_config_dry_run: 'false',
+};
+
+try {
+  const [packed]: PackedArchive[] = JSON.parse(
+    execFileSync('npm', ['pack', '--json', '--pack-destination', temp], {
+      cwd: packageRoot,
+      env,
+      encoding: 'utf8',
+    }),
+  );
+  const paths = new Set(packed.files.map((file) => file.path));
+  for (const required of [
+    'index.js',
+    'embed.js',
+    'bookmarklet.js',
+    'index.d.ts',
+    'bookmarklet.d.ts',
+    'package.json',
+  ]) {
+    if (!paths.has(required)) throw new Error(`Packed package is missing ${required}`);
+  }
+  if (![...paths].some((path) => path.startsWith('embed-assets/')))
+    throw new Error('Packed package has no browser assets');
+  for (const path of paths) {
+    if (
+      !path.startsWith('embed-assets/') &&
+      !path.startsWith('embed-chunks/') &&
+      !/^[\w-]+\.(?:js|d\.ts)$/.test(path) &&
+      !['README.md', 'LICENSE.md', 'THIRD_PARTY_NOTICES.md', 'package.json'].includes(path)
+    )
+      throw new Error(`Unexpected repository file in npm package: ${path}`);
+  }
+
+  const tarball = join(temp, packed.filename);
+  execFileSync(
+    'npm',
+    ['install', '--offline', '--ignore-scripts', '--no-audit', '--no-fund', tarball],
+    {
+      cwd: temp,
+      env,
+      stdio: 'pipe',
+    },
+  );
+  const installed: InstalledManifest = JSON.parse(
+    await readFile(join(temp, 'node_modules/@joy-ride/joy-ride/package.json'), 'utf8'),
+  );
+  if (installed.version !== releaseVersion)
+    throw new Error(
+      `Packed package version ${installed.version} differs from root ${releaseVersion}`,
+    );
+  if (
+    installed.name !== '@joy-ride/joy-ride' ||
+    installed.private ||
+    installed.dependencies ||
+    installed.devDependencies ||
+    installed.scripts ||
+    installed.packageManager
+  )
+    throw new Error('The public package must contain release metadata without workspace tooling');
+  for (const entry of Object.values(installed.exports)) {
+    for (const target of Object.values(entry)) {
+      if (!paths.has(target.replace(/^\.\//, '')))
+        throw new Error(`Package export is missing from the tarball: ${target}`);
+    }
+  }
+
+  await writeFile(
+    join(temp, 'consumer.ts'),
+    `import JoyRide from '@joy-ride/joy-ride';
+import EmbeddedJoyRide from '@joy-ride/joy-ride/embed';
+import { bookmarkletUrl } from '@joy-ride/joy-ride/bookmarklet';
+import type { MountOptions, PlayerEntryOptions, PlaygroundConfiguration } from '@joy-ride/joy-ride';
+const options: MountOptions = {
+  game: {
+    quality: 'medium',
+    tireSmoke: false,
+    vehicleShadows: false,
+    underglow: '#123456',
+    hint: { text: 'Drive' },
+    toolsEnabled: false,
+    showToolbar: false,
+  },
+  dialog: {
+    showGameSettings: false,
+    showVehicleNames: false,
+    showTouchControls: false,
+  },
+};
+// @ts-expect-error Quality choices survive declaration bundling.
+const invalid: MountOptions = { game: { quality: 'ultra' } };
+void invalid;
+// @ts-expect-error Underglow is an optional color, never a boolean.
+const booleanGlow: MountOptions = { game: { underglow: true } };
+// @ts-expect-error Preferences were merged into game.
+const oldGroup: MountOptions = { settings: { preferences: { quality: 'high' } } };
+void booleanGlow;
+void oldGroup;
+// @ts-expect-error The vehicle hover toolbar belongs to game.
+const dialogToolbar: MountOptions = { dialog: { showToolbar: false } };
+void dialogToolbar;
+const arrival: PlayerEntryOptions = {
+  target: { xPx: 0, yPx: 0 },
+  approach: { angleRad: 0, distancePx: 150, fadeFraction: 0.5 },
+};
+const ride = () => JoyRide.mount(options).enterAt(arrival);
+const bookmark = (config: PlaygroundConfiguration) => bookmarkletUrl(config);
+const embedded: typeof JoyRide = EmbeddedJoyRide;
+void ride;
+void bookmark;
+void embedded;
+`,
+  );
+  await writeFile(
+    join(temp, 'tsconfig.json'),
+    JSON.stringify({
+      compilerOptions: {
+        target: 'ES2022',
+        module: 'ESNext',
+        moduleResolution: 'Bundler',
+        lib: ['ES2022', 'DOM'],
+        strict: true,
+        noEmit: true,
+        skipLibCheck: false,
+      },
+      include: ['consumer.ts'],
+    }),
+  );
+  execFileSync(resolve(root, 'node_modules/.bin/tsc'), ['--project', 'tsconfig.json'], {
+    cwd: temp,
+    env,
+    stdio: 'pipe',
+  });
+  execFileSync(
+    process.execPath,
+    [
+      '--input-type=module',
+      '-e',
+      `import { existsSync } from 'node:fs';
+globalThis.window = {};
+let autoStartListeners = 0;
+globalThis.document = {
+  querySelector: (selector) => selector.startsWith('script') ? {} : null,
+  createElement: () => ({ dataset: {} }),
+  head: { append() {} },
+  readyState: 'loading',
+  addEventListener: () => { autoStartListeners++; },
+};
+const { default: JoyRide } = await import('@joy-ride/joy-ride');
+if (autoStartListeners || window.JoyRide) process.exit(1);
+for (const preset of JoyRide.listVehiclePresets()) {
+  if (preset.image && !existsSync(new URL(preset.image.src)))
+    throw new Error('An installed vehicle sprite is missing: ' + preset.id);
+}
+const { default: EmbeddedJoyRide } = await import('@joy-ride/joy-ride/embed');
+const { bookmarkletUrl } = await import('@joy-ride/joy-ride/bookmarklet');
+if (typeof JoyRide.mount !== 'function' || EmbeddedJoyRide !== JoyRide ||
+    typeof bookmarkletUrl !== 'function' || window.JoyRide !== JoyRide ||
+    autoStartListeners !== 1) process.exit(1);`,
+    ],
+    { cwd: temp, env, stdio: 'pipe' },
+  );
+  const bundledEntry = join(temp, 'consumer-runtime.js');
+  await writeFile(
+    bundledEntry,
+    `import JoyRide from '@joy-ride/joy-ride';
+export const mount = JoyRide.mount;
+`,
+  );
+  const bundle = await rolldown({ input: bundledEntry });
+  try {
+    const result = await bundle.generate({ format: 'es' });
+    if (!result.output.some((file) => file.type === 'chunk' && file.code.includes('mount')))
+      throw new Error('A bundler could not import the package entry');
+  } finally {
+    await bundle.close();
+  }
+  process.stdout.write(
+    `Verified @joy-ride/joy-ride@${installed.version} from an isolated npm install\n`,
+  );
+} finally {
+  await rm(temp, { recursive: true, force: true });
+}

@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <link rel="icon" href="data:," />
+    <title>Vehicle scene capture</title>
+    <style>
+      html,
+      body {
+        margin: 0;
+        overflow: hidden;
+      }
+      body {
+        background: #fafafa;
+        color: #181818;
+      }
+      body[data-theme='dark'] {
+        background: #101010;
+        color: #f5f5f5;
+      }
+      #scene {
+        position: absolute;
+        inset: 0;
+      }
+      #arrival {
+        position: absolute;
+        left: 700px;
+        top: 440px;
+        width: 1px;
+        height: 1px;
+      }
+      canvas {
+        position: fixed;
+        inset: 0;
+        width: 100vw;
+        height: 100vh;
+        pointer-events: none;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="scene">
+      <div id="arrival"></div>
+    </div>
+    <canvas id="canvas"></canvas>
+    <script type="module" src="./scene-capture.ts"></script>
+  </body>
+</html>

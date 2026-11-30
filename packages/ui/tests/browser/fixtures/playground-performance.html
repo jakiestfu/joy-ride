@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Playground performance measurement</title>
+    <style>
+      body {
+        margin: 0;
+        background: #f5f3ed;
+        color: #242424;
+        font: 13px system-ui;
+      }
+      header {
+        position: fixed;
+        inset: 12px auto auto 12px;
+        z-index: 100;
+        padding: 16px;
+        background: #fffffff0;
+        border: 1px solid #ccc;
+      }
+      h1 {
+        font-size: 16px;
+      }
+      pre {
+        max-width: 430px;
+        max-height: 42vh;
+        overflow: auto;
+        white-space: pre-wrap;
+      }
+      main {
+        display: grid;
+        grid-template-columns: repeat(25, 1fr);
+        gap: 8;
+        padding: 390px 20px 20px;
+      }
+      main > div {
+        min-height: 24px;
+        font-size: 10px;
+        border: 1px solid #ddd;
+        text-align: center;
+      }
+      #drive-target {
+        position: fixed;
+        left: 65%;
+        top: 60%;
+        width: 80px;
+        height: 80px;
+        pointer-events: none;
+      }
+      .donut-puddle {
+        position: fixed;
+        width: 154px;
+        height: 108px;
+        border-radius: 42% 58% 51% 49%;
+        pointer-events: none;
+      }
+    </style>
+  </head>
+  <body>
+    <header data-jr-ui>
+      <h1>Playground performance</h1>
+      <p>One car, steady donuts, medium effects, muted audio.</p>
+      <button disabled id="measure">Measure 10 seconds</button>
+      <pre role="status">Loading engine…</pre>
+    </header>
+    <main></main>
+    <div id="drive-target"></div>
+    <script type="module" src="./playground-performance.mjs"></script>
+  </body>
+</html>

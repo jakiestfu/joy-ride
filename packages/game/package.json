@@ -1,0 +1,26 @@
+{
+  "name": "@joy-ride/game",
+  "version": "0.24.3",
+  "type": "module",
+  "private": false,
+  "dependencies": {
+    "@types/culori": "^4.0.1",
+    "culori": "^4.0.2",
+    "twgl.js": "^7.0.0",
+    "xstate": "^5.33.3"
+  },
+  "exports": {
+    ".": "./src/index.ts",
+    "./engine": "./src/public/engine.ts",
+    "./simulation": "./src/public/simulation.ts",
+    "./vehicles": "./src/public/vehicles.ts",
+    "./playground": "./src/public/playground.ts",
+    "./rendering": "./src/public/rendering.ts",
+    "./physics": "./src/public/physics.ts",
+    "./audio": "./src/public/audio.ts",
+    "./input": "./src/public/input.ts",
+    "./intro": "./src/public/intro.ts",
+    "./tutorial": "./src/public/tutorial.ts",
+    "./debris": "./src/public/debris.ts"
+  }
+}

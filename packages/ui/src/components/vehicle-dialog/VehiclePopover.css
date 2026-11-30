@@ -1,0 +1,339 @@
+.joy-pause-menu {
+  --pause-accent: var(--joy-ride-accent-color, var(--primary));
+  --pause-accent-foreground: var(--joy-ride-accent-foreground, var(--primary-foreground));
+  --joy-logo-accent: var(--pause-accent);
+  --font-sans: var(--jr-dialog-font-family, 'Inter Variable', sans-serif);
+  --pause-inset: 20px;
+  --text-xs: 10px;
+  --text-sm: 12px;
+  --text-base: 13px;
+  position: fixed;
+  z-index: 2;
+  pointer-events: auto;
+  outline: none;
+  color: var(--foreground);
+  font-family: var(--font-sans);
+  font-size: 12px;
+}
+.joy-pause-frame {
+  display: flex;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  background: var(--background);
+  box-shadow: 0 24px 80px #0005;
+}
+.joy-pause-layout {
+  --pause-sidebar-width: 160px;
+  min-height: 0;
+  height: 100%;
+  align-items: stretch;
+}
+.joy-pause-sidebar {
+  flex-shrink: 0;
+  border-right: 1px solid var(--sidebar-border);
+}
+.joy-pause-brand {
+  min-height: 100px;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 18px 16px 12px;
+}
+.joy-pause-logo-backing {
+  position: relative;
+  left: -8px;
+  display: grid;
+  place-items: center;
+  width: 138px;
+  height: 76px;
+  isolation: isolate;
+}
+.joy-pause-logo-backing::before {
+  content: '';
+  position: absolute;
+  inset: -8px;
+  z-index: -1;
+  background: var(--sidebar);
+  mask: url('../../assets/logo-backing.svg') center / 100% 100% no-repeat;
+  pointer-events: none;
+}
+.joy-pause-logo {
+  display: block;
+  width: 124px;
+  height: 76px;
+  overflow: visible;
+}
+.joy-pause-sidebar [data-slot='sidebar-menu'] {
+  gap: 5px;
+}
+.joy-pause-sidebar [data-slot='sidebar-group'] {
+  padding: 16px 10px;
+}
+.joy-pause-sidebar [data-slot='sidebar-menu-button'] {
+  min-height: 38px;
+  padding-inline: 12px;
+  font-weight: 550;
+}
+.joy-pause-sidebar [data-slot='sidebar-menu-button'][data-active='true'] {
+  font-weight: 650;
+}
+.joy-pause-sidebar-footer {
+  align-items: stretch;
+  padding: 10px 12px 14px;
+}
+.joy-pause-workspace {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+}
+.joy-pause-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 18px var(--pause-inset) 16px;
+  flex-shrink: 0;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+}
+.joy-pause-header[data-documentation] {
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 18px;
+}
+.joy-pause-header[data-dragging] {
+  cursor: grabbing;
+}
+.joy-pause-header:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: -3px;
+}
+.joy-pause-heading {
+  min-width: 0;
+}
+.joy-pause-heading h1 {
+  margin: 0;
+  font-size: 22px;
+  line-height: 1.25;
+  font-weight: 650;
+  letter-spacing: -0.04em;
+}
+.joy-pause-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: none;
+}
+.joy-pause-documentation-search {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: min(28vw, 280px);
+  min-width: 0;
+  margin-right: 4px;
+}
+@media (max-width: 800px) {
+  .joy-pause-header[data-documentation] {
+    flex-wrap: wrap;
+  }
+  .joy-pause-header[data-documentation] .joy-pause-header-actions {
+    width: 100%;
+  }
+  .joy-pause-documentation-search {
+    flex: 1;
+    width: auto;
+  }
+  .joy-pause-documentation-search .joy-docs-results {
+    right: auto;
+    left: 0;
+    width: min(320px, calc(100vw - 130px));
+  }
+}
+.joy-pause-content,
+.joy-pause-body {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  min-width: 0;
+}
+.joy-pause-panels {
+  min-width: 0;
+}
+.joy-pause-panels > section {
+  padding: 2px var(--pause-inset) 16px;
+}
+.joy-pause-panels > section > section + section {
+  margin-top: 16px;
+}
+.joy-pause-settings-main > label {
+  display: grid;
+  grid-template-columns: minmax(110px, 0.8fr) minmax(0, 1fr);
+  align-items: center;
+  gap: 20px;
+  font-size: 12px;
+  font-weight: 500;
+}
+.joy-pause-settings-main > label + label {
+  margin-top: 14px;
+}
+.joy-pause-audio {
+  display: grid;
+  grid-template-columns: minmax(110px, 0.8fr) minmax(0, 1fr);
+  gap: 20px;
+  align-items: center;
+}
+.joy-pause-audio > div {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.joy-pause-audio [data-slot='slider'] {
+  flex: 1;
+  min-width: 0;
+}
+.joy-pause-audio output {
+  min-width: 3ch;
+  font-size: 12px;
+  text-align: right;
+  color: var(--muted-foreground);
+}
+.joy-pause-tool {
+  border: 0;
+  padding: 8px 0;
+  border-radius: var(--radius-lg);
+}
+.joy-pause-vehicle-image {
+  display: grid;
+  place-items: center;
+  height: 160px;
+}
+.joy-pause-vehicle-image img {
+  max-height: 140px;
+  max-width: 220px;
+  object-fit: contain;
+}
+.joy-pause-vehicle-image svg {
+  width: 180px;
+}
+.joy-pause-vehicle-name {
+  display: block;
+  margin: 6px 0;
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+.joy-pause-vehicle-stats {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px 16px;
+  margin-top: 16px;
+}
+.joy-pause-vehicle-stats > div > span {
+  font-size: 11px;
+  color: var(--muted-foreground);
+}
+.joy-pause-footer {
+  display: flex;
+  justify-content: flex-end;
+  padding: 12px var(--pause-inset) 16px;
+  flex-shrink: 0;
+}
+.joy-pause-footer-actions {
+  display: flex;
+  gap: 10px;
+}
+.joy-pause-close-button {
+  background: var(--pause-accent);
+  color: var(--pause-accent-foreground);
+}
+.joy-pause-close-button:hover {
+  background: color-mix(in srgb, var(--pause-accent) 82%, var(--foreground));
+  color: var(--pause-accent-foreground);
+}
+@media (max-width: 600px) {
+  .joy-pause-menu {
+    --pause-inset: 16px;
+  }
+  .joy-pause-layout {
+    --pause-sidebar-width: 62px;
+  }
+  .joy-pause-brand {
+    min-height: 86px;
+    padding: 16px 5px;
+  }
+  .joy-pause-logo-backing {
+    left: -2px;
+    width: 52px;
+    height: 42px;
+  }
+  .joy-pause-logo {
+    width: 50px;
+    height: 40px;
+  }
+  .joy-pause-sidebar [data-slot='sidebar-group'] {
+    padding-inline: 8px;
+  }
+  .joy-pause-sidebar [data-slot='sidebar-menu-button'] {
+    justify-content: center;
+    height: 40px;
+    padding: 8px;
+  }
+  .joy-pause-sidebar [data-slot='sidebar-menu-button'] > span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .joy-pause-sidebar-footer {
+    align-items: stretch;
+    padding: 12px 6px;
+    gap: 10px;
+  }
+  .joy-pause-sidebar-footer [data-slot='button'] {
+    width: 100%;
+    padding: 0;
+    font-size: 0;
+    gap: 0;
+  }
+  .joy-pause-header {
+    padding-top: 14px;
+    padding-bottom: 14px;
+    gap: 8px;
+  }
+  .joy-pause-heading h1 {
+    font-size: 21px;
+  }
+  .joy-pause-header-actions {
+    gap: 4px;
+  }
+  .joy-pause-settings-main > label,
+  .joy-pause-audio {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+  }
+  .joy-pause-vehicle-image img {
+    max-width: 165px;
+  }
+  .joy-pause-vehicle-image {
+    height: 135px;
+  }
+  .joy-pause-vehicle-stats {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-height: 600px) {
+  .joy-pause-header {
+    padding-block: 16px;
+  }
+  .joy-pause-footer {
+    padding-block: 12px;
+  }
+  .joy-pause-brand {
+    min-height: 90px;
+  }
+}
