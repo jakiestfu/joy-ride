@@ -89,6 +89,7 @@ and does not create a separate React root. The initial options accept the same
 
 | Prop             | Meaning                                                                                           |
 | ---------------- | ------------------------------------------------------------------------------------------------- |
+| `preset`         | Named defaults, currently `"sfw"`. Applied once at mount; explicit initial options override them. |
 | `initialOptions` | Initial authored configuration. Read when mounting; use a new component `key` to replace it.      |
 | `settings`       | Live `RuntimeOptionsPatch` for `game` and `dialog`, applied without remounting.                   |
 | `ref`            | A React ref to `RideController` or `null`; commands that need the world still await `ride.ready`. |
@@ -99,6 +100,37 @@ The entry also exports the same imperative API and types for integrations that
 need to call `mount()` in their own lifecycle. A default import remains the
 imperative API; the `JoyRide` component is a named export. Use `/react` rather than
 wrapping the root JavaScript API in a React component, which would load an additional bundled React.
+
+#### Lazy loading React with a preset
+
+The component resolves its preset after it loads, so the host only imports the
+React entry inside `lazy()`:
+
+```tsx
+'use client';
+
+import { lazy, Suspense } from 'react';
+
+const JoyRideGame = lazy(() =>
+  import('@joy-ride/game/react').then(({ JoyRide }) => ({ default: JoyRide })),
+);
+
+export const JoyRideExperience = () => (
+  <Suspense fallback={null}>
+    <JoyRideGame
+      preset="sfw"
+      initialOptions={{ player: { vehicle: 'porsche-911-997' } }}
+    />
+  </Suspense>
+);
+```
+
+`preset` and `initialOptions` are read once when mounting. The preset supplies
+`game` and `dialog` defaults; explicit initial options win within each group.
+Saved playground configurations remain supported and their authored settings win.
+Use a new component `key` to apply a different preset or initial configuration;
+`settings` continues to apply live updates without remounting. Unknown preset
+names report an initialization error through `onError`.
 
 ### A playground in HTML
 

@@ -2,6 +2,7 @@ import { optionGroups, sfwRuntimeOptions } from '@joy-ride/engine/playground';
 import type { MountOptions } from '../contracts';
 
 const presets = { sfw: sfwRuntimeOptions } satisfies Record<string, MountOptions>;
+export type MountPreset = keyof typeof presets;
 
 /** Return ordinary mount options. Overrides win within each runtime group. */
 export function getMountPreset(id: string, overrides: MountOptions = {}): MountOptions {

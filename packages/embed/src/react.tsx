@@ -13,6 +13,8 @@ import { createPortal } from 'react-dom';
 import type { PlaygroundConfiguration, RuntimeOptionsPatch } from '@joy-ride/engine/playground';
 import type { MountOptions, RideController } from './contracts';
 import { createMountedRide } from './mounted-ride';
+import { getMountPreset, type MountPreset } from './configuration/presets';
+export type { MountPreset } from './configuration/presets';
 
 export {
   default,
@@ -70,6 +72,8 @@ export type { PageDebrisTarget, PageDebrisHandle } from '@joy-ride/browser';
 export type { PickupEffectInput } from '@joy-ride/engine/vehicles';
 
 export type JoyRideProps = {
+  /** Initial preset defaults; initialOptions override them. Change key to apply a new preset. */
+  preset?: MountPreset;
   /** Initial configuration; change the component's key to start a new experience. */
   initialOptions?: MountOptions | PlaygroundConfiguration;
   /** Live settings updates preserve the current vehicle, world, and progress. */
@@ -96,8 +100,15 @@ class RideErrorBoundary extends Component<
 }
 
 /** Renders through the host React tree and owns the ride's lifetime. */
-export const JoyRide = ({ initialOptions, settings, ref, onReady, onError }: JoyRideProps) => {
-  const initial = useRef(initialOptions);
+export const JoyRide = ({
+  preset,
+  initialOptions,
+  settings,
+  ref,
+  onReady,
+  onError,
+}: JoyRideProps) => {
+  const initial = useRef({ preset, options: initialOptions });
   const callbacks = useRef({ onReady, onError });
   callbacks.current = { onReady, onError };
   const [presentation, setPresentation] = useState<ReactNode>(null);
@@ -111,7 +122,17 @@ export const JoyRide = ({ initialOptions, settings, ref, onReady, onError }: Joy
     let ready = false;
     let ride: RideController;
     try {
-      ride = createMountedRide(initial.current ?? {}, (target, onRenderError) => ({
+      const options = initial.current.options ?? {};
+      let resolved = options;
+      if (initial.current.preset !== undefined) {
+        const inherited = getMountPreset(
+          initial.current.preset,
+          'format' in options ? {} : options,
+        );
+        // Saved configurations already specify every runtime setting; their values win.
+        if (!('format' in options)) resolved = inherited;
+      }
+      ride = createMountedRide(resolved, (target, onRenderError) => ({
         render: (children) =>
           setPresentation(
             createPortal(

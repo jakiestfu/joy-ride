@@ -3,6 +3,7 @@ import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import { act, createContext, createElement, createRef, StrictMode, useContext } from 'react';
 import { createRoot } from 'react-dom/client';
 import { JoyRide } from '../packages/embed/src/react';
+import { createPlaygroundConfiguration } from '../packages/engine/src/playground/configuration';
 
 const { mounts, behavior } = vi.hoisted(() => ({
   mounts: [],
@@ -225,4 +226,57 @@ test('invalid live settings reach onError while the current ride remains usable'
   await act(() => root.render(createElement(JoyRide, { onError, ref, settings })));
   expect(ride.updateSettings).toHaveBeenLastCalledWith(settings);
   expect(mounts).toHaveLength(1);
+});
+
+test('React applies SFW defaults at mount while explicit initial options win', async () => {
+  const initialOptions = Object.freeze({
+    player: Object.freeze({ vehicle: 'electric-gt' }),
+    game: Object.freeze({ autoPaint: true }),
+    dialog: Object.freeze({ showLogo: true }),
+  });
+  await act(() => root.render(createElement(JoyRide, { preset: 'sfw', initialOptions })));
+  const resolved = mounts[0].options;
+  expect(resolved.player).toBe(initialOptions.player);
+  expect(resolved.game).toMatchObject({
+    autoPaint: true,
+    vehicleDestructible: false,
+    toolsEnabled: false,
+  });
+  expect(resolved.dialog).toMatchObject({ showLogo: true, showGithub: false });
+  expect(initialOptions.game).toEqual({ autoPaint: true });
+  expect(initialOptions.dialog).toEqual({ showLogo: true });
+
+  await act(() =>
+    root.render(createElement(JoyRide, { initialOptions: { game: { autoPaint: false } } })),
+  );
+  expect(mounts).toHaveLength(1);
+  expect(mounts[0].options).toBe(resolved);
+  await act(() => root.render(createElement(JoyRide, { key: 'new-ride' })));
+  expect(mounts).toHaveLength(2);
+  expect(mounts[0].controller.dispose).toHaveBeenCalledOnce();
+  expect(mounts[1].options).toEqual({});
+});
+
+test('a preset preserves saved playground configuration and its explicit settings', async () => {
+  const initialOptions = createPlaygroundConfiguration({
+    player: { vehicle: 'electric-gt' },
+    game: { autoPaint: true, masterVolume: 0 },
+  });
+  await act(() => root.render(createElement(JoyRide, { preset: 'sfw', initialOptions })));
+  expect(mounts[0].options).toMatchObject({
+    format: initialOptions.format,
+    version: initialOptions.version,
+    player: { vehicle: 'electric-gt' },
+    game: { autoPaint: true, masterVolume: 0 },
+  });
+  expect(mounts[0].options.game).toEqual(initialOptions.game);
+});
+
+test('an unknown React preset reaches onError before any ride or host is created', async () => {
+  const onError = vi.fn();
+  await act(() => root.render(createElement(JoyRide, { preset: 'unknown', onError })));
+  expect(onError).toHaveBeenCalledOnce();
+  expect(onError.mock.calls[0][0]).toBeInstanceOf(RangeError);
+  expect(mounts).toHaveLength(0);
+  expect(document.querySelector('[data-test-ride]')).toBeNull();
 });

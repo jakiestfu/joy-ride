@@ -119,6 +119,9 @@ Use a new React `key` to replace the authored setup. See the
 [React reference](packages/ui/src/documentation/api.md#react) for controller refs,
 readiness, and errors.
 
+Use `<JoyRide preset="sfw" initialOptions={…} />` for safe-for-work defaults. Explicit
+initial options override the preset; changing either requires a new component key.
+
 Import `@joy-ride/game` for self-contained JavaScript or `@joy-ride/game/react`
 for a React application. React and React DOM are optional peers at the package
 level, so the root import does not require them.

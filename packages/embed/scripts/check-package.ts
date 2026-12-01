@@ -212,7 +212,7 @@ import { mount, define } from '@joy-ride/game';
 import ReactJoyRide, { JoyRide as Component, type JoyRideProps } from '@joy-ride/game/react';
 import { createElement } from 'react';
 import { bookmarkletUrl } from '@joy-ride/game/bookmarklet';
-import type { MountOptions, PlayerEntryOptions, PlaygroundConfiguration } from '@joy-ride/game';
+import type { MountOptions, MountPreset, PlayerEntryOptions, PlaygroundConfiguration } from '@joy-ride/game';
 const options: MountOptions = {
   game: {
     quality: 'medium',
@@ -251,7 +251,11 @@ const embedded: typeof JoyRide = EmbeddedJoyRide;
 void ride;
 void bookmark;
 void embedded;
-const componentProps: JoyRideProps = { initialOptions: options, settings: { game: { masterVolume: 0 } }, onReady: (ride) => ride.dispose() };
+const preset: MountPreset = 'sfw';
+const componentProps: JoyRideProps = { preset, initialOptions: options, settings: { game: { masterVolume: 0 } }, onReady: (ride) => ride.dispose() };
+// @ts-expect-error Only registered preset names are accepted.
+const invalidPreset: JoyRideProps = { preset: 'unknown' };
+void invalidPreset;
 createElement(Component, componentProps);
 const sameAPI: typeof JoyRide = ReactJoyRide;
 void sameAPI;

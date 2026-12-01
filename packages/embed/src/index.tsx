@@ -10,6 +10,7 @@ import {
 } from '@joy-ride/engine/vehicles';
 import { getActive, mount } from './mount';
 import { getMountPreset } from './configuration/presets';
+export type { MountPreset } from './configuration/presets';
 export { mount, getActive, getMountPreset };
 export {
   keyboardControls,
