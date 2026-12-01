@@ -1,42 +1,19 @@
-# Third-party software
+# Third-party notices
 
-## WebGL fluid simulation
+## MIT-licensed code
 
-`packages/game/src/rendering/webgl-fluid/solver.ts` adapts the splat, advection,
-curl/vorticity, divergence, pressure, and gradient subtraction passes from
-[WebGL Fluid Simulation](https://github.com/PavelDoGreat/WebGL-Fluid-Simulation)
-by Pavel Dobryakov, pinned to commit `a2d292931f19d9b3b9f564e23e6c32729d2121c3`.
-The original [MIT license](packages/game/src/rendering/webgl-fluid/LICENSE) is also included
-in the published site at `/licenses/webgl-fluid-simulation.txt`.
+The following components are included in Joy Ride. The MIT license below applies
+to both.
 
+- [WebGL Fluid Simulation](https://github.com/PavelDoGreat/WebGL-Fluid-Simulation),
+  commit `a2d292931f19d9b3b9f564e23e6c32729d2121c3`;
+  adapted in `packages/game/src/rendering/webgl-fluid/solver.ts`.
+- [Engine_Sim](https://github.com/YigitSalihEmecen/Engine_Sim),
+  commit `c3ff61031050f1fc280a864f4bb445f30aeaa0a3`;
+  adapted in `packages/game/src/vendor/engine-sim/`.
+
+```text
 Copyright (c) 2017 Pavel Dobryakov
-
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
-
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
-
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
-
-## Engine simulation
-
-`packages/game/src/vendor/engine-sim/` contains the JavaScript audio engine from
-[Engine_Sim](https://github.com/YigitSalihEmecen/Engine_Sim) by Yigit Salih Emecen,
-pinned to commit `c3ff61031050f1fc280a864f4bb445f30aeaa0a3`.
-Its `package.json` declares the MIT license. The original source is kept intact;
-`packages/game/src/audio/engine-audio.ts` is this project's adapter.
-
 Copyright (c) Yigit Salih Emecen
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
@@ -56,21 +33,21 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
+```
 
 ## Inter font
 
-The shared UI includes the Inter Latin variable font from `@fontsource-variable/inter`
-5.3.0, by the Inter Project Authors. The original license is also available in
-`packages/ui/assets/fonts/Inter-OFL.txt` and at `/licenses/Inter-OFL.txt` on the site.
+Inter Latin variable font, from `@fontsource-variable/inter` 5.3.0.
 
+```text
 Copyright 2016 The Inter Project Authors (https://github.com/rsms/inter) Inter-Italic[opsz,wght].ttf: Copyright 2016 The Inter Project Authors (https://github.com/rsms/inter)
 
 This Font Software is licensed under the SIL Open Font License, Version 1.1.
 This license is copied below, and is also available with a FAQ at:
 http://scripts.sil.org/OFL
 
----
 
+-----------------------------------------------------------
 SIL OPEN FONT LICENSE Version 1.1 - 26 February 2007
 -----------------------------------------------------------
 
@@ -115,32 +92,32 @@ a copy of the Font Software, to use, study, copy, merge, embed, modify,
 redistribute, and sell modified and unmodified copies of the Font
 Software, subject to the following conditions:
 
-1. Neither the Font Software nor any of its individual components,
-   in Original or Modified Versions, may be sold by itself.
+1) Neither the Font Software nor any of its individual components,
+in Original or Modified Versions, may be sold by itself.
 
-2. Original or Modified Versions of the Font Software may be bundled,
-   redistributed and/or sold with any software, provided that each copy
-   contains the above copyright notice and this license. These can be
-   included either as stand-alone text files, human-readable headers or
-   in the appropriate machine-readable metadata fields within text or
-   binary files as long as those fields can be easily viewed by the user.
+2) Original or Modified Versions of the Font Software may be bundled,
+redistributed and/or sold with any software, provided that each copy
+contains the above copyright notice and this license. These can be
+included either as stand-alone text files, human-readable headers or
+in the appropriate machine-readable metadata fields within text or
+binary files as long as those fields can be easily viewed by the user.
 
-3. No Modified Version of the Font Software may use the Reserved Font
-   Name(s) unless explicit written permission is granted by the corresponding
-   Copyright Holder. This restriction only applies to the primary font name as
-   presented to the users.
+3) No Modified Version of the Font Software may use the Reserved Font
+Name(s) unless explicit written permission is granted by the corresponding
+Copyright Holder. This restriction only applies to the primary font name as
+presented to the users.
 
-4. The name(s) of the Copyright Holder(s) or the Author(s) of the Font
-   Software shall not be used to promote, endorse or advertise any
-   Modified Version, except to acknowledge the contribution(s) of the
-   Copyright Holder(s) and the Author(s) or with their explicit written
-   permission.
+4) The name(s) of the Copyright Holder(s) or the Author(s) of the Font
+Software shall not be used to promote, endorse or advertise any
+Modified Version, except to acknowledge the contribution(s) of the
+Copyright Holder(s) and the Author(s) or with their explicit written
+permission.
 
-5. The Font Software, modified or unmodified, in part or in whole,
-   must be distributed entirely under this license, and must not be
-   distributed under any other license. The requirement for fonts to
-   remain under this license does not apply to any document created
-   using the Font Software.
+5) The Font Software, modified or unmodified, in part or in whole,
+must be distributed entirely under this license, and must not be
+distributed under any other license. The requirement for fonts to
+remain under this license does not apply to any document created
+using the Font Software.
 
 TERMINATION
 This license becomes null and void if any of the above conditions are
@@ -156,3 +133,4 @@ INCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL
 DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
 FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
 OTHER DEALINGS IN THE FONT SOFTWARE.
+```
