@@ -32,7 +32,10 @@ test('game policy regressions', async () => {
     assert.equal(passive.toolsEnabled, false);
     assert.equal(passive.showVehicleNames, false);
     const safeTools = availableVehicleTools(undefined, passive.toolsEnabled);
-    assert.deepEqual(safeTools, []);
+    assert.deepEqual(
+      safeTools.map(({ id, keys }) => ({ id, keys })),
+      [{ id: 'boost', keys: ['Shift'] }],
+    );
     assert.ok(vehicleTools.every((tool) => !('sfw' in tool)));
     assert.ok(availableVehicleTools().some((tool) => tool.id === 'machineGun'));
     const unmodified = {
@@ -46,7 +49,7 @@ test('game policy regressions', async () => {
     const filtered = filterVehicleToolControls(unmodified, passive.toolsEnabled);
     assert.equal(filtered.flamethrower, false);
     assert.equal(filtered.machineGun, false);
-    assert.equal(filtered.boost, false, 'All tools are disabled together');
+    assert.equal(filtered.boost, true, 'Disabling tools leaves boost available');
     assert.equal(unmodified.machineGun, true, 'Tool filtering never mutates host/recorded input');
     assert.equal(resolveCoreOptions().showLogo, true, 'Ordinary dialogs retain their logo');
     assert.equal('splatter' in resolveCoreOptions(), false, 'Paint is independent of game options');
@@ -151,9 +154,15 @@ test('game policy regressions', async () => {
         flamethrower: true,
         rocket: true,
         eject: true,
+        boost: true,
       };
       world.step({ controls, userDriven: true }, 1 / 120);
       assert.equal(sim.lastInput.throttle, 1, 'Driving remains available');
+      assert.equal(
+        sim.lastInput.boost,
+        true,
+        'World policy keeps boost available with tools disabled',
+      );
       assert.equal(sim.lastInput.flamethrower, false, 'SFW blocks the flame tool');
       assert.equal(sim.lastInput.eject, false, 'SFW blocks liquid emission');
       for (const key of ['machineGun', 'rocket'])

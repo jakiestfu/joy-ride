@@ -39,9 +39,18 @@ await mkdir(output, { recursive: true });
 if (values.readme) {
   const logo = await readFile(resolve(root, 'packages/ui/assets/joy-ride-logo.svg'), 'utf8');
   await writeFile(
-    resolve(output, 'joy-ride-logo-dark.svg'),
-    '<!-- Generated from packages/ui/assets/joy-ride-logo.svg; only the foreground color differs. -->\n' +
-      logo.replace('<svg ', '<svg color="#f0f6fc" '),
+    resolve(output, 'joy-ride-logo.svg'),
+    '<!-- Generated from packages/ui/assets/joy-ride-logo.svg for the README. -->\n' +
+      logo.replace(
+        /(<svg\b[^>]*>)/,
+        `$1
+  <style>
+    :root { color: #000; }
+    @media (prefers-color-scheme: dark) {
+      :root { color: #f0f6fc; }
+    }
+  </style>`,
+      ),
   );
 }
 const fixtures = await startBrowserFixtures();

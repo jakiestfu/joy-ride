@@ -88,7 +88,21 @@ test('vehicle slots regressions', async () => {
     const changingPolicy = create();
     frame(changingPolicy, { slots: [2], boost: true }, 0.1, { toolsEnabled: false });
     assert.equal(changingPolicy.sim.lastInput.machineGun, false);
-    assert.equal(changingPolicy.sim.lastInput.boost, false);
+    assert.equal(changingPolicy.sim.lastInput.boost, true, 'Disabling tools preserves boost');
+    const boostOnly = create();
+    boostOnly.slots = { 9: { action: 'boost' } };
+    frame(boostOnly, {}, 0.1, { toolsEnabled: false });
+    frame(boostOnly, { slots: [1] }, 0.1, { toolsEnabled: false });
+    assert.equal(
+      boostOnly.sim.lastInput.boost,
+      true,
+      'Custom boost bindings work with tools disabled',
+    );
+    assert.equal(boostOnly.sim.lastInput.machineGun, false);
+    assert.deepEqual(
+      availableVehicleTools(boostOnly.slots, false).map(({ id, keys }) => ({ id, keys })),
+      [{ id: 'boost', keys: ['Shift', '1'] }],
+    );
     frame(changingPolicy, {}, 0.1, { toolsEnabled: true });
     frame(changingPolicy, { slots: [2] }, 0.1, { toolsEnabled: true });
     assert.equal(changingPolicy.sim.lastInput.machineGun, true);

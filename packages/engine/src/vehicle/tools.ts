@@ -75,11 +75,10 @@ export function numberedVehicleSlots(
   slots: Readonly<VehicleSlots> = defaultVehicleSlots,
   policy: VehicleToolPolicy = {},
 ): { number: SlotNumber; source: SlotNumber; slot: VehicleSlot }[] {
-  if (policy.toolsEnabled === false) return [];
   const numbered: { number: SlotNumber; source: SlotNumber; slot: VehicleSlot }[] = [];
   for (const source of slotNumbers) {
     const slot = slots[source];
-    if (!slot) continue;
+    if (!slot || (policy.toolsEnabled === false && slot.action !== 'boost')) continue;
     numbered.push({ number: slotNumbers[numbered.length], source, slot });
   }
   return numbered;
@@ -89,17 +88,18 @@ export function availableVehicleTools(
   slots: Readonly<VehicleSlots> = defaultVehicleSlots,
   toolsEnabled = true,
 ) {
-  if (!toolsEnabled) return [];
-  const assignments = numberedVehicleSlots(slots);
-  return vehicleTools.map((tool) => ({
-    ...tool,
-    keys: [
-      ...(tool.id === 'boost' ? ['Shift'] : []),
-      ...assignments
-        .filter(({ slot }) => slot.action === tool.id)
-        .map(({ number }) => String(number)),
-    ],
-  }));
+  const assignments = numberedVehicleSlots(slots, { toolsEnabled });
+  return vehicleTools
+    .filter((tool) => toolsEnabled || tool.id === 'boost')
+    .map((tool) => ({
+      ...tool,
+      keys: [
+        ...(tool.id === 'boost' ? ['Shift'] : []),
+        ...assignments
+          .filter(({ slot }) => slot.action === tool.id)
+          .map(({ number }) => String(number)),
+      ],
+    }));
 }
 
 /** Run before physics so player and scripted input share one policy. */
@@ -107,7 +107,7 @@ export function filterVehicleToolControls(input: Controls, toolsEnabled = true):
   let effective = input;
   if (!toolsEnabled) {
     effective = { ...input };
-    for (const tool of vehicleTools) effective[tool.id] = false;
+    for (const tool of vehicleTools) if (tool.id !== 'boost') effective[tool.id] = false;
   }
   if (effective.ghost) {
     if (effective === input) effective = { ...input };

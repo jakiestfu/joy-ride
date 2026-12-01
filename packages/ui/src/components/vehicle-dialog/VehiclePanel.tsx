@@ -46,15 +46,6 @@ export function VehiclePanel({
         </div>
         <div className="flex shrink-0 items-center gap-1">
           <Button
-            variant="outline"
-            size="sm"
-            onClick={() => selectIndex(selectedIndex + 1)}
-            disabled={selectedIndex === presets.length - 1}
-            aria-label="Next vehicle"
-          >
-            Next <CaretRightIcon />
-          </Button>
-          <Button
             variant="ghost"
             size="icon-sm"
             aria-label={showAll ? 'Back to vehicle' : 'View all vehicles'}
@@ -63,6 +54,15 @@ export function VehiclePanel({
             onClick={() => setShowAll(!showAll)}
           >
             <SquaresFourIcon />
+          </Button>
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => selectIndex(selectedIndex + 1)}
+            disabled={selectedIndex === presets.length - 1}
+            aria-label="Next vehicle"
+          >
+            Next <CaretRightIcon />
           </Button>
         </div>
       </div>

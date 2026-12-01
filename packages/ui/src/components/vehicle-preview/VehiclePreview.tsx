@@ -31,6 +31,12 @@ import { VehiclePreviewAudioMotion } from './vehicle-preview-audio';
 
 export type VehiclePoint = 'front' | 'rear' | 'door' | 'roof' | 'headlights' | 'taillights';
 type PreviewState = 'idle' | 'boosting' | 'firing' | 'rocket';
+const previewStates: { value: PreviewState; label: string; tool?: VehicleTool }[] = [
+  { value: 'idle', label: 'Idle' },
+  { value: 'boosting', label: 'Boosting', tool: 'boost' },
+  { value: 'firing', label: 'Firing', tool: 'machineGun' },
+  { value: 'rocket', label: 'Rocket open', tool: 'rocket' },
+];
 
 /** One production renderer, reused for browsing and editing; no global driving inputs. */
 export function VehiclePreview({
@@ -79,12 +85,8 @@ export function VehiclePreview({
   const imageLoading = !!imageSource && readyImage !== imageSource && !imageFailed;
   const soundKey = useRef('');
   const previewVolume = masterVolume > 0 ? masterVolume : 0.65;
-  const activeState =
-    (state === 'boosting' && !availableTools.includes('boost')) ||
-    (state === 'firing' && !availableTools.includes('machineGun')) ||
-    (state === 'rocket' && !availableTools.includes('rocket'))
-      ? 'idle'
-      : state;
+  const states = previewStates.filter(({ tool }) => !tool || availableTools.includes(tool));
+  const activeState = states.some(({ value }) => value === state) ? state : 'idle';
   const live = useRef({ preset, point, dark, state, held, masterVolume });
   live.current = { preset, point, dark, state: activeState, held, masterVolume: previewVolume };
   const stop = () => {
@@ -303,24 +305,23 @@ export function VehiclePreview({
   });
   return (
     <div className="grid min-w-0 gap-3">
-      <Tabs
-        value={activeState}
-        onValueChange={(value) => {
-          stop();
-          setState(value as PreviewState);
-        }}
-      >
-        <TabsList className="w-full" aria-label="Vehicle preview state">
-          <TabsTrigger value="idle">Idle</TabsTrigger>
-          {availableTools.includes('boost') && <TabsTrigger value="boosting">Boosting</TabsTrigger>}
-          {availableTools.includes('machineGun') && (
-            <TabsTrigger value="firing">Firing</TabsTrigger>
-          )}
-          {availableTools.includes('rocket') && (
-            <TabsTrigger value="rocket">Rocket open</TabsTrigger>
-          )}
-        </TabsList>
-      </Tabs>
+      {states.length > 1 && (
+        <Tabs
+          value={activeState}
+          onValueChange={(value) => {
+            stop();
+            setState(value as PreviewState);
+          }}
+        >
+          <TabsList className="w-full" aria-label="Vehicle preview state">
+            {states.map(({ value, label }) => (
+              <TabsTrigger key={value} value={value}>
+                {label}
+              </TabsTrigger>
+            ))}
+          </TabsList>
+        </Tabs>
+      )}
       <div
         className="relative overflow-hidden rounded-xl border border-border"
         style={{
@@ -333,7 +334,7 @@ export function VehiclePreview({
           className={`block h-[220px] w-full max-sm:h-[190px] ${onPlace && point ? 'cursor-crosshair' : ''}`}
           style={{ visibility: imageLoading || imageFailed ? 'hidden' : 'visible' }}
           role="img"
-          aria-label={`${showVehicleNames ? preset.name : 'Vehicle'} ${state} preview${point ? `; place ${point}` : ''}`}
+          aria-label={`${showVehicleNames ? preset.name : 'Vehicle'} ${activeState} preview${point ? `; place ${point}` : ''}`}
           onClick={(event) => {
             if (!onPlace || !point || !runtime.current) return;
             const rect = event.currentTarget.getBoundingClientRect();

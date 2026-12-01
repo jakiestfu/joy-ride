@@ -1,11 +1,7 @@
 <div align="center">
 
 <a href="https://jakiestfu.github.io/joy-ride/">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/images/joy-ride-logo-dark.svg">
-    <source media="(prefers-color-scheme: light)" srcset="packages/ui/assets/joy-ride-logo.svg">
-    <img src="packages/ui/assets/joy-ride-logo.svg" alt="Joy Ride" width="220">
-  </picture>
+  <img src="https://raw.githubusercontent.com/jakiestfu/joy-ride/main/docs/images/joy-ride-logo.svg" alt="Joy Ride" width="220">
 </a>
 
 # The page less traveled.

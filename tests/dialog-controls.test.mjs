@@ -34,5 +34,5 @@ test('controls reflect active assignments and hide disabled tools', () => {
     numberedVehicleSlots(slots, { ...policy, toolsEnabled: false }),
   );
   expect(safeControls.some(({ id }) => id.startsWith('slot'))).toBe(false);
-  expect(safeControls.some(({ id }) => id === 'boost')).toBe(false);
+  expect(safeControls.find(({ id }) => id === 'boost')?.keys).toEqual(['Shift']);
 });

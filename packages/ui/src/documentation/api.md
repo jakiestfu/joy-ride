@@ -390,7 +390,7 @@ const parkedCar = ride.spawnVehicle({
 
 `VehicleSpawnOptions` extends `VehicleConfiguration` with `at?: PageTarget` and `angleDeg?: number`. `PageTarget` is an Element, CSS selector, or `{ xPx, yPx }` point in document CSS pixels. The same target shape is used by `ride.pour` and `ride.enterAt`. `vehicle` is a built-in or named recipe. `id?` supplies a unique ID. Spawned vehicles are parked; the mounted player remains the only drivable car. Initial `mount.player` only accepts `vehicle`, `appearance`, and `slots`.
 
-Built-in vehicle IDs: `porsche-911-997`, `ford-mustang-gt-2024`, `bmw-m4-2024`, `jeep-wrangler-2026`, `subaru-wrx-2024`, `audi-rs3-2024`, `lamborghini-huracan-evo-2023`, and `electric-gt`. Use `JoyRide.listVehicleOptions()` to discover the available picker IDs and labels. In the Vehicle tab, the grid button beside **Next** shows all vehicles. Selecting one returns to its preview; `dialog.showVehicleNames` controls labels in both views.
+Built-in vehicle IDs: `porsche-911-997`, `ford-mustang-gt-2024`, `bmw-m4-2024`, `jeep-wrangler-2026`, `subaru-wrx-2024`, `audi-rs3-2024`, `lamborghini-huracan-evo-2023`, and `electric-gt`. Use `JoyRide.listVehicleOptions()` to discover the available picker IDs and labels. In the Vehicle tab, the grid button immediately before **Next** shows all vehicles. Selecting one returns to its preview; `dialog.showVehicleNames` controls labels in both views.
 
 ### Vehicle handles and snapshots
 
@@ -893,7 +893,7 @@ Quality defaults to `high`. Changing `game.quality` updates smoke, ghost vapor, 
 
 ### Tools
 
-`game.toolsEnabled` enables or disables all tools, including boost. Tool use is unlimited. Tool IDs are `eject`, `machineGun`, `flamethrower`, `rocket`, `ghost`, `attractor`, `lightning`, and `boost`. See [Slot assignments](#jr-doc-slot-assignments) to assign them to a vehicle.
+`game.toolsEnabled` enables or disables vehicle tools. Boost stays available, including in the `sfw` preset. Tool use is unlimited. Tool IDs are `eject`, `machineGun`, `flamethrower`, `rocket`, `ghost`, `attractor`, `lightning`, and `boost`. See [Slot assignments](#jr-doc-slot-assignments) to assign them to a vehicle.
 
 ### Accent and dialog font
 
@@ -994,7 +994,7 @@ JoyRide.mount({
     // Allow vehicles to take damage.
     vehicleDestructible: true,
 
-    // Enable or disable all vehicle tools, including boost.
+    // Enable or disable vehicle tools. Boost stays available.
     toolsEnabled: true,
 
     // Keep vehicles inside the visible screen.
@@ -1067,7 +1067,7 @@ JoyRide.mount({
 | [`game.taillights`](#jr-doc-option-game-taillights)                   | `true`   | Enable the rear lights.                                                             |
 | [`game.brakeLights`](#jr-doc-option-game-brakelights)                 | `true`   | Brighten the rear lights while braking.                                             |
 | [`game.vehicleDestructible`](#jr-doc-option-game-vehicledestructible) | `true`   | Allow vehicles to take damage.                                                      |
-| [`game.toolsEnabled`](#jr-doc-option-game-toolsenabled)               | `true`   | Enable or disable all vehicle tools, including boost.                               |
+| [`game.toolsEnabled`](#jr-doc-option-game-toolsenabled)               | `true`   | Enable or disable vehicle tools. Boost stays available.                             |
 | [`game.viewportWalls`](#jr-doc-option-game-viewportwalls)             | `true`   | Keep vehicles inside the visible screen.                                            |
 | [`game.autoPaint`](#jr-doc-option-game-autopaint)                     | `false`  | Turn small colored page elements into paint.                                        |
 | [`game.showToolbar`](#jr-doc-option-game-showtoolbar)                 | `true`   | Show quick controls when hovering over the vehicle.                                 |

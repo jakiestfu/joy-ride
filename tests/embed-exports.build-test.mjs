@@ -50,7 +50,7 @@ test('embed exports regressions', async () => {
   const tools = api.availableVehicleTools(undefined, safe.game.toolsEnabled);
   assert.deepEqual(
     tools.map((tool) => tool.id),
-    [],
+    ['boost'],
   );
   console.log(
     'Built embed exposes the canonical JoyRide API and immutable definitions without legacy aliases.',

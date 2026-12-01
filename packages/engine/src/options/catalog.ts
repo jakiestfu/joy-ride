@@ -233,7 +233,7 @@ export const optionDefinitions = {
     }),
     toolsEnabled: toggle('field', true, {
       label: 'Tools',
-      description: 'Enable or disable all vehicle tools, including boost.',
+      description: 'Enable or disable vehicle tools. Boost stays available.',
     }),
     viewportWalls: toggle('field', true, {
       label: 'Viewport walls',
