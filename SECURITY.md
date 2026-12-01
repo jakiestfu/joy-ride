@@ -29,3 +29,13 @@ to escape those intended boundaries or expose private data should be reported.
 
 For non-security bugs and feature requests, use
 [GitHub issues](https://github.com/jakiestfu/joy-ride/issues).
+
+## Dependency and workflow safeguards
+
+Dependency installation waits 24 hours after a package is published. pnpm also
+rejects a drop in publishing trust for releases from the last 90 days. These
+settings live in `pnpm-workspace.yaml` and use public pnpm features.
+
+Workflow checks run actionlint and zizmor on pushes and pull requests. Actions
+use pinned commits, and checkouts do not persist credentials. Keep checks on
+`pull_request`; do not run contributed code through `pull_request_target`.
