@@ -1,13 +1,16 @@
 import { test, vi } from 'vitest';
 import assert from 'node:assert/strict';
 import type { PickupEffectInput } from '../packages/engine/src/vehicle/pickup-effect';
-import { TriggerClasses } from '../packages/engine/src/playground/trigger-classes.ts';
-import { PlaygroundZones, type ZoneVehicle } from '../packages/engine/src/playground/zones.ts';
+import { TriggerClasses } from '../packages/engine/src/authoring/interactions/trigger-classes.ts';
+import {
+  PlaygroundZones,
+  type ZoneVehicle,
+} from '../packages/engine/src/authoring/interactions/zones.ts';
 import type {
   PlaygroundRegistry,
   PlaygroundObject,
-} from '../packages/engine/src/playground/registry.ts';
-import type { ObjectSpec, RouteSpec } from '../packages/engine/src/playground/schema.ts';
+} from '../packages/engine/src/authoring/bindings/registry.ts';
+import type { ObjectSpec, RouteSpec } from '../packages/engine/src/authoring/config/schema.ts';
 test('playground zones regressions', async () => {
   class Style {
     values = new Map<

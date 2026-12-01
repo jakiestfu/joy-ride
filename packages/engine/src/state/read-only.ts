@@ -1,4 +1,4 @@
-import type { DeepReadonly } from '../playground/schema';
+import type { DeepReadonly } from '../authoring/config/schema';
 
 /** Freeze owned data, while leaving host DOM references under host ownership. */
 export function readOnly<T>(value: T): DeepReadonly<T> {

@@ -3,12 +3,12 @@ import type {
   ObjectiveHandle,
   ObjectiveProgress,
   ObjectiveEventDetail,
-} from './contracts';
-import type { PlaygroundObject, PlaygroundRegistry } from './registry';
+} from '../config/contracts';
+import type { PlaygroundObject, PlaygroundRegistry } from '../bindings/registry';
 import type { PlaygroundZones } from './zones';
-import { validateObjectiveSpec } from './objective-validation';
-import { cloneState } from '../state/clone-state';
-import { readOnly } from '../state/read-only';
+import { validateObjectiveSpec } from '../config/objective-validation';
+import { cloneState } from '../../state/clone-state';
+import { readOnly } from '../../state/read-only';
 
 type Goal = Extract<ObjectiveSpec, { type: string }>;
 type Row = { current: number; complete: boolean; seen: Set<string> };

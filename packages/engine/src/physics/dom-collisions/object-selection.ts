@@ -1,5 +1,5 @@
-import type { PlaygroundObject, PlaygroundRegistry } from '../../playground/registry';
-import type { ObjectSpec } from '../../playground/schema';
+import type { PlaygroundObject, PlaygroundRegistry } from '../../authoring/bindings/registry';
+import type { ObjectSpec } from '../../authoring/config/schema';
 
 export type SelectionKind =
   'solid' | 'pushable' | 'artwork' | 'crushable' | 'combustible' | 'liquid';

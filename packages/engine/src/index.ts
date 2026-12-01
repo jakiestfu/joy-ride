@@ -9,12 +9,12 @@ export type {
 export type { CanvasLevel, LevelObject, LevelShape } from './game/canvas/canvas-level';
 export { Simulation } from './vehicle/simulation';
 export type { Controls, Vec2, VehicleMode } from './vehicle/simulation';
-export { definePlayground } from './playground/definitions';
+export { definePlayground } from './authoring/config/definitions';
 export {
   createPlaygroundConfiguration,
   parsePlaygroundConfiguration,
-} from './playground/configuration';
-export type { PlaygroundConfiguration } from './playground/configuration';
+} from './authoring/config/configuration';
+export type { PlaygroundConfiguration } from './authoring/config/configuration';
 export type {
   ObjectSpec,
   ObjectPatch,
@@ -28,4 +28,4 @@ export type {
   ObjectiveType,
   ObjectiveProgress,
   ObjectiveEventDetail,
-} from './playground/contracts';
+} from './authoring/config/contracts';

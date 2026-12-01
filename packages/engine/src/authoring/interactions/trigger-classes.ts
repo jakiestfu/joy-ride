@@ -1,5 +1,5 @@
-import { cloneState } from '../state/clone-state';
-import type { TriggerOptions, TriggerPhase } from './contracts';
+import { cloneState } from '../../state/clone-state';
+import type { TriggerOptions, TriggerPhase } from '../config/contracts';
 
 type ClassOwnership = { original: boolean; applied: boolean };
 type Entry = {

@@ -16,7 +16,6 @@ const session = new BrowserSession(canvas, {
   preset,
   spawnTarget: { current: document.querySelector<HTMLElement>('#arrival') },
   initialAngle: Math.PI / 4,
-  introDriveIn: false,
   paused: true,
   audioEnabled: false,
   masterVolume: 0,

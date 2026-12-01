@@ -1,6 +1,6 @@
 import { normalizeVehicleLighting } from '../rendering/vehicle/vehicle-lighting-config';
 import { readOnly } from '../state/read-only';
-import type { DeepReadonly } from './schema';
+import type { DeepReadonly } from '../authoring/config/schema';
 import {
   coreOptionEntries,
   optionGroups,
@@ -8,13 +8,13 @@ import {
   type CoreOptionsPatch,
   type RuntimeOptions,
   type RuntimeOptionsPatch,
-} from '../options/catalog';
+} from './catalog';
 export type {
   DriveSettings,
   RuntimeOptions,
   RuntimeOptionsPatch,
   VehicleHintOptions,
-} from '../options/catalog';
+} from './catalog';
 
 const defaults: Record<string, unknown> = { lighting: {} };
 for (const entry of coreOptionEntries) {

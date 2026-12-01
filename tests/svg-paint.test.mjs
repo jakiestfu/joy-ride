@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test, vi } from 'vitest';
-import { validatePlaygroundTarget } from '../packages/engine/src/playground/registry.ts';
+import { validatePlaygroundTarget } from '../packages/engine/src/authoring/bindings/registry.ts';
 import {
   measureElementBox,
   elementContains,

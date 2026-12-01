@@ -15,10 +15,10 @@ test('documentation regressions', async () => {
     ] = await Promise.all([
       import('../packages/ui/src/documentation/document.ts'),
       import('../packages/ui/src/components/documentation/Documentation.tsx'),
-      import('../packages/engine/src/playground/schema.ts'),
+      import('../packages/engine/src/authoring/config/schema.ts'),
       import('../packages/engine/src/vehicle/presets.ts'),
-      import('../packages/engine/src/playground/runtime-options.ts'),
-      import('../packages/engine/src/playground/configuration.ts'),
+      import('../packages/engine/src/options/runtime-options.ts'),
+      import('../packages/engine/src/authoring/config/configuration.ts'),
     ]);
     const require = createRequire(new URL('../packages/ui/package.json', import.meta.url));
     const React = require('react');

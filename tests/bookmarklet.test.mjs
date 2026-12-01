@@ -7,7 +7,7 @@ test('bookmarklet regressions', async () => {
     const { bookmarkletUrl, fullEmbedCode, asyncEmbedCode, npmEmbedCode, reactEmbedCode } =
       await import('../packages/embed/src/startup/bookmarklet.ts');
     const { createPlaygroundConfiguration } =
-      await import('../packages/engine/src/playground/configuration.ts');
+      await import('../packages/engine/src/authoring/config/configuration.ts');
     const configuration = createPlaygroundConfiguration({
       definitions: {
         liquids: { ink: { base: 'paint', color: '#5271ff' } },

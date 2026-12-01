@@ -55,7 +55,6 @@ test('public api types regressions', async () => {
     spawnTarget: '{ current: null }',
     initialPuddles: '[]',
     initialGroundMarks: '[]',
-    introDriveIn: 'false',
   };
   const mountOnlyContracts = Object.entries(mountOnlyAssignments)
     .map(

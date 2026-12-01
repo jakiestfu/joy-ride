@@ -1,4 +1,4 @@
-import { recordDriveCount } from '../rendering/performance';
+import { recordDriveCount } from '../../rendering/performance';
 import {
   definePlayground,
   mergeConfigurationLayers,
@@ -13,18 +13,18 @@ import {
   type DeepReadonly,
   type VehicleDefinition,
   type LiquidDefinitionOptions,
-} from './schema';
-import { NonSerializableDependencyError, type SerializableBinding } from './configuration';
+} from '../config/schema';
+import { NonSerializableDependencyError, type SerializableBinding } from '../config/configuration';
 import {
   defineLiquid,
   liquidKind,
   disposeLiquid,
   type LiquidKind,
-} from '../physics/liquid/liquid-config';
-import { vehiclePresets, type VehiclePreset } from '../vehicle/presets';
-import { parseVehiclePreset } from '../vehicle/catalog';
-import { defaultVehicleSlots } from '../vehicle/slots';
-import { cloneState } from '../state/clone-state';
+} from '../../physics/liquid/liquid-config';
+import { vehiclePresets, type VehiclePreset } from '../../vehicle/presets';
+import { parseVehiclePreset } from '../../vehicle/catalog';
+import { defaultVehicleSlots } from '../../vehicle/slots';
+import { cloneState } from '../../state/clone-state';
 
 export type PlaygroundTarget = string | Element | Iterable<Element>;
 export type PlaygroundObject = {
@@ -46,6 +46,7 @@ type Registration = {
   target: PlaygroundTarget;
   spec: ObjectPatch;
   disposed: boolean;
+  internal: boolean;
 };
 export type PlaygroundRegistryState = {
   patches: Map<Element, ObjectPatch>;
@@ -112,6 +113,7 @@ export class PlaygroundRegistry {
       for (const name of Object.keys(this.definitions.liquids ?? {})) this.resolveLiquid(name);
       for (const name of Object.keys(this.definitions.vehicles ?? {})) this.resolveVehicle(name);
       for (const recipe of Object.values(this.definitions.objects ?? {})) this.resolve(recipe);
+      this.register(playgroundSelector, {}, true);
       this.observe();
     } catch (error) {
       this.dispose();
@@ -135,7 +137,9 @@ export class PlaygroundRegistry {
           // Selectors may depend on reflected form state or arbitrary attributes (:disabled,
           // :has(), escaped/whitespace attribute selectors). Do not guess dependencies by text.
           if (
-            [...this.registrations].some((registration) => typeof registration.target === 'string')
+            [...this.registrations].some(
+              (registration) => !registration.internal && typeof registration.target === 'string',
+            )
           )
             return true;
           const name = record.attributeName ?? '';
@@ -216,7 +220,9 @@ export class PlaygroundRegistry {
   ) {
     const selectors = registrations.filter(
       (registration) =>
-        typeof registration.target === 'string' && target.matches(registration.target),
+        !registration.internal &&
+        typeof registration.target === 'string' &&
+        target.matches(registration.target),
     );
     const exact = registrations.filter(
       (registration) =>
@@ -275,15 +281,24 @@ export class PlaygroundRegistry {
   }
 
   bind(target: PlaygroundTarget, spec: ObjectPatch): PlaygroundBinding {
+    return this.register(target, spec, false);
+  }
+
+  private register(
+    target: PlaygroundTarget,
+    spec: ObjectPatch,
+    internal: boolean,
+  ): PlaygroundBinding {
     if (this.disposed) throw new Error('Playground is disposed');
-    const elements = this.targets(target);
+    const elements = internal ? [] : this.targets(target);
     const registration: Registration = {
       id: ++this.nextRegistration,
       target: typeof target === 'string' || target instanceof Element ? target : elements,
       spec: validateObjectPatch(spec) as ObjectPatch,
       disposed: false,
+      internal,
     };
-    this.validateChange(elements, [...this.registrations, registration]);
+    if (!internal) this.validateChange(elements, [...this.registrations, registration]);
     this.registrations.add(registration);
     this.dirty = false;
     this.invalidate();
@@ -366,7 +381,7 @@ export class PlaygroundRegistry {
   refresh() {
     if (!this.dirty || this.disposed) return;
     this.dirty = false;
-    const candidates = new Set<Element>(this.targets(playgroundSelector));
+    const candidates = new Set<Element>();
     for (const registration of this.registrations)
       for (const target of this.targets(registration.target)) candidates.add(target);
     const ids = new Set<string>();
@@ -417,7 +432,8 @@ export class PlaygroundRegistry {
 
   exportBindings(): readonly SerializableBinding[] {
     if (this.disposed) throw new Error('Playground is disposed');
-    const dependencies = [...this.registrations].flatMap((registration) =>
+    const authored = [...this.registrations].filter((registration) => !registration.internal);
+    const dependencies = authored.flatMap((registration) =>
       typeof registration.target === 'string'
         ? []
         : [
@@ -433,7 +449,7 @@ export class PlaygroundRegistry {
         reason: 'runtime object overrides are tied to live element identities',
       });
     if (dependencies.length) throw new NonSerializableDependencyError(dependencies);
-    return [...this.registrations].map((registration) => ({
+    return authored.map((registration) => ({
       target: registration.target as string,
       spec: structuredClone(registration.spec),
     }));
@@ -551,7 +567,9 @@ export class PlaygroundRegistry {
     return cloneState({
       patches: this.patches,
       registrations: new Map(
-        [...this.registrations].map((registration) => [registration.id, registration.spec]),
+        [...this.registrations]
+          .filter((registration) => !registration.internal)
+          .map((registration) => [registration.id, registration.spec]),
       ),
     });
   }

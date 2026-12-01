@@ -2,7 +2,7 @@ import { expect, test } from 'vitest';
 import {
   pickupContact,
   type PickupVehicleGeometry,
-} from '../packages/engine/src/playground/pickup-contact';
+} from '../packages/engine/src/authoring/interactions/pickup-contact';
 import type { StopZoneBox } from '../packages/engine/src/physics/zones/stop-zones';
 import type { VehicleMask } from '../packages/engine/src/physics/vehicle/vehicle-mask';
 

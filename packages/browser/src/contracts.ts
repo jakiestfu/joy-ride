@@ -106,7 +106,6 @@ export type BrowserSessionOptions = CoreOptionsPatch & {
     color?: LiquidColor;
   }[];
   readonly initialGroundMarks?: readonly TirePaintMark[];
-  readonly introDriveIn?: boolean;
   readonly initialArrivalPending?: boolean;
   screenShakeProfiles?: ScreenShakeProfileOverrides;
   automatedInput?: Controls | null;

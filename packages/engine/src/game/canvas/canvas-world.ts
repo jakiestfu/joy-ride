@@ -24,7 +24,7 @@ import {
   type LiquidSource,
   type LiquidPourOptions,
 } from '../../physics/liquid/liquid-config';
-import { resolveCoreOptions } from '../../playground/runtime-options';
+import { resolveCoreOptions } from '../../options/runtime-options';
 import { type CoreOptionsPatch } from '../../options/catalog';
 import { applyRenderingSettings } from '../../options/render-options';
 

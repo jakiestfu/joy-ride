@@ -16,8 +16,6 @@ export const approvedEntries = {
     './physics',
     './audio',
     './input',
-    './intro',
-    './tutorial',
     './debris',
   ],
   browser: ['.', './lifecycle'],

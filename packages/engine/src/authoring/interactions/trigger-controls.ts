@@ -1,4 +1,4 @@
-import { cloneState } from '../state/clone-state';
+import { cloneState } from '../../state/clone-state';
 
 export const triggerControlSelector = 'input[type="checkbox"],[role="checkbox"],[role="switch"]';
 type ControlValue = { checked: boolean; indeterminate: boolean } | { aria: string | null };

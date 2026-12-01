@@ -1,5 +1,5 @@
-import { validateDebrisOptions } from '../effects/debris';
-import { validateVehicleSlotPatch } from '../vehicle/slots';
+import { validateDebrisOptions } from '../../effects/debris';
+import { validateVehicleSlotPatch } from '../../vehicle/slots';
 import {
   fail,
   record,
@@ -114,7 +114,7 @@ const sharedRules = {
   enabled: boolean,
   debris: (value: unknown) => {
     if (typeof value === 'boolean') return;
-    validateDebrisOptions(value as import('../effects/debris').DebrisOptions);
+    validateDebrisOptions(value as import('../../effects/debris').DebrisOptions);
   },
   trigger: validateTrigger,
   hud: validateHud,

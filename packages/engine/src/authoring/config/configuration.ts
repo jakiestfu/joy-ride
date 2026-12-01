@@ -17,7 +17,7 @@ import {
   updateRuntimeOptions,
   type RuntimeOptions,
   type RuntimeOptionsPatch,
-} from './runtime-options';
+} from '../../options/runtime-options';
 
 export type NonSerializableDependency = { readonly path: string; readonly reason: string };
 export class NonSerializableDependencyError extends Error {

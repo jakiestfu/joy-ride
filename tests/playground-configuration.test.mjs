@@ -6,7 +6,7 @@ test('playground configuration regressions', async () => {
       createPlaygroundConfiguration,
       parsePlaygroundConfiguration,
       NonSerializableDependencyError,
-    } = await import('../packages/engine/src/playground/configuration.ts');
+    } = await import('../packages/engine/src/authoring/config/configuration.ts');
     const configuration = createPlaygroundConfiguration({
       audioSet: 'cc0-preview',
       persist: { vehicle: false, audio: true },
@@ -41,8 +41,7 @@ test('playground configuration regressions', async () => {
       false,
       'saved inputs keep game and dialog at the top level',
     );
-    const { sfwRuntimeOptions } =
-      await import('../packages/engine/src/playground/runtime-options.ts');
+    const { sfwRuntimeOptions } = await import('../packages/engine/src/options/runtime-options.ts');
     const passive = createPlaygroundConfiguration({
       ...sfwRuntimeOptions,
       game: { ...sfwRuntimeOptions.game, masterVolume: 0 },

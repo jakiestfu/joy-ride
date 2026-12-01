@@ -3,18 +3,18 @@ import {
   stopZoneContains,
   StopZoneGeometryFrame,
   type StopZoneBox,
-} from '../physics/zones/stop-zones';
-import { convexContact, sweepConvex } from '../physics/collision/convex-contact';
-import { cloneState } from '../state/clone-state';
-import { readOnly } from '../state/read-only';
-import type { PickupEffectInput } from '../vehicle/pickup-effect';
-import type { Vec2 } from '../vehicle/simulation';
+} from '../../physics/zones/stop-zones';
+import { convexContact, sweepConvex } from '../../physics/collision/convex-contact';
+import { cloneState } from '../../state/clone-state';
+import { readOnly } from '../../state/read-only';
+import type { PickupEffectInput } from '../../vehicle/pickup-effect';
+import type { Vec2 } from '../../vehicle/simulation';
 import { pickupContact, type PickupVehicleGeometry } from './pickup-contact';
-import { validateRouteSpec, type RouteSpec, type TriggerOptions } from './schema';
-import type { PlaygroundObject, PlaygroundRegistry } from './registry';
-import type { TriggerPhase } from './contracts';
-import type { ObjectiveHandle, ObjectiveSpec } from './contracts';
-import { validateObjectiveSpec } from './objective-validation';
+import { validateRouteSpec, type RouteSpec, type TriggerOptions } from '../config/schema';
+import type { PlaygroundObject, PlaygroundRegistry } from '../bindings/registry';
+import type { TriggerPhase } from '../config/contracts';
+import type { ObjectiveHandle, ObjectiveSpec } from '../config/contracts';
+import { validateObjectiveSpec } from '../config/objective-validation';
 import { TriggerClasses, type TriggerClassesState } from './trigger-classes';
 import {
   TriggerControls,

@@ -84,7 +84,8 @@ test('liquid fire regressions', async () => {
     assert.equal(refueled.ends[0], 30, 'Fresh oil extends the local fuel lifetime');
     const { GroundLiquids } =
       await import('../packages/engine/src/rendering/fluid/ground-liquids.ts');
-    const { definePlayground } = await import('../packages/engine/src/playground/definitions.ts');
+    const { definePlayground } =
+      await import('../packages/engine/src/authoring/config/definitions.ts');
     assert.equal(liquidConfig.oil.burnable, true);
     assert.equal(liquidConfig['iridescent-oil'].burnable, true);
     for (const kind of ['water', 'paint', 'mud']) assert.equal(liquidConfig[kind].burnable, false);

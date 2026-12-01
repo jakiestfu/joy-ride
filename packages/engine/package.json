@@ -64,18 +64,6 @@
       "import": "./lib/input.js",
       "default": "./lib/input.js"
     },
-    "./intro": {
-      "source": "./src/public/intro.ts",
-      "types": "./src/public/intro.ts",
-      "import": "./lib/intro.js",
-      "default": "./lib/intro.js"
-    },
-    "./tutorial": {
-      "source": "./src/public/tutorial.ts",
-      "types": "./src/public/tutorial.ts",
-      "import": "./lib/tutorial.js",
-      "default": "./lib/tutorial.js"
-    },
     "./debris": {
       "source": "./src/public/debris.ts",
       "types": "./src/public/debris.ts",

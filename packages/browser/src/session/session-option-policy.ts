@@ -23,7 +23,6 @@ export const sessionOptionPolicy = {
   spawnTarget: { phase: 'mount' },
   initialPuddles: { phase: 'mount' },
   initialGroundMarks: { phase: 'mount' },
-  introDriveIn: { phase: 'mount', default: false },
   initialArrivalPending: { phase: 'mount', default: false },
   mode: { phase: 'live' },
   onLightingChange: { phase: 'live' },

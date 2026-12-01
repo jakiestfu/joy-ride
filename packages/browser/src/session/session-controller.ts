@@ -26,7 +26,6 @@ import type {
   PlayerEntryOptions,
   PlayerEntryResult,
 } from '../contracts';
-import { IntroDriver } from '@joy-ride/engine/intro';
 import { planVehicleArrival, VehicleArrival } from '../vehicle/vehicle-arrival';
 
 export type SessionScene = {
@@ -43,11 +42,11 @@ export type SessionControllerPort = {
   resetClock: () => void;
   report: (error: unknown) => void;
 };
-/** Owns driving input, the opening entrance, and imperative session commands. */
+/** Owns driving input, target arrivals, and imperative session commands. */
 export class SessionController {
   private readonly held = new Set<string>();
   private touch: Controls = { throttle: 0, steer: 0, action: false, boost: false };
-  private intro: IntroDriver | VehicleArrival | null = null;
+  private arrival: VehicleArrival | null = null;
   private arrivalResolve: ((result: PlayerEntryResult) => void) | null = null;
   private pendingArrival: {
     timeout: ReturnType<typeof setTimeout>;
@@ -88,24 +87,24 @@ export class SessionController {
     callback: ((...args: Args) => Result) | undefined,
     ...args: Args
   ) => invokeHost(this.runtime.report, callback, ...args);
-  private stopIntro = (result: PlayerEntryResult = 'interrupted') => {
+  private stopArrival = (result: PlayerEntryResult = 'interrupted') => {
     if (this.pendingArrival) {
       clearTimeout(this.pendingArrival.timeout);
       this.pendingArrival.resolve(result);
       this.pendingArrival = null;
     }
-    if (this.intro instanceof VehicleArrival) {
+    if (this.arrival) {
       this.renderer?.setVehicleArrivalOpacity(1);
       this.arrivalResolve?.(result);
       this.arrivalResolve = null;
     }
-    this.intro = null;
+    this.arrival = null;
   };
   private enterAt = (options: PlayerEntryOptions): Promise<PlayerEntryResult> => {
     const delayMs = options.delayMs ?? 0;
     if (!Number.isFinite(delayMs) || delayMs < 0) return Promise.resolve('unavailable');
     if (delayMs === 0) return this.startArrival(options);
-    this.stopIntro();
+    this.stopArrival();
     return new Promise((resolve) => {
       const timeout = setTimeout(() => {
         this.pendingArrival = null;
@@ -129,7 +128,7 @@ export class SessionController {
       });
       return Promise.resolve(parked ? 'completed' : 'unavailable');
     }
-    this.stopIntro();
+    this.stopArrival();
     this.held.clear();
     this.touch = { throttle: 0, steer: 0, action: false, boost: false };
     sim.body.position = renderer.worldFromDocument(plan.start);
@@ -138,7 +137,7 @@ export class SessionController {
     sim.body.spin = 0;
     renderer.interruptFollow();
     const arrival = new VehicleArrival(plan.fadeDurationSeconds, plan.steer, plan.serviceBrake);
-    this.intro = arrival;
+    this.arrival = arrival;
     renderer.beginVehicleArrivalFade();
     return new Promise((resolve) => {
       this.arrivalResolve = resolve;
@@ -309,7 +308,7 @@ export class SessionController {
         (pose.angleRad !== undefined && !Number.isFinite(pose.angleRad))
       )
         return false;
-      this.stopIntro();
+      this.stopArrival();
       this.world?.resetEffects();
       this.world?.focusVehicle?.reset();
       this.resetFrameClock();
@@ -325,7 +324,7 @@ export class SessionController {
         renderer = this.renderer;
       if (!sim || !renderer || ![pose.xPx, pose.yPx, pose.angleRad].every(Number.isFinite))
         return false;
-      this.stopIntro();
+      this.stopArrival();
       const vehicleId = this.world?.focusVehicle?.id;
       if (vehicleId) this.playground?.zones.relocateVehicle(vehicleId);
       sim.body.position = renderer.worldFromDocument(v(pose.xPx, pose.yPx));
@@ -341,7 +340,7 @@ export class SessionController {
     restoreState: (checkpoint) => {
       const world = this.world;
       if (!world || checkpoint.world !== world || !checkpoint.available) return false;
-      this.stopIntro();
+      this.stopArrival();
       this.held?.clear();
       this.touch = { throttle: 0, steer: 0, action: false, boost: false };
       this.sound?.setHorn(false);
@@ -472,7 +471,7 @@ export class SessionController {
     if (event.code === 'KeyH') this.sound?.setHorn(false);
   };
 
-  private allowFollow = () => !this.intro;
+  private allowFollow = () => !this.arrival;
   private readonly neutral: Controls = { throttle: 0, steer: 0, action: false, boost: false };
   selectInput = (step: number, manualMoved: boolean): StepInput => {
     const scene = this.runtime.scene();
@@ -481,7 +480,7 @@ export class SessionController {
       renderer = scene.world.renderer;
     const live = this.readInput();
     if (
-      (this.intro || this.pendingArrival) &&
+      (this.arrival || this.pendingArrival) &&
       (live.throttle !== 0 ||
         live.steer !== 0 ||
         live.action ||
@@ -493,27 +492,27 @@ export class SessionController {
         live.rocket ||
         (live.ghost && !this.ghostPreview))
     )
-      this.stopIntro();
-    const intro = this.intro;
-    const userDriven = !manualMoved && !intro && !this.options.automatedInput;
+      this.stopArrival();
+    const arrival = this.arrival;
+    const userDriven = !manualMoved && !arrival && !this.options.automatedInput;
     let controls = this.neutral;
     let afterSource: (() => void) | undefined;
     if (manualMoved) {
       // Placement changes the pose without applying driving forces.
-    } else if (intro) {
-      controls = intro.drive(
+    } else if (arrival) {
+      controls = arrival.drive(
         sim,
         renderer.documentPoint(sim.body.position),
         renderer.documentScale(),
         step,
         (point) => renderer.worldFromDocument(point),
       );
-      if (intro instanceof VehicleArrival) renderer.setVehicleArrivalOpacity(intro.opacity);
+      renderer.setVehicleArrivalOpacity(arrival.opacity);
       afterSource = () => {
-        if (intro.complete) this.stopIntro('completed');
+        if (arrival.complete) this.stopArrival('completed');
       };
     } else controls = this.options.automatedInput ?? live;
-    // The visual preview must phase the intro's scripted inputs as well as
+    // The visual preview must phase the arrival's scripted inputs as well as
     // manual input, so it never hits page objects before the driver takes over.
     if (this.ghostPreview) controls = { ...controls, ghost: true };
     return {
@@ -527,15 +526,11 @@ export class SessionController {
     };
   };
 
-  get hasIntro() {
-    return this.intro !== null;
+  get hasArrival() {
+    return this.arrival !== null;
   }
   get hornHeld() {
     return this.held.has('KeyH');
-  }
-  startIntro(driver: IntroDriver | null) {
-    this.stopIntro();
-    this.intro = driver;
   }
   releaseInput() {
     this.held.clear();
@@ -548,7 +543,7 @@ export class SessionController {
     this.touch = { throttle: 0, steer: 0, action: false, boost: false };
   }
   beginPlacement() {
-    this.stopIntro();
+    this.stopArrival();
     this.simulation?.resetAtCurrentPose();
     this.held.clear();
     this.sound?.setHorn(false);
@@ -560,11 +555,11 @@ export class SessionController {
     const game = this.world,
       sim = this.simulation;
     if (!game || !sim || sim.paused) return this.neutral;
-    return this.intro || this.options.automatedInput ? sim.lastInput : this.readInput();
+    return this.arrival || this.options.automatedInput ? sim.lastInput : this.readInput();
   }
   dispose() {
     this.releaseInput();
-    this.stopIntro();
+    this.stopArrival();
     this.touch = { throttle: 0, steer: 0, action: false, boost: false };
   }
 }

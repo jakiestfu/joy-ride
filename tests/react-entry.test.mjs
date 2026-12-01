@@ -3,7 +3,7 @@ import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import { act, createContext, createElement, createRef, StrictMode, useContext } from 'react';
 import { createRoot } from 'react-dom/client';
 import { JoyRide } from '../packages/embed/src/react';
-import { createPlaygroundConfiguration } from '../packages/engine/src/playground/configuration';
+import { createPlaygroundConfiguration } from '../packages/engine/src/authoring/config/configuration';
 
 const { mounts, behavior } = vi.hoisted(() => ({
   mounts: [],

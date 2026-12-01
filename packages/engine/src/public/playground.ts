@@ -1,5 +1,5 @@
 /** Objects, zones and objectives share attributes, bindings and portable configuration. */
-export { definePlayground } from '../playground/definitions';
+export { definePlayground } from '../authoring/config/definitions';
 export type {
   Appearance,
   DeepReadonly,
@@ -34,8 +34,8 @@ export type {
   LiquidDefinitionOptions,
   PlaygroundDefinitions,
   SlotNumber,
-} from '../playground/contracts';
-export { PlaygroundConfigurationError } from '../playground/validation-values';
+} from '../authoring/config/contracts';
+export { PlaygroundConfigurationError } from '../authoring/config/validation-values';
 export {
   validateObjectPatch,
   validateObjectSpec,
@@ -43,56 +43,56 @@ export {
   validateVehicleConfiguration,
   validatePlayerConfiguration,
   validateRouteSpec,
-} from '../playground/validation';
-export { mergeConfigurationLayers, mergeObjectSpecs } from '../playground/composition';
+} from '../authoring/config/validation';
+export { mergeConfigurationLayers, mergeObjectSpecs } from '../authoring/config/composition';
 export {
   attributeNames,
   playgroundSelector,
   parsePlaygroundAttributes,
-} from '../playground/attributes';
-export { PlaygroundRegistry } from '../playground/registry';
+} from '../authoring/bindings/attributes';
+export { PlaygroundRegistry } from '../authoring/bindings/registry';
 export type {
   PlaygroundBinding,
   PlaygroundDiagnostic,
   PlaygroundObject,
   PlaygroundTarget,
-} from '../playground/registry';
-export { PlaygroundZones } from '../playground/zones';
+} from '../authoring/bindings/registry';
+export { PlaygroundZones } from '../authoring/interactions/zones';
 export type {
   PlaygroundRouteHandle,
   PlaygroundTriggerDetail,
   PlaygroundZoneGeometry,
   ZoneVehicle,
-} from '../playground/zones';
-export { PlaygroundHud } from '../playground/hud';
-export type { PlaygroundHudSnapshot } from '../playground/hud';
+} from '../authoring/interactions/zones';
+export { PlaygroundHud } from '../authoring/bindings/hud';
+export type { PlaygroundHudSnapshot } from '../authoring/bindings/hud';
 export {
   createPlaygroundConfiguration,
   parsePlaygroundConfiguration,
   validatePortableEntry,
   NonSerializableDependencyError,
-} from '../playground/configuration';
+} from '../authoring/config/configuration';
 export type {
   PlaygroundConfiguration,
   PlaygroundConfigurationInput,
   SerializableBinding,
   NonSerializableDependency,
-} from '../playground/configuration';
+} from '../authoring/config/configuration';
 export {
   defaultDriveSettings,
   sfwRuntimeOptions,
   runtimeOptions,
   updateRuntimeOptions,
-} from '../playground/runtime-options';
+} from '../options/runtime-options';
 export type {
   DriveSettings,
   RuntimeOptions,
   RuntimeOptionsPatch,
   VehicleHintOptions,
-} from '../playground/runtime-options';
+} from '../options/runtime-options';
 
-export { validateObjectiveSpec } from '../playground/objective-validation';
-export { PlaygroundObjectives } from '../playground/objectives';
+export { validateObjectiveSpec } from '../authoring/config/objective-validation';
+export { PlaygroundObjectives } from '../authoring/interactions/objectives';
 
 export {
   optionDefinitions,
@@ -107,7 +107,7 @@ export type {
   OptionGroup,
   CoreOptionsPatch,
 } from '../options/catalog';
-export { resolveCoreOptions, visitorSettingsPatch } from '../playground/runtime-options';
+export { resolveCoreOptions, visitorSettingsPatch } from '../options/runtime-options';
 
 export {
   dialogTabs,

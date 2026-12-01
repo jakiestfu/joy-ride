@@ -1,5 +1,5 @@
 import { elementLiquidSource, type ElementLiquidSource } from './liquid';
-import type { LiquidElementOptions } from '../../../playground/schema';
+import type { LiquidElementOptions } from '../../../authoring/config/schema';
 import { overlayZIndex } from '../../../rendering/scene/page-layers';
 import { elementTirePaint } from '../presentation/paint';
 

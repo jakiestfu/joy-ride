@@ -1,7 +1,7 @@
-import type { Vec2 } from '../vehicle/simulation';
-import type { AlphaMask, VehicleMask } from '../physics/vehicle/vehicle-mask';
-import { convexContact } from '../physics/collision/convex-contact';
-import { stopZoneContains, type StopZoneBox } from '../physics/zones/stop-zones';
+import type { Vec2 } from '../../vehicle/simulation';
+import type { AlphaMask, VehicleMask } from '../../physics/vehicle/vehicle-mask';
+import { convexContact } from '../../physics/collision/convex-contact';
+import { stopZoneContains, type StopZoneBox } from '../../physics/zones/stop-zones';
 
 export type PickupVehicleGeometry = {
   position: Vec2;

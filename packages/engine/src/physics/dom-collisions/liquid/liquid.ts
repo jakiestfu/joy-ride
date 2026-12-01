@@ -7,7 +7,7 @@ import {
 } from '../../liquid/liquid-config';
 import { resolveCssColor } from '../../../rendering/scene/css-color';
 import type { TirePaintSource } from '../../../rendering/marks/tire-paint';
-import type { LiquidElementOptions } from '../../../playground/schema';
+import type { LiquidElementOptions } from '../../../authoring/config/schema';
 
 export type ElementLiquidSource = {
   kind: LiquidKind;

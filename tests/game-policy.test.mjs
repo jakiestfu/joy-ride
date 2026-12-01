@@ -15,7 +15,7 @@ test('game policy regressions', async () => {
       import('../packages/engine/src/vehicle/simulation.ts'),
       import('../packages/engine/src/vehicle/presets.ts'),
       import('../packages/engine/src/vehicle/tools.ts'),
-      import('../packages/engine/src/playground/runtime-options.ts'),
+      import('../packages/engine/src/options/runtime-options.ts'),
     ]);
     assert.deepEqual(
       dialogTabs,

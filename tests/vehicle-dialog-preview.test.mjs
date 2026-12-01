@@ -4,7 +4,7 @@ import { VehiclePreview } from '../packages/ui/src/components/vehicle-preview/Ve
 import { VehiclePanel } from '../packages/ui/src/components/vehicle-dialog/VehiclePanel.tsx';
 import { vehiclePresets } from '../packages/engine/src/vehicle/presets.ts';
 import { availableVehicleTools } from '../packages/engine/src/vehicle/tools.ts';
-import { defaultDriveSettings } from '../packages/engine/src/playground/runtime-options.ts';
+import { defaultDriveSettings } from '../packages/engine/src/options/runtime-options.ts';
 
 const require = createRequire(new URL('../packages/ui/package.json', import.meta.url));
 const React = require('react');

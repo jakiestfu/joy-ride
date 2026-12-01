@@ -4,7 +4,7 @@ import { maskBoxCoverage, maskOverlapsRect, type VehicleMask } from '../../vehic
 import { carRectangleOverlap, type VehicleShape } from '../artwork/vehicle-artwork-contact';
 import { times, v, type Vec2 } from '../../../vehicle/simulation';
 import type { Rect } from '../../artwork/artwork-types';
-import type { ObjectSpec } from '../../../playground/schema';
+import type { ObjectSpec } from '../../../authoring/config/schema';
 
 export type CrushedState = {
   classes?: string[];

@@ -46,8 +46,8 @@ import {
 } from '../combustion/combustible';
 import { advanceDomCombustibleFire } from './combustion/combustible-fire';
 import { combustibleMask } from '../combustion/combustible-mask';
-import type { PlaygroundRegistry } from '../../playground/registry';
-import type { ObjectSpec, LiquidElementOptions } from '../../playground/schema';
+import type { PlaygroundRegistry } from '../../authoring/bindings/registry';
+import type { ObjectSpec, LiquidElementOptions } from '../../authoring/config/schema';
 import { cloneState } from '../../state/clone-state';
 import { BurnSpriteCache } from '../combustion/burn-sprite-cache';
 import { AttachedTextLayers } from '../artwork/attached-text-layers';

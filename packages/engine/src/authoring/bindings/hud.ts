@@ -1,5 +1,5 @@
 import type { PlaygroundRegistry } from './registry';
-import type { HudSpec } from './schema';
+import type { HudSpec } from '../config/schema';
 
 /** Canonical physical units; display conversion belongs to the output formatter. */
 export type PlaygroundHudSnapshot = {

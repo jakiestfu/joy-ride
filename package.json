@@ -123,7 +123,6 @@
     "check:objectives": "vitest run tests/objectives.test.ts tests/playground-zones.test.ts",
     "check:objectives:browser": "node scripts/objectives-review.ts",
     "check:canvas-world": "vitest run tests/canvas-world.test.mjs",
-    "check:tutorial": "vitest run tests/tutorial.test.mjs",
     "check:code-block": "vitest run tests/code-block.test.mjs",
     "check:playground": "vitest run tests/auto-paint-scope.test.mjs tests/browser-runtime.test.mjs tests/dom-authoring.test.mjs tests/object-inspector.test.mjs tests/objectives.test.ts tests/page-playground.test.mjs tests/playground-configuration.test.mjs tests/playground-hud.test.ts tests/playground-registry.test.mjs tests/playground-schema.test.ts tests/playground-zones.test.ts tests/runtime-options.test.mjs tests/stop-zone.test.mjs tests/surface-tone.test.mjs tests/vehicle-configuration.test.mjs",
     "check:slots": "vitest run tests/vehicle-slots.test.mjs",

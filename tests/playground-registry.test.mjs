@@ -77,7 +77,8 @@ test('playground registry regressions', async () => {
   const root = new HtmlElement();
   vi.stubGlobal('document', root);
   {
-    const { PlaygroundRegistry } = await import('../packages/engine/src/playground/registry.ts');
+    const { PlaygroundRegistry } =
+      await import('../packages/engine/src/authoring/bindings/registry.ts');
     const { liquidConfig } = await import('../packages/engine/src/physics/liquid/liquid-config.ts');
     const title = new HtmlElement({
       class: 'title',
@@ -99,6 +100,7 @@ test('playground registry regressions', async () => {
       },
       objects: { wood: { breakable: { health: 80 }, burnable: { burnSeconds: 12 } } },
     });
+    assert.deepEqual(registry.exportBindings(), [], 'built-in attribute discovery is not exported');
     assert.equal(registry.objects.length, 2, 'HUD annotations work inside input-shielding UI');
     const a = new HtmlElement({ 'data-jr-id': 'identity-a', 'data-jr-solid': '' });
     const b = new HtmlElement({ 'data-jr-id': 'identity-b', 'data-jr-solid': '' });

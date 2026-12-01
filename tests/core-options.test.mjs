@@ -5,7 +5,7 @@ import {
   runtimeOptions,
   updateRuntimeOptions,
   visitorSettingsPatch,
-} from '../packages/engine/src/playground/runtime-options.ts';
+} from '../packages/engine/src/options/runtime-options.ts';
 import { normalizeSessionOptions } from '../packages/browser/src/session/session-options.ts';
 import { applyRenderingSettings } from '../packages/engine/src/options/render-options.ts';
 import { defaultVehicleLighting } from '../packages/engine/src/rendering/vehicle/vehicle-lighting-config.ts';
@@ -13,7 +13,7 @@ import { optionReference } from '../scripts/sync-option-docs.ts';
 import { readFile } from 'node:fs/promises';
 import { runInNewContext } from 'node:vm';
 import { CanvasWorld } from '../packages/engine/src/game/canvas/canvas-world.ts';
-import { resolveCoreOptions } from '../packages/engine/src/playground/runtime-options.ts';
+import { resolveCoreOptions } from '../packages/engine/src/options/runtime-options.ts';
 
 test('every host uses the catalog defaults, including lighting', () => {
   const browser = normalizeSessionOptions({});

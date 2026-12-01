@@ -10,7 +10,11 @@ export {
   validateRouteSpec,
 } from './validation';
 export { mergeConfigurationLayers, mergeObjectSpecs } from './composition';
-export { attributeNames, playgroundSelector, parsePlaygroundAttributes } from './attributes';
+export {
+  attributeNames,
+  playgroundSelector,
+  parsePlaygroundAttributes,
+} from '../bindings/attributes';
 export { definePlayground } from './definitions';
 
 export { validateObjectiveSpec } from './objective-validation';

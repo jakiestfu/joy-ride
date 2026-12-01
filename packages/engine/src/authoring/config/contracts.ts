@@ -1,7 +1,7 @@
-import type { DebrisOptions } from '../effects/debris';
-import type { DefineLiquidOptions, LiquidColorInput } from '../physics/liquid/liquid-config';
-import type { VehiclePreset } from '../vehicle/presets';
-import type { VehicleSlots, VehicleSlot, SlotNumber } from '../vehicle/slots';
+import type { DebrisOptions } from '../../effects/debris';
+import type { DefineLiquidOptions, LiquidColorInput } from '../../physics/liquid/liquid-config';
+import type { VehiclePreset } from '../../vehicle/presets';
+import type { VehicleSlots, VehicleSlot, SlotNumber } from '../../vehicle/slots';
 export type {
   SlotNumber,
   SlotActivation,
@@ -9,7 +9,7 @@ export type {
   ToolSlot,
   VehicleSlot,
   VehicleSlots,
-} from '../vehicle/slots';
+} from '../../vehicle/slots';
 
 export type Capability<T extends object> = boolean | T;
 export type Appearance = 'auto' | 'light' | 'dark';

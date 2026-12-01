@@ -121,7 +121,7 @@ export const HomePage = () => {
   });
   const previewRef = useRef<HTMLDivElement>(null);
   const driveRef = useRef<JoyRideHandle>(null);
-  const introPendingRef = useRef(true);
+  const arrivalPendingRef = useRef(true);
   const configurationTrigger = useRef<HTMLElement | null>(null);
   const pendingConfiguration = useRef<VehiclePopoverTab | null>(
     new URLSearchParams(typeof window === 'undefined' ? '' : window.location.search).get(
@@ -191,7 +191,7 @@ export const HomePage = () => {
     setHasDriven(true);
   };
   const startPlaying = () => {
-    introPendingRef.current = false;
+    arrivalPendingRef.current = false;
     setVehicleVisible(true);
     if (settings.hint !== false && (settings.hint.dismiss ?? 'move') === 'move') setShowHint(false);
     enterDriving();
@@ -200,7 +200,7 @@ export const HomePage = () => {
     requestAnimationFrame(() => surfaceRef.current?.focus({ preventScroll: true }));
   };
   const resetPlayground = () => {
-    introPendingRef.current = true;
+    arrivalPendingRef.current = true;
     setVehicleVisible(false);
     setShowHint(false);
     setPopoverAnchor(null);
@@ -234,7 +234,7 @@ export const HomePage = () => {
           }}
           onDriveHere={(surface) => {
             const origin = driveRef.current?.getPose() ?? null;
-            introPendingRef.current = false;
+            arrivalPendingRef.current = false;
             setShowHint(false);
             enterDriving();
             requestAnimationFrame(() => {
@@ -273,19 +273,19 @@ export const HomePage = () => {
               world.primaryVehicle.slots = homeLiquidSlot(emitter, (id) =>
                 registry.resolveLiquid(id),
               );
-              if (introPendingRef.current) {
+              if (arrivalPendingRef.current) {
                 requestAnimationFrame(() => {
                   const ride = driveRef.current;
                   const marker = previewRef.current;
-                  if (!introPendingRef.current || !ride || !marker) return;
+                  if (!arrivalPendingRef.current || !ride || !marker) return;
                   setVehicleVisible(true);
                   void ride.enterAt(entryFromMarker(marker)).then((result) => {
                     if (
                       result === 'completed' &&
                       driveRef.current === ride &&
-                      introPendingRef.current
+                      arrivalPendingRef.current
                     ) {
-                      introPendingRef.current = false;
+                      arrivalPendingRef.current = false;
                       setShowHint(true);
                     }
                   });
@@ -310,14 +310,14 @@ export const HomePage = () => {
               if (autoUnmutePendingRef.current) toggleMute();
             }}
             onDriveInput={() => {
-              introPendingRef.current = false;
+              arrivalPendingRef.current = false;
               setHasDriven(true);
               if (settings.hint !== false && (settings.hint.dismiss ?? 'move') === 'move')
                 setShowHint(false);
             }}
             showTouchControls={false}
             onExit={() => {
-              introPendingRef.current = false;
+              arrivalPendingRef.current = false;
               setVehicleVisible(false);
               setShowHint(false);
               setPopoverAnchor(null);

@@ -9,7 +9,7 @@ import { recordDriveTiming } from '../rendering/performance';
 import { Odometer } from '../vehicle/odometer';
 import { flamethrowerProfile, type VehiclePreset } from '../vehicle/presets';
 import { normalizeVehicleSlots, type VehicleSlots } from '../vehicle/slots';
-import type { Appearance } from '../playground/schema';
+import type { Appearance } from '../authoring/config/schema';
 import { attractorRadiusM } from '../physics/zones/attractor';
 import { lightningProfile, lightningRangeM, lightningTargetScore } from '../vehicle/lightning';
 import { rocketAreaImpact, type AreaImpact } from '../physics/collision/area-impact';
@@ -31,7 +31,7 @@ import {
 } from '../physics/combustion/combustible';
 import { GameEvents, type GameEvent } from './game-events';
 import { cloneState } from '../state/clone-state';
-import { resolveCoreOptions } from '../playground/runtime-options';
+import { resolveCoreOptions } from '../options/runtime-options';
 import {
   MaterialInteractions,
   type ConductiveDomain,

@@ -349,7 +349,6 @@ test('browser session regressions', async () => {
         spawnTarget: { current: null },
         initialPuddles: [],
         initialGroundMarks: [],
-        introDriveIn: true,
       };
       for (const [field, value] of Object.entries(fixedChanges)) {
         assert.throws(

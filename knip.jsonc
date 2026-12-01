@@ -28,7 +28,10 @@
     },
     "packages/engine": {
       // TypeScript checks these even though runtime imports do not reach them.
-      "entry": ["src/playground/schema.typecheck.ts", "src/vendor/engine-sim/engine-sim.d.ts"],
+      "entry": [
+        "src/authoring/config/schema.typecheck.ts",
+        "src/vendor/engine-sim/engine-sim.d.ts",
+      ],
     },
   },
 }

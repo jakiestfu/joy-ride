@@ -30,7 +30,7 @@ test('lightning regressions', async () => {
       import('../packages/engine/src/physics/liquid/liquid-config.ts'),
       import('../packages/engine/src/physics/dom-collisions.ts'),
       import('../packages/engine/src/physics/collision/area-impact.ts'),
-      import('../packages/engine/src/playground/runtime-options.ts'),
+      import('../packages/engine/src/options/runtime-options.ts'),
       import('../packages/engine/src/rendering/fluid/ground-liquids.ts'),
     ]);
     const neutral = { throttle: 0, steer: 0, action: false };

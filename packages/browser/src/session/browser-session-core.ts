@@ -14,8 +14,6 @@ import { Odometer, vehicleReadout } from '@joy-ride/engine/vehicles';
 import { DomCollisions } from '@joy-ride/engine/physics';
 import { PlaygroundRegistry } from '@joy-ride/engine/playground';
 
-import { IntroDriver, IntroPath, introEntryPoint } from '@joy-ride/engine/intro';
-
 import { PagePlayground } from '../page/page-playground';
 import { BrowserRuntime, BrowserResources, invokeHost } from '../browser-runtime';
 import type {
@@ -253,58 +251,6 @@ export class BrowserSessionCore {
           v(rect.left + rect.width / 2, rect.top + rect.height / 2),
         );
       }
-      const introTarget =
-        this.options.overlay &&
-        this.options.introDriveIn &&
-        this.options.spawnTarget?.current &&
-        !window.matchMedia('(prefers-reduced-motion: reduce)').matches
-          ? this.options.spawnTarget.current.getBoundingClientRect()
-          : null;
-      const introEnd = introTarget
-        ? v(
-            introTarget.left + introTarget.width / 2 + window.scrollX,
-            introTarget.top + introTarget.height / 2 + window.scrollY,
-          )
-        : null;
-      const introStart = introEnd
-        ? introEntryPoint(
-            {
-              x: window.scrollX,
-              y: window.scrollY,
-              width: window.innerWidth,
-              height: window.innerHeight,
-            },
-            sim.car.preset.geometry.lengthM * renderer.documentScale(),
-          )
-        : null;
-      const introControl1 =
-        introStart && introEnd
-          ? v(
-              window.scrollX + window.innerWidth + Math.min(50, window.innerWidth * 0.08),
-              introEnd.y + 120,
-            )
-          : null;
-      const introControl2 = introEnd
-        ? v(
-            introEnd.x + Math.min(300, Math.max(140, window.innerWidth * 0.25)),
-            introEnd.y - Math.min(150, Math.max(100, window.innerHeight * 0.22)),
-          )
-        : null;
-      this.controller.startIntro(
-        introStart && introEnd && introControl1 && introControl2
-          ? new IntroDriver(
-              new IntroPath(introStart, introControl1, introControl2, introEnd),
-              introEnd,
-            )
-          : null,
-      );
-      if (introStart) {
-        sim.body.position = renderer.worldFromDocument(introStart);
-        sim.body.angle = -Math.atan2(
-          introControl1!.y - introStart.y,
-          introControl1!.x - introStart.x,
-        );
-      } else if (this.options.introDriveIn) sim.body.angle = -2.7;
       const sound =
         this.options.audioEngine ??
         new EngineAudio(this.options.preset, {
@@ -405,7 +351,7 @@ export class BrowserSessionCore {
           this.options.spawnTarget?.current &&
           sim.paused &&
           !this.options.audioEnabled &&
-          !this.controller.hasIntro
+          !this.controller.hasArrival
         ) {
           const rect = this.options.spawnTarget.current.getBoundingClientRect();
           sim.body.position = renderer.world(

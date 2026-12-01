@@ -14,9 +14,9 @@ test('public data attributes have one spelling and a documented consumer', async
     entry: await readFile('packages/browser/src/vehicle/entry-marker.ts', 'utf8'),
     script: await readFile('packages/embed/src/startup/script-mount.ts', 'utf8'),
     objective:
-      (await readFile('packages/engine/src/playground/objectives.ts', 'utf8')) +
-      (await readFile('packages/engine/src/playground/zones.ts', 'utf8')),
-    route: await readFile('packages/engine/src/playground/zones.ts', 'utf8'),
+      (await readFile('packages/engine/src/authoring/interactions/objectives.ts', 'utf8')) +
+      (await readFile('packages/engine/src/authoring/interactions/zones.ts', 'utf8')),
+    route: await readFile('packages/engine/src/authoring/interactions/zones.ts', 'utf8'),
     presentation: [
       await readFile('packages/engine/src/rendering/scene/page-layers.ts', 'utf8'),
       await readFile('packages/engine/src/rendering/scene/camera-regions.ts', 'utf8'),

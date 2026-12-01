@@ -1572,8 +1572,6 @@ Advanced hosts import deliberate extension entries:
 | `@joy-ride/engine/physics`    | DOM contacts, liquid definitions, collision-mask queries, and combustible lifecycle configuration.                                           |
 | `@joy-ride/engine/audio`      | Engine audio integration.                                                                                                                    |
 | `@joy-ride/engine/input`      | Keyboard controls and input bindings.                                                                                                        |
-| `@joy-ride/engine/intro`      | Opening entrance path and driver.                                                                                                            |
-| `@joy-ride/engine/tutorial`   | Optional tutorial orchestration, canvas tutorials, and callout contracts.                                                                    |
 
 Engine objects hold live simulation state. Shaders, caches, source-file paths, and vendor modules are internal. Use portable configuration to save a playground.
 

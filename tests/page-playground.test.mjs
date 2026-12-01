@@ -360,7 +360,8 @@ test('page playground regressions', async () => {
       /unavailable/,
     );
     assert.equal(diagnostics.length, 0);
-    const { PlaygroundRegistry } = await import('../packages/engine/src/playground/registry.ts');
+    const { PlaygroundRegistry } =
+      await import('../packages/engine/src/authoring/bindings/registry.ts');
     const authored = new PlaygroundRegistry(root, {
       liquids: { ink: { base: 'paint', color: '#5271ff' } },
       vehicles: {

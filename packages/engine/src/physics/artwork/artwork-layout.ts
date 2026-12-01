@@ -3,7 +3,7 @@ import {
   type DocumentProjection,
 } from '../../rendering/scene/page-scene';
 import type { Vec2 } from '../../vehicle/simulation';
-import type { ObjectSpec } from '../../playground/contracts';
+import type { ObjectSpec } from '../../authoring/config/contracts';
 import type { Rect, TextRun, TextFragment } from './artwork-types';
 import { glyphFragments, measureFragments } from './artwork-fragments';
 import { recordDriveCount } from '../../rendering/performance';

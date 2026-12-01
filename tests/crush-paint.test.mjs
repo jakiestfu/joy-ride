@@ -31,7 +31,7 @@ test('crush paint regressions', async () => {
     ] = await Promise.all([
       import('../packages/engine/src/physics/dom-collisions.ts'),
       import('../packages/engine/src/vehicle/simulation.ts'),
-      import('../packages/engine/src/playground/schema.ts'),
+      import('../packages/engine/src/authoring/config/schema.ts'),
       import('../packages/engine/src/physics/paint/crush-paint.ts'),
       import('../packages/engine/src/physics/vehicle/vehicle-mask.ts'),
     ]);

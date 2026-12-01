@@ -11,7 +11,7 @@ import {
   validateVehicleConfiguration,
   validateVehiclePatch,
   mergeConfigurationLayers,
-} from '../packages/engine/src/playground/schema.ts';
+} from '../packages/engine/src/authoring/config/schema.ts';
 test('playground schema regressions', async () => {
   const attrs = (values: Record<string, string>) =>
     ({

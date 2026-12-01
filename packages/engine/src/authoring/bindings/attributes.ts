@@ -1,5 +1,12 @@
-import type { HudField } from './contracts';
-import { fail, boolean, positive, nonnegative, unit, type RecordValue } from './validation-values';
+import type { HudField } from '../config/contracts';
+import {
+  fail,
+  boolean,
+  positive,
+  nonnegative,
+  unit,
+  type RecordValue,
+} from '../config/validation-values';
 import {
   liquidElementRules,
   breakableRules,
@@ -7,7 +14,7 @@ import {
   combustibleRules,
   crushableRules,
   triggerRules,
-} from './capability-rules';
+} from '../config/capability-rules';
 
 const camel = (name: string) => name.replace(/-([a-z])/g, (_, c: string) => c.toUpperCase());
 const kebab = (name: string) => name.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`);

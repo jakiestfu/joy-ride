@@ -7,8 +7,8 @@ test('page debris regressions', async () => {
       await Promise.all([
         import('../packages/engine/src/effects/debris.ts'),
         import('../packages/browser/src/page/page-debris.ts'),
-        import('../packages/engine/src/playground/attributes.ts'),
-        import('../packages/engine/src/playground/schema.ts'),
+        import('../packages/engine/src/authoring/bindings/attributes.ts'),
+        import('../packages/engine/src/authoring/config/schema.ts'),
       ]);
     let scroll = 0,
       scale = 1;

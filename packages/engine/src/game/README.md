@@ -86,12 +86,6 @@ presentation in the existing step order. Add a focused check for the rule and ru
 
 ## Canvas scenes
 
-`CanvasTutorial` adds reusable step sequencing to a canvas world, including scene
-setup/cleanup, action predicates, duration tracking, Skip, seeking and car-attached
-instructions. The playable driving school is at `/learn/`. See
-[`../tutorial/README.md`](../tutorial/README.md) for the framework-free runner and
-canvas host API; run `pnpm check:tutorial` for lifecycle and real-physics checks.
-
 `CanvasLevel` supplies versioned JSON-compatible spawn, object, and liquid definitions.
 Objects use metres, Y up, and counterclockwise radians. `CanvasScene` converts to stable
 scene pixels once (28 pixels/metre, Y down); camera movement never changes collision,

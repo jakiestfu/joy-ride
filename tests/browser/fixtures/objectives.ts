@@ -1,7 +1,7 @@
 import { BrowserSession } from '../../../packages/browser/src/session/browser-session';
 import type { GameWorld } from '../../../packages/engine/src/game/game-world';
 import { flamethrowerDefaults } from '../../../packages/engine/src/vehicle/presets';
-import type { ObjectiveEventDetail } from '../../../packages/engine/src/playground/contracts';
+import type { ObjectiveEventDetail } from '../../../packages/engine/src/authoring/config/contracts';
 
 let world: GameWorld | undefined;
 const session = new BrowserSession(document.querySelector<HTMLCanvasElement>('#canvas')!, {

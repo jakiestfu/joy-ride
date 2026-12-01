@@ -1,4 +1,4 @@
-import type { LevelObject } from '../game/canvas/canvas-level';
+import type { LevelObject } from '../../game/canvas/canvas-level';
 import {
   definePlayground,
   type ObjectSpec,

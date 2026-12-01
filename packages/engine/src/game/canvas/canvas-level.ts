@@ -4,7 +4,7 @@ import {
   type LiquidKind,
   type LiquidColor,
 } from '../../physics/liquid/liquid-config';
-import { validateObjectSpec, type ObjectSpec } from '../../playground/schema';
+import { validateObjectSpec, type ObjectSpec } from '../../authoring/config/schema';
 
 export type LevelShape =
   | { type: 'rectangle'; width: number; height: number }
