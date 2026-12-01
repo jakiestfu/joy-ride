@@ -8,7 +8,7 @@ const warmupMs = Math.max(1000, Number(params.get('warmupMs') ?? 10000));
 const measureMs = Math.max(1000, Number(params.get('measureMs') ?? 10000));
 const profileMethods = (params.get('profile') ?? (scenario === 'paint-donut' ? '0' : '1')) === '1';
 const collectStages = (params.get('stages') ?? (scenario === 'paint-donut' ? '0' : '1')) === '1';
-const field = document.querySelector('main');
+const field = document.querySelector<HTMLElement>('main')!;
 for (let i = 0; i < count; i++) {
   const target = document.createElement('div');
   target.setAttribute(
@@ -19,7 +19,7 @@ for (let i = 0; i < count; i++) {
   field.append(target);
 }
 if (scenario !== 'objects') {
-  const target = document.querySelector('#drive-target');
+  const target = document.querySelector<HTMLElement>('#drive-target')!;
   const liquidCount = scenario === 'mixed-stress' ? 16 : 8;
   for (let index = 0; index < liquidCount; index++) {
     const angle = (index * Math.PI * 2) / liquidCount;
@@ -35,19 +35,13 @@ if (scenario !== 'objects') {
     target.after(puddle);
   }
 }
-let api;
 let profiling = false;
 let measuring = false;
 let stateEvents = 0;
 const statePresented = () => {
   if (measuring) stateEvents++;
 };
-const profile = new Map();
-const refresh = await import('/@react-refresh');
-refresh.default.injectIntoGlobalHook(window);
-window.$RefreshReg$ = () => {};
-window.$RefreshSig$ = () => (type) => type;
-window.__vite_plugin_react_preamble_installed__ = true;
+const profile = new Map<string, number[]>();
 if (profileMethods) {
   const modules = await Promise.all([
     import('../../../packages/engine/src/game/game-world.ts'),
@@ -59,7 +53,7 @@ if (profileMethods) {
     import('../../../packages/engine/src/rendering/fluid/ground-liquids.ts'),
     import('../../../packages/engine/src/rendering/fluid/liquid-shape-field.ts'),
   ]);
-  const groups = [
+  const groups: [{ name: string; prototype: object }, string[]][] = [
     [modules[0].GameWorld, ['step', 'present']],
     [
       modules[1].DomCollisions,
@@ -90,10 +84,11 @@ if (profileMethods) {
   ];
   for (const [Class, names] of groups)
     for (const name of names) {
-      const original = Class.prototype[name];
+      const methods = Class.prototype as Record<string, (...args: unknown[]) => unknown>;
+      const original = methods[name];
       if (typeof original !== 'function') continue;
       const key = `${Class.name}.${name}`;
-      Class.prototype[name] = function (...args) {
+      methods[name] = function (...args: unknown[]) {
         if (!profiling) return original.apply(this, args);
         const start = performance.now();
         try {
@@ -106,15 +101,15 @@ if (profileMethods) {
       };
     }
 }
-api = (await import('../../../packages/embed/src/index.tsx')).default;
+const api = (await import('../../../packages/embed/src/index.tsx')).default;
 const ride = api.mount({
   game: { masterVolume: 0, idleSound: false, quality: 'medium', viewportWalls: true },
 });
 await ride.ready;
 ride.on('state:change', statePresented);
-const button = document.querySelector('#measure');
-const status = document.querySelector('[role="status"]');
-document.querySelector('h1').textContent =
+const button = document.querySelector<HTMLButtonElement>('#measure')!;
+const status = document.querySelector<HTMLElement>('[role="status"]')!;
+document.querySelector<HTMLHeadingElement>('h1')!.textContent =
   `Playground performance · ${scenario} · ${count} objects`;
 button.textContent = `Measure ${measureMs / 1000} seconds`;
 button.disabled = false;
@@ -127,31 +122,29 @@ button.addEventListener('click', () => {
   stateEvents = 0;
   const heapBefore = performance.memory?.usedJSHeapSize ?? null;
   let heapPeak = heapBefore;
-  let heapWarmup = null;
+  let heapWarmup: number | null = null;
   let lastHeapSample = 0;
   ride.reset();
-  const car = ride.player;
+  const car = ride.player!;
   const before = car.state.position;
   window.dispatchEvent(new window.KeyboardEvent('keydown', { code: 'KeyW', bubbles: true }));
   window.dispatchEvent(new window.KeyboardEvent('keydown', { code: 'KeyA', bubbles: true }));
   status.textContent = `Warming for ${warmupMs / 1000} seconds; measuring for ${measureMs / 1000} seconds…`;
-  const frames = [],
-    warmupFrames = [],
-    longTasks = [];
+  const frames: number[] = [],
+    warmupFrames: number[] = [],
+    longTasks: number[] = [];
   let stayedVisible = document.visibilityState === 'visible';
   const visibilityChanged = () => {
     stayedVisible &&= document.visibilityState === 'visible';
   };
   document.addEventListener('visibilitychange', visibilityChanged);
-  let first,
-    last,
-    previousFrame,
-    start,
-    warmupTimings,
-    warmupCounts,
-    measuredPosition,
-    lastPosition,
-    pathLengthPx = 0,
+  let first: number | undefined,
+    last: number | undefined,
+    previousFrame: number | undefined,
+    start: number | undefined;
+  let warmupTimings: Window['__drivePerf'], warmupCounts: Window['__driveDrawCounts'];
+  let measuredPosition: typeof before | undefined, lastPosition: typeof before | undefined;
+  let pathLengthPx = 0,
     warmupContacts = 0;
   const observer = new PerformanceObserver((list) => {
     if (start !== undefined) for (const entry of list.getEntries()) longTasks.push(entry.duration);
@@ -162,7 +155,7 @@ button.addEventListener('click', () => {
   } catch {
     longTaskSupported = false;
   }
-  const sample = (now) => {
+  const sample = (now: number) => {
     first ??= now;
     if (start === undefined && previousFrame !== undefined) warmupFrames.push(now - previousFrame);
     previousFrame = now;
@@ -200,14 +193,14 @@ button.addEventListener('click', () => {
         measuring = false;
         document.removeEventListener('visibilitychange', visibilityChanged);
         const sorted = [...frames].sort((a, b) => a - b);
-        const p = (q) => sorted[Math.floor((sorted.length - 1) * q)];
+        const p = (q: number) => sorted[Math.floor((sorted.length - 1) * q)];
         const elapsed = frames.reduce((a, b) => a + b, 0);
         const warmupSorted = [...warmupFrames].sort((a, b) => a - b);
         const warmupElapsed = warmupFrames.reduce((a, b) => a + b, 0);
         const state = car.state;
-        const canvases = [];
-        const collectCanvases = (root) => {
-          canvases.push(...root.querySelectorAll('canvas'));
+        const canvases: HTMLCanvasElement[] = [];
+        const collectCanvases = (root: ParentNode) => {
+          canvases.push(...root.querySelectorAll<HTMLCanvasElement>('canvas'));
           for (const element of root.querySelectorAll('*'))
             if (element.shadowRoot) collectCanvases(element.shadowRoot);
         };
@@ -217,6 +210,7 @@ button.addEventListener('click', () => {
           state.position.y - measuredPosition.y,
         );
         const result = {
+          pass: false,
           scenario,
           profileMethods,
           collectStages,
@@ -261,7 +255,7 @@ button.addEventListener('click', () => {
           framesOver16_7Ms: frames.filter((v) => v > 16.7).length,
           framesOver33_3Ms: frames.filter((v) => v > 33.3).length,
           framesOver50Ms: frames.filter((v) => v > 50).length,
-          timingInterrupted: sorted.at(-1) > 1000,
+          timingInterrupted: (sorted.at(-1) ?? 0) > 1000,
           longTaskSupported,
           longTasks: longTasks.length,
           longestTaskMs: Math.max(0, ...longTasks),
@@ -270,7 +264,8 @@ button.addEventListener('click', () => {
           stateEvents,
           movedDuringSamplePx,
           pathLengthPx,
-          valid: stateEvents > 1 && pathLengthPx > 10 && stayedVisible && sorted.at(-1) <= 1000,
+          valid:
+            stateEvents > 1 && pathLengthPx > 10 && stayedVisible && (sorted.at(-1) ?? 0) <= 1000,
           distanceFromStartPx: Math.hypot(state.position.x - before.x, state.position.y - before.y),
           userAgent: navigator.userAgent,
           methodTimings: [...profile]

@@ -1,4 +1,4 @@
-const target = document.querySelector('#target');
+const target = document.querySelector<HTMLElement>('#target')!;
 const repeats = Math.max(
   1,
   Math.min(4, Number(new URLSearchParams(location.search).get('repeats') ?? 4)),
@@ -11,11 +11,6 @@ if (profile) {
   window.__drivePerf = {};
   window.__driveDrawCounts = {};
 }
-const refresh = await import('/@react-refresh');
-refresh.default.injectIntoGlobalHook(window);
-window.$RefreshReg$ = () => {};
-window.$RefreshSig$ = () => (type) => type;
-window.__vite_plugin_react_preamble_installed__ = true;
 const { DomCollisions } = await import('../../../packages/engine/src/physics/dom-collisions.ts');
 const prepare = DomCollisions.prototype.prepare;
 DomCollisions.prototype.prepare = function (...args) {
@@ -27,11 +22,11 @@ const ride = api.mount({
   game: { masterVolume: 0, idleSound: false, quality: 'medium', viewportWalls: true },
 });
 await ride.ready;
-const collisions = window.__breakableCollisions;
-const button = document.querySelector('#measure');
-const result = document.querySelector('#result');
+const collisions = window.__breakableCollisions!;
+const button = document.querySelector<HTMLButtonElement>('#measure')!;
+const result = document.querySelector<HTMLOutputElement>('#result')!;
 const pieces = () =>
-  (collisions?.runs ?? [])
+  (collisions['runs'] ?? [])
     .filter((run) => run.root === target)
     .flatMap((run) => run.glyphs.flatMap((glyph) => glyph.fragments ?? []));
 const sample = () => {
@@ -63,10 +58,10 @@ button.addEventListener('click', () => {
     window.__drivePerf = {};
     window.__driveDrawCounts = {};
   }
-  let first, previous, measuringAt;
-  const frames = [];
+  let first: number | undefined, previous: number | undefined, measuringAt: number | undefined;
+  const frames: number[] = [];
   let minimumBurning = initialBurning;
-  const frame = (now) => {
+  const frame = (now: number) => {
     first ??= now;
     const burning = collisions.artworkFire.burning.size;
     if (now - first >= 3000) {

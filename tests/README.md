@@ -1,6 +1,6 @@
 # Testing Joy Ride
 
-Use Node 24 or newer. Maintenance scripts run directly as TypeScript with `node`; the option-doc generator uses the installed `tsx` runner to resolve application imports. `pnpm typecheck` checks both application code and scripts without emitting files.
+Use Node 24 or newer. Maintenance scripts run directly as TypeScript with `node`; the option-doc generator uses the installed `tsx` runner to resolve application imports. `pnpm typecheck` checks application code, maintenance scripts, and browser fixtures without emitting files.
 
 ## Everyday checks
 
@@ -17,6 +17,8 @@ Tests use native imports, Node assertions or Vitest matchers, and `vi.stubGlobal
 ## Browser checks
 
 Automated regression and scene-capture fixtures live in `tests/browser/fixtures/`.
+Their scripts use TypeScript and are checked by `tsconfig.scripts.json`; keep fixture
+logic in `.ts` or `.tsx` files so CI catches syntax and API errors.
 Browser check commands automatically start or reuse a test-only Vite server at
 `http://127.0.0.1:5174/`, configured by `tests/browser/vite.config.ts`. They verify
 the checkout through `/__joyride_fixtures` and close only servers they start.
@@ -57,7 +59,7 @@ The clock and random seed are fixed. Captures repeat on the same Chrome/GPU; ren
 
 Add future scene recipes in `tests/browser/fixtures/scene-capture.ts`. The generator exports the renderer's RGBA canvas directly, preserving soft transparency. Full-size images in `screenshots/` are ignored by Git.
 
-`--readme` saves a cropped, transparent pair to `docs/images/` for the README's light/dark `<picture>`. This frame is tuned for the default 360 ms scene and softly fades the outgoing beam at its right edge. It also derives the dark README logo from the canonical SVG. Publication assets in `docs/images/` are tracked by Git; full-size captures stay in the ignored `screenshots/` folder.
+`--readme` saves a cropped, transparent pair to `docs/images/` for the README's light/dark `<picture>`. This frame is tuned for the default 360 ms scene and softly fades the outgoing beam at its right edge. It also derives the theme-aware README logo from the canonical SVG. Publication assets in `docs/images/` are tracked by Git; full-size captures stay in the ignored `screenshots/` folder.
 
 ## Distribution checks
 

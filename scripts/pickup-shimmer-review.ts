@@ -494,7 +494,9 @@ async function drivingReview(page: Page) {
     Math.abs(Math.abs(collection.pulse[0].angle) - Math.PI) < 0.05,
     'forward collection enters at the nose',
   );
-  assert.ok(await page.evaluate(() => window.__driveDrawCounts['pickup shader passes'] > 0));
+  assert.ok(
+    await page.evaluate(() => (window.__driveDrawCounts?.['pickup shader passes'] ?? 0) > 0),
+  );
   await page.waitForTimeout(180);
   await page.screenshot({ path: '/tmp/pickup-driving.png' });
   const perf = await page.evaluate(async () => {

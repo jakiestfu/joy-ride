@@ -7,7 +7,7 @@
         "vitest.build.config.ts",
         "tests/embed-exports.build-test.mjs",
         "tests/browser/vite.config.ts",
-        "tests/browser/fixtures/*.{ts,tsx,mjs}",
+        "tests/browser/fixtures/*.{ts,tsx}",
       ],
       "ignoreUnresolved": ["/@react-refresh"],
     },

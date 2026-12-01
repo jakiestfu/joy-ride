@@ -3,11 +3,21 @@ import type { PickupReview } from '../tests/browser/fixtures/pickup-shimmer';
 import type { ObjectiveReview } from '../tests/browser/fixtures/objectives';
 import type { BrowserSession } from '../packages/browser/src/session/browser-session';
 import type { GameWorld } from '../packages/engine/src/game/game-world';
+import type { DomCollisions } from '../packages/engine/src/physics/dom-collisions';
+import type { RideController } from '../packages/embed/src/contracts';
 import type { PickupPulse } from '../packages/engine/src/vehicle/pickup-effect';
 
 declare global {
+  interface Performance {
+    readonly memory?: { usedJSHeapSize: number };
+  }
   interface Window {
-    __driveDrawCounts: Record<string, number>;
+    __driveDrawCounts?: Record<string, number>;
+    __drivePerf?: Record<string, { count: number; ms: number; max: number }>;
+    __driveGpu?: Record<string, { count: number; ms: number; max: number; samples: number[] }>;
+    __driveGpuSupported?: boolean;
+    __breakableCollisions?: DomCollisions;
+    ride: RideController;
     sceneCapture: SceneCapture;
     pickupReview: PickupReview;
     objectiveReview: ObjectiveReview;
