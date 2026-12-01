@@ -1,4 +1,7 @@
 import { BrowserSession } from '@joy-ride/browser';
+import type { GameWorld } from '../../../packages/engine/src/game/game-world';
+import type { DomCollisions } from '../../../packages/engine/src/physics/dom-collisions';
+import type { TextRun } from '../../../packages/engine/src/physics/artwork/artwork-types';
 
 const query = new URLSearchParams(location.search);
 const paragraphCount = Math.max(12, Math.min(30, Number(query.get('paragraphs') ?? 12)));
@@ -19,7 +22,7 @@ const sentences = [
   'The design of an intersection affects travel time, access, safety, and the use of the land around it.',
   'Maps, images, historical records, and physical remains describe how each network changed over time.',
 ];
-const body = document.querySelector('#body');
+const body = document.querySelector<HTMLElement>('#body')!;
 const art = `<svg viewBox="0 0 210 135" role="img" aria-label="Illustrated street map" data-jr-breakable data-jr-burnable data-jr-burnable-burn-seconds="20"><rect width="210" height="135" fill="#d9e8d5"/><path d="M0 20 210 100M10 135 160 0M0 98 210 24" stroke="#fbfcfa" stroke-width="13"/><path d="M0 20 210 100M10 135 160 0M0 98 210 24" stroke="#9a9f92" stroke-width="2"/><path d="M25 35h35v25H25zm128 57h32v22h-32zM93 77h28v31H93z" fill="#b7a99c"/></svg>`;
 const imageSource = `data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 210 135"><rect width="210" height="135" fill="#c8d9e6"/><path d="M0 82 210 42M64 0v135M154 0v135" stroke="#f8f8f0" stroke-width="16"/><circle cx="105" cy="67" r="18" fill="#bc9971"/></svg>')}`;
 for (let index = 0; index < paragraphCount; index++) {
@@ -58,9 +61,9 @@ for (let index = 0; index < paragraphCount; index++) {
   body.append(paragraph);
 }
 
-let game;
+let readyWorld: GameWorld | undefined;
 await Promise.all([...body.querySelectorAll('img')].map((image) => image.decode()));
-const session = new BrowserSession(document.querySelector('#world'), {
+const session = new BrowserSession(document.querySelector<HTMLCanvasElement>('#world')!, {
   overlay: true,
   initialMode: 'car',
   initialAngle: 0,
@@ -72,19 +75,21 @@ const session = new BrowserSession(document.querySelector('#world'), {
   quality: 'medium',
   automatedInput: { throttle: 0, steer: 0, action: false },
   onReady: (world) => {
-    game = world;
+    readyWorld = world;
   },
 });
-const button = document.querySelector('#measure');
-const output = document.querySelector('#result');
-const nextFrame = () => new Promise((resolve) => requestAnimationFrame(resolve));
-while (!game || !game.collisions?.runs?.length) await nextFrame();
+const button = document.querySelector<HTMLButtonElement>('#measure')!;
+const output = document.querySelector<HTMLOutputElement>('#result')!;
+const nextFrame = () => new Promise<number>((resolve) => requestAnimationFrame(resolve));
+while (!readyWorld) await nextFrame();
+const collisions = readyWorld.collisions as DomCollisions;
+while (!collisions['runs'].length) await nextFrame();
 button.disabled = false;
-output.textContent = `Ready: ${game.collisions.runs.length} artwork runs`;
+output.textContent = `Ready: ${collisions['runs'].length} artwork runs`;
 
-function summary(intervals) {
+function summary(intervals: number[]) {
   const sorted = [...intervals].sort((a, b) => a - b);
-  const quantile = (fraction) =>
+  const quantile = (fraction: number) =>
     sorted[Math.min(sorted.length - 1, Math.ceil(sorted.length * fraction) - 1)];
   return {
     frames: intervals.length,
@@ -99,9 +104,9 @@ function summary(intervals) {
   };
 }
 
-function gpuSummary(groups) {
+function gpuSummary(groups: Window['__driveGpu']) {
   return Object.fromEntries(
-    Object.entries(groups).map(([name, timing]) => {
+    Object.entries(groups ?? {}).map(([name, timing]) => {
       const sorted = [...timing.samples].sort((a, b) => a - b);
       return [
         name,
@@ -117,10 +122,10 @@ function gpuSummary(groups) {
   );
 }
 
-async function measure(durationMs, sample = () => {}) {
-  const frames = [],
-    longTasks = [],
-    timedFrames = [];
+async function measure(durationMs: number, sample = () => {}) {
+  const frames: number[] = [],
+    longTasks: number[] = [],
+    timedFrames: { at: number; interval: number }[] = [];
   let cameraAttributeWrites = 0;
   const cameraObserver = new MutationObserver((records) => {
     cameraAttributeWrites += records.length;
@@ -161,7 +166,7 @@ async function measure(durationMs, sample = () => {}) {
   } catch {
     /* Unsupported browser. */
   }
-  let first, previous;
+  let first: number | undefined, previous: number | undefined;
   let visible = document.visibilityState === 'visible';
   const visibility = () => {
     visible &&= document.visibilityState === 'visible';
@@ -198,15 +203,15 @@ async function measure(durationMs, sample = () => {}) {
   };
 }
 
-const center = (element) => {
+const center = (element: Element) => {
   const rect = element.getBoundingClientRect();
   return {
     x: rect.left + rect.width / 2 + window.scrollX,
     y: rect.top + rect.height / 2 + window.scrollY,
   };
 };
-const impact = (element, ignite, impulse = 0.02, damage = 0) =>
-  game.collisions.applyAreaImpact(center(element), {
+const impact = (element: Element, ignite: boolean, impulse = 0.02, damage = 0) =>
+  collisions.applyAreaImpact(center(element), {
     radiusPx: 105,
     coreRadiusPx: 0,
     damage,
@@ -218,20 +223,20 @@ button.addEventListener('click', async () => {
   output.textContent = 'Warming up…';
   window.__drivePerf = {};
   window.__driveDrawCounts = {};
-  const firstParagraph = body.querySelector('p');
-  const firstSvg = body.querySelector('svg');
-  const firstImage = body.querySelector('img');
+  const firstParagraph = body.querySelector('p')!;
+  const firstSvg = body.querySelector('svg')!;
+  const firstImage = body.querySelector('img')!;
   const nativeImages = [...body.querySelectorAll('img')];
   const imageRuns = () =>
-    nativeImages.map((image) => game.collisions.runs.find((run) => run.graphic === image));
-  const glyphs = () => game.collisions.runs.flatMap((run) => run.glyphs);
-  const pushableGlyphs = game.collisions.runs
+    nativeImages.map((image) => collisions['runs'].find((run) => run.graphic === image));
+  const glyphs = () => collisions['runs'].flatMap((run) => run.glyphs);
+  const pushableGlyphs = collisions['runs']
     .filter((run) => run.kind === 'pushable')
     .reduce((sum, run) => sum + run.glyphs.length, 0);
-  const nativeImagesAsArtwork = game.collisions.runs.filter((run) =>
-    nativeImages.includes(run.graphic),
+  const nativeImagesAsArtwork = collisions['runs'].filter(
+    (run) => run.graphic instanceof HTMLImageElement && nativeImages.includes(run.graphic),
   ).length;
-  const svgArtwork = game.collisions.runs.filter((run) => run.graphic === firstSvg).length;
+  const svgArtwork = collisions['runs'].filter((run) => run.graphic === firstSvg).length;
   const start = center(firstParagraph);
   session.handle.resetTo({ xPx: start.x - 210, yPx: start.y, angleRad: 0 });
   const startPose = session.handle.getPose();
@@ -261,7 +266,7 @@ button.addEventListener('click', async () => {
       ? Math.hypot(drivingPose.xPx - startPose.xPx, drivingPose.yPx - startPose.yPx)
       : null;
   session.update({ automatedInput: { throttle: 0, steer: 0, action: true } });
-  game.collisions.reset();
+  collisions.reset();
   session.handle.resetTo({ xPx: start.x - 210, yPx: start.y, angleRad: 0 });
   await measure(1000);
   randomState = seed;
@@ -271,14 +276,15 @@ button.addEventListener('click', async () => {
   impact(firstSvg, true);
   impact(firstImage, true);
   impact(nativeImages[1], false, 0.25, 0.2);
-  const imagePieces = (run) => run?.glyphs.flatMap((glyph) => glyph.fragments ?? []) ?? [];
+  const imagePieces = (run: TextRun | undefined) =>
+    run?.glyphs.flatMap((glyph) => glyph.fragments ?? []) ?? [];
   const nativeImageBurningAtStart = imagePieces(imageRuns()[0]).filter((piece) =>
-    game.collisions.artworkFire.burning.has(piece),
+    collisions.artworkFire.burning.has(piece),
   ).length;
   const nativeImageDetachedAtStart = imagePieces(imageRuns()[1]).filter(
     (piece) => piece.detached,
   ).length;
-  const burningAtStart = game.collisions.artworkFire.burning.size;
+  const burningAtStart = collisions.artworkFire.burning.size;
   let peakBurning = burningAtStart;
   window.__drivePerf = {};
   window.__driveDrawCounts = {};
@@ -286,7 +292,7 @@ button.addEventListener('click', async () => {
   const fireScrollStart = window.scrollY;
   if (!traceIdle) console.timeStamp('JR_BENCHMARK_START');
   const fire = await measure(5000, () => {
-    peakBurning = Math.max(peakBurning, game.collisions.artworkFire.burning.size);
+    peakBurning = Math.max(peakBurning, collisions.artworkFire.burning.size);
   });
   if (!traceIdle) console.timeStamp('JR_BENCHMARK_END');
   const fireScrollEnd = window.scrollY;
@@ -297,6 +303,11 @@ button.addEventListener('click', async () => {
   session.update({ automatedInput: { throttle: 0, steer: 0, action: true } });
   const pose = session.handle.getPose();
   const result = {
+    workloadValid: false,
+    nativeImageArtworkSupported: false,
+    zeroMissFrames: false,
+    frameBudgetPass: false,
+    pass: false,
     scenario: 'article with pushable text and burnable/breakable illustrations',
     paragraphCount,
     seed,

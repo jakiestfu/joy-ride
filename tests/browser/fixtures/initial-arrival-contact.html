@@ -39,33 +39,6 @@
       data-jr-entry-delay-ms="3000"
     ></span>
     <output id="result"></output>
-    <script type="module">
-      const refresh = await import('/@react-refresh');
-      refresh.default.injectIntoGlobalHook(window);
-      window.$RefreshReg$ = () => {};
-      window.$RefreshSig$ = () => (type) => type;
-      window.__vite_plugin_react_preamble_installed__ = true;
-      const JoyRide = (await import('../../../packages/embed/src/index.tsx')).default;
-      window.__drivePerf = {};
-      const ride = JoyRide.mount({ game: { autoPaint: true } });
-      import.meta.hot?.dispose(() => ride.dispose());
-      await ride.ready;
-      const start = ride.player?.state.position;
-      setTimeout(() => {
-        const waitingSteps = window.__drivePerf['collisions.step']?.count ?? 0;
-        setTimeout(() => {
-          const end = ride.player?.state.position;
-          const drivingSteps = window.__drivePerf['collisions.step']?.count ?? 0;
-          const moved = start && end ? Math.hypot(end.x - start.x, end.y - start.y) : 0;
-          const result = {
-            waitingSteps,
-            drivingSteps,
-            moved,
-            pass: waitingSteps === 0 && drivingSteps > 0 && moved > 20,
-          };
-          document.querySelector('#result').textContent = JSON.stringify(result);
-        }, 3400);
-      }, 300);
-    </script>
+    <script type="module" src="./initial-arrival-contact.ts"></script>
   </body>
 </html>
