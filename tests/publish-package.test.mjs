@@ -5,21 +5,12 @@ import { publishPackage } from '../scripts/publish-package.ts';
 
 const { version } = JSON.parse(await readFile(new URL('../package.json', import.meta.url), 'utf8'));
 
-test('publishing stops before building when the root version is already on npm', async () => {
+test('publishing skips building when the root version is already on npm', async () => {
   const calls = [];
-  await assert.rejects(
-    publishPackage((command, args) => {
-      calls.push([command, ...args]);
-      return JSON.stringify(['0.0.0-stage', version]);
-    }),
-    (error) => {
-      assert.equal(
-        error.message,
-        `@joy-ride/game@${version} is already published. Update the root package.json version first.`,
-      );
-      return true;
-    },
-  );
+  await publishPackage((command, args) => {
+    calls.push([command, ...args]);
+    return JSON.stringify(['0.0.0-stage', version]);
+  });
   assert.deepEqual(calls, [
     ['npm', 'view', '@joy-ride/game', 'versions', '--json', '--prefer-online'],
   ]);

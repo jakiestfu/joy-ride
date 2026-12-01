@@ -18,6 +18,30 @@
       "types": "./src/lifecycle.ts",
       "import": "./lib/lifecycle.js",
       "default": "./lib/lifecycle.js"
+    },
+    "./load-session": {
+      "source": "./src/session/load-session.ts",
+      "types": "./src/session/load-session.ts",
+      "import": "./lib/load-session.js",
+      "default": "./lib/load-session.js"
+    },
+    "./session-options": {
+      "source": "./src/session/session-option-policy.ts",
+      "types": "./src/session/session-option-policy.ts",
+      "import": "./lib/session-options.js",
+      "default": "./lib/session-options.js"
+    },
+    "./preferences": {
+      "source": "./src/session/preferences.ts",
+      "types": "./src/session/preferences.ts",
+      "import": "./lib/preferences.js",
+      "default": "./lib/preferences.js"
+    },
+    "./arrival": {
+      "source": "./src/arrival.ts",
+      "types": "./src/arrival.ts",
+      "import": "./lib/arrival.js",
+      "default": "./lib/arrival.js"
     }
   },
   "sideEffects": false,

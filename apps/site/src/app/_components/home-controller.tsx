@@ -5,7 +5,11 @@ import dynamic from 'next/dynamic';
 import { VehicleHint } from '@joy-ride/ui/vehicle-hint';
 import type { JoyRideHandle } from '@joy-ride/ui/embed-core';
 import { type CarAnchor, type SceneObjectInspector } from '@joy-ride/browser';
-import { readRidePreferences, saveAudioPreference, saveVehiclePreference } from '@joy-ride/browser';
+import {
+  readRidePreferences,
+  saveAudioPreference,
+  saveVehiclePreference,
+} from '@joy-ride/browser/preferences';
 import type { VehiclePopoverTab } from '@joy-ride/ui';
 import { listVehiclePresets, type VehiclePreset, vehiclePresets } from '@joy-ride/engine/vehicles';
 
@@ -26,7 +30,7 @@ import {
 } from '@joy-ride/engine/playground';
 
 import { useDemoTheme } from '../../hooks/use-demo-theme';
-import { driveHereArrival, entryFromMarker } from '@joy-ride/browser';
+import { driveHereArrival, entryFromMarker } from '@joy-ride/browser/arrival';
 import { HomeContent } from './home-content';
 import {
   homeDefinitions,

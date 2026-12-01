@@ -60,9 +60,8 @@ export const publishPackage = async (command = run) => {
     );
   }
   if (versions.includes(version)) {
-    throw new Error(
-      `${name}@${version} is already published. Update the root package.json version first.`,
-    );
+    console.log(`${name}@${version} is already published; skipping.`);
+    return;
   }
 
   console.log(`Publishing new version ${name}@${version}.`);

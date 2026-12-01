@@ -18,7 +18,14 @@ export const approvedEntries = {
     './input',
     './debris',
   ],
-  browser: ['.', './lifecycle'],
+  browser: [
+    '.',
+    './lifecycle',
+    './load-session',
+    './session-options',
+    './preferences',
+    './arrival',
+  ],
   ui: [
     '.',
     './controls',

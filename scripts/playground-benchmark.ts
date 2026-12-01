@@ -243,10 +243,10 @@ const vite = await createServer({
   server: { middlewareMode: true, hmr: false, fs: { allow: [process.cwd(), source] } },
 });
 try {
-  const load = (name: string) => vite.ssrLoadModule(`${source}/playground/${name}.ts`);
-  const { PlaygroundRegistry } = await load('registry');
-  const { PlaygroundZones } = await load('zones');
-  const { PlaygroundHud } = await load('hud');
+  const load = (name: string) => vite.ssrLoadModule(`${source}/authoring/${name}.ts`);
+  const { PlaygroundRegistry } = await load('bindings/registry');
+  const { PlaygroundZones } = await load('interactions/zones');
+  const { PlaygroundHud } = await load('bindings/hud');
   const { GameLoop } = await vite.ssrLoadModule(`${source}/game/game-loop.ts`);
   const { Simulation } = await vite.ssrLoadModule(`${source}/vehicle/simulation.ts`);
   const results = [];
@@ -569,10 +569,10 @@ try {
     registry.dispose();
   }
   const sourceFiles = [
-    'playground/registry.ts',
-    'playground/zones.ts',
-    'playground/hud.ts',
-    'playground/schema.ts',
+    'authoring/bindings/registry.ts',
+    'authoring/interactions/zones.ts',
+    'authoring/bindings/hud.ts',
+    'authoring/config/schema.ts',
     'game/game-loop.ts',
     'vehicle/simulation.ts',
     'vehicle/presets.ts',

@@ -1,10 +1,10 @@
 import {
   type BrowserSession,
-  sessionOptionDefaults,
   type BrowserSessionHandle,
   type BrowserSessionOptions,
   type BrowserState,
 } from '@joy-ride/browser';
+import { sessionOptionDefaults } from '@joy-ride/browser/session-options';
 import { overlayZIndex } from '@joy-ride/engine/rendering';
 import { useImperativeHandle, useLayoutEffect, useRef, type CSSProperties, type Ref } from 'react';
 import { createPortal } from 'react-dom';
