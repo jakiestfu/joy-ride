@@ -21,6 +21,11 @@ const source = resolve(new URL('../packages/game/src', import.meta.url).pathname
 const outputPath = process.argv.slice(2).find((argument) => !argument.startsWith('--'));
 globalThis.document = { createElement: () => ({ getContext: () => null }) } as unknown as Document;
 const vite = await createServer({
+  resolve: { conditions: ['source', 'module', 'browser', 'development|production'] },
+  ssr: {
+    noExternal: [/^@joy-ride\//],
+    resolve: { conditions: ['source', 'module', 'node', 'development|production'] },
+  },
   configFile: false,
   appType: 'custom',
   logLevel: 'silent',

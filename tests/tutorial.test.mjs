@@ -5,9 +5,6 @@ test('tutorial regressions', async () => {
   {
     const { Tutorial, holdFor, until, sequence } =
       await import('../packages/game/src/tutorial/tutorial.ts');
-    const { createDrivingLessons } = await import('../apps/site/src/learn-lessons.ts');
-    const { Simulation } = await import('../packages/game/src/vehicle/simulation.ts');
-    const { vehiclePresets } = await import('../packages/game/src/vehicle/presets.ts');
     const { CanvasScene } = await import('../packages/game/src/game/canvas/canvas-scene.ts');
     const { placeTutorialCallout } =
       await import('../packages/game/src/tutorial/tutorial-callout.ts');
@@ -313,176 +310,33 @@ test('tutorial regressions', async () => {
     assert.deepEqual(staged.stages, ['First', 'Second']);
     assert.throws(() => sequence('Empty', []));
     assert.throws(() => sequence('Invalid', [until('Bad', () => NaN)]).create({})(1));
-    const lessons = createDrivingLessons(),
-      sim = new Simulation();
-    sim.setPreset(vehiclePresets.porsche911997);
-    const { TirePaint } = await import('../packages/game/src/rendering/marks/tire-paint.ts');
-    const tirePaint = new TirePaint();
-    let touching = false;
-    const runtime = {
-      world: { sim, primaryVehicle: { tirePaint } },
-      isTouchingLiquid: () => touching,
-    };
-    const evaluate = (id) => lessons.find((step) => step.id === id).action.create(runtime);
-    const tick = (action, controls, seconds) => {
-      let result = 0;
-      for (let frame = 0; frame < seconds * 120; frame++) {
-        sim.tick(controls, 1 / 120);
-        result = action(1 / 120);
-        if (result >= 1 || result === true) return 1;
-      }
-      return result;
-    };
-    const drive = evaluate('drive');
-    assert.equal(
-      tick(drive, { throttle: 1, steer: 0, action: false }, 4),
-      1 / 3,
-      'drive teaches accelerating before turning',
-    );
-    assert.equal(
-      tick(drive, { throttle: 1, steer: 0.35, action: false }, 2),
-      2 / 3,
-      'any natural turn counts without precision targets',
-    );
-    assert.equal(
-      tick(drive, { throttle: -1, steer: 0, action: false }, 8),
-      1,
-      'braking anywhere finishes the driving basics',
-    );
-    assert.equal(evaluate('drive')(0), 0, 'replay resets the driving stages');
-    assert.equal(
-      lessons.find((step) => step.id === 'drive').drawGround,
-      undefined,
-      'driving has no tiny parking circles',
-    );
-    sim.reset();
-    const burnout = evaluate('burnout');
-    assert.equal(tick(burnout, { throttle: 1, steer: 0, action: true }, 3), 0.5);
-    assert.equal(
-      tick(burnout, { throttle: 1, steer: 0, action: false }, 5),
-      1,
-      'burnout must launch and travel',
-    );
-    sim.reset();
-    sim.body.position = { x: 130, y: -220 };
-    const donut = evaluate('donut');
-    assert.equal(
-      lessons.find((step) => step.id === 'donut').drawGround,
-      undefined,
-      'a natural donut is not constrained to an origin circle',
-    );
-    assert.equal(tick(donut, { throttle: 1, steer: 1, action: false }, 18), 0.5);
-    assert.equal(
-      tick(donut, { throttle: 1, steer: 0, action: false }, 5),
-      1,
-      'one natural donut anywhere, then release the steering',
-    );
-    sim.reset();
-    const boost = evaluate('boost');
-    assert.equal(tick(boost, { throttle: 1, steer: 0, action: false, boost: true }, 3), 0.5);
-    assert.equal(boost(0), 0.5, 'boost must be released before finishing');
-    sim.body.position = { x: 50, y: -150 };
-    sim.body.velocity = { x: 0, y: 0 };
-    sim.lastInput.boost = false;
-    sim.lastInput.throttle = -1;
-    assert.equal(boost(0), 1, 'braking can happen anywhere in the lot');
-    sim.reset();
-    const drift = evaluate('drift');
-    for (let i = 0; i < 3 * 120; i++) sim.tick({ throttle: 1, steer: 0, action: false }, 1 / 120);
-    assert.equal(tick(drift, { throttle: 1, steer: 0.7, action: true }, 6), 0.5);
-    assert.equal(
-      tick(drift, { throttle: 1, steer: 0, action: false }, 5),
-      1,
-      'recover after actual drifting',
-    );
-    sim.reset();
-    lessons.find((step) => step.id === 'oil').onBeforeStep(runtime);
-    const oil = evaluate('oil');
-    sim.lastInput.eject = true;
-    assert.equal(oil(1), 1 / 3);
-    sim.lastInput.eject = false;
-    touching = true;
-    assert.equal(oil(1), 1 / 3, 'standing in freshly poured oil cannot finish the loop');
-    sim.body.position = { x: 0, y: 12 };
-    assert.equal(oil(1), 2 / 3);
-    touching = false;
-    sim.body.position = { x: 0, y: 0 };
-    sim.body.velocity = { x: 0, y: 2 };
-    sim.car.coatWithOil();
-    assert.equal(oil(1), 2 / 3, 'residual oil on tires is not fresh pool contact');
-    touching = true;
-    assert.equal(oil(1), 1, 'returning through the live pool completes the loop');
-    sim.reset();
-    const paint = evaluate('paint');
-    sim.body.position = { x: 0, y: 7 };
-    touching = false;
-    assert.equal(paint(0), 0, 'paint needs live liquid contact');
-    touching = true;
-    assert.equal(paint(0), 1 / 3);
-    sim.body.position = { x: 5, y: 17 };
-    assert.equal(paint(0), 2 / 3, 'second pool is a separate objective');
-    touching = false;
-    sim.body.position = { x: 5, y: 25 };
-    assert.equal(paint(0), 2 / 3, 'bare tires cannot draw painted tracks');
-    tirePaint.touch(0, { color: '#dc3027', opacity: 1, distanceM: 40 });
-    tirePaint.touch(0, { color: '#395be0', opacity: 1, distanceM: 40 });
-    assert.notEqual(tirePaint.coating(0).color, 'rgb(220 48 39)', 'the pigments mix');
-    sim.body.position = { x: 5, y: 38 };
-    assert.equal(paint(0), 1, 'painted distance starts after visiting both pools');
-    const collect = evaluate('collect');
-    const markers = [
-      { x: 0, y: 14 },
-      { x: -5, y: 30 },
-      { x: 6, y: 47 },
-      { x: -3, y: 64 },
-      { x: 0, y: 82 },
-    ];
-    sim.body.position = markers[4];
-    assert.equal(collect(0), 0, 'slalom cannot finish by visiting only the last marker');
-    markers.forEach((point, i) => {
-      sim.body.position = point;
-      assert.equal(collect(0), (i + 1) / 5);
+    // Keep artwork/fire engine coverage independent of any site page.
+    const { joyRideLogo } = await import('../packages/ui/src/brand/logo.ts');
+    const scene = new CanvasScene({
+      version: 1,
+      spawn: { position: { x: 0, y: 0 } },
+      objects: [
+        {
+          id: 'flame-target',
+          position: { x: 0, y: 7.5 },
+          shape: { type: 'rectangle', width: 14, height: 9 },
+          graphic: {
+            path: joyRideLogo.path,
+            viewBox: [9, 147, 389, 250],
+            layers: [
+              { path: joyRideLogo.wordmarkPath, color: '#fff' },
+              { path: joyRideLogo.crownPath, color: '#dc3027' },
+            ],
+          },
+          burnable: { spreadSeconds: 0.7 },
+          points: 0,
+        },
+      ],
     });
-    const ghost = evaluate('ghost');
-    sim.lastInput.ghost = true;
-    sim.body.position = { x: 0, y: 12 };
-    assert.equal(ghost(0), 0.5);
-    sim.body.position = { x: 0, y: 18 };
-    assert.equal(ghost(0), 0.5, 'must become solid after crossing');
-    sim.lastInput.ghost = false;
-    sim.body.position = { x: 4, y: 31 };
-    sim.body.velocity = { x: 0, y: 0 };
-    assert.equal(ghost(0), 1, 'becoming solid and stopping needs no precise parking circle');
-    const scene = new CanvasScene({ version: 1, spawn: { position: { x: 0, y: 0 } }, objects: [] });
-    const sceneRuntime = {
-      scene,
-      world: { sim },
-      addObject: (object) => scene.upsertObject(object),
-    };
-    const flames = lessons.find((step) => step.id === 'flames');
-    flames.onBeforeStep(sceneRuntime);
-    const fire = flames.action.create(sceneRuntime);
-    assert.equal(fire(0), 0);
-    assert.ok(
-      scene.getObject('flame-target').definition.graphic.path.length > 100,
-      'flames use real logo artwork',
-    );
-    const logo = scene.getObject('flame-target').definition;
-    assert.deepEqual(logo.burnable, { spreadSeconds: 0.7 });
-    assert.equal(
-      logo.combustible,
-      undefined,
-      'logo ink must never enter the explosive fuel lifecycle',
-    );
-    assert.ok(logo.shape.width >= 14, 'logo is a large scene centerpiece');
-    for (let i = 0; i < 1200 && fire(0) < 0.5; i++)
+    for (let i = 0; i < 1200 && scene.getObject('flame-target').burnStage !== 'burning'; i++)
       scene.flameContact({ x: 0, y: 0 }, { x: 0, y: -200 }, 15, 1 / 120);
-    assert.equal(fire(0), 0.5, 'real ignition completes the first objective only');
-    assert.equal(
-      scene.getObject('flame-target').destroyed,
-      false,
-      'ignition completes before the logo burns away',
-    );
+    assert.equal(scene.getObject('flame-target').burnStage, 'burning');
+    assert.equal(scene.getObject('flame-target').destroyed, false, 'ignition precedes burnout');
     const previousDocument = globalThis.document,
       previousPath = globalThis.Path2D;
     const require = createRequire(new URL('../package.json', import.meta.url));
@@ -649,56 +503,9 @@ test('tutorial regressions', async () => {
       if (previousPath === undefined) delete globalThis.Path2D;
       else vi.stubGlobal('Path2D', previousPath);
     }
-    sim.body.position = { x: 0, y: -6 };
-    sim.lastInput.flamethrower = false;
-    assert.equal(fire(0), 1, 'retreat finishes the flame lesson');
-    scene.removeObject('flame-target');
-    const guns = lessons.find((step) => step.id === 'machine-guns');
-    guns.onBeforeStep(sceneRuntime);
-    const shot = guns.action.create(sceneRuntime);
-    const { worldToScene } = await import('../packages/game/src/game/scene-geometry.ts');
-    scene.bulletImpact({ x: 0, y: 0 }, { x: 0, y: -400 }, 1);
-    assert.equal(
-      scene.getObject('gun-target-0').destroyed,
-      false,
-      'reinforced crates survive a single bullet',
-    );
-    assert.ok(scene.getObject('gun-target-0').health > 400);
-    for (let i = 0; i < 5; i++) {
-      const id = `gun-target-${i}`;
-      const point = worldToScene(scene.getObject(id).definition.position);
-      for (let n = 0; n < 100 && !scene.getObject(id).destroyed; n++)
-        scene.bulletImpact({ x: point.x, y: point.y + 80 }, point, 1);
-      assert.equal(scene.getObject(id).destroyed, true);
-      assert.equal(shot(0), (i + 1) / 5, 'all five targets count independently');
-    }
-    for (let i = 0; i < 5; i++) scene.removeObject(`gun-target-${i}`);
-    const { GameEvents } = await import('../packages/game/src/game/game-events.ts');
-    const events = new GameEvents();
-    scene.setEvents(events);
-    const rockets = lessons.find((step) => step.id === 'rockets');
-    rockets.onBeforeStep(sceneRuntime);
-    const blasted = rockets.action.create(sceneRuntime);
-    for (let i = 0; i < 3; i++) {
-      const point = worldToScene(scene.getObject(`rocket-target-${i}`).definition.position);
-      for (let n = 0; n < 2; n++) scene.rocketImpact({ x: point.x, y: point.y + 80 }, point, 1);
-      assert.equal(
-        scene.getObject(`rocket-target-${i}`).destroyed,
-        false,
-        'barrels take multiple rockets',
-      );
-      scene.rocketImpact({ x: point.x, y: point.y + 80 }, point, 1);
-      assert.equal(blasted(0), (i + 1) / 3);
-    }
-    const emitted = [];
-    events.drain((event) => emitted.push(event));
-    assert.ok(
-      emitted.some((event) => event.kind === 'combustionExplosion'),
-      'rocket objective triggers the combustible explosion lifecycle',
-    );
     scene.destroy();
     console.log(
-      'Tutorial checks passed: progression, seeking, resets, skips, async cancellation, cleanup, duration, real driving/drift/donut/burnout/boost, and fire targets.',
+      'Tutorial checks passed: progression, seeking, resets, skips, async cancellation, cleanup, duration, artwork burning, and ground lighting.',
     );
   }
 });

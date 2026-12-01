@@ -3,7 +3,13 @@
   "workspaces": {
     ".": {
       // Run directly by package scripts or documented maintenance commands.
-      "entry": ["vitest.build.config.ts", "tests/embed-exports.build-test.mjs"],
+      "entry": [
+        "vitest.build.config.ts",
+        "tests/embed-exports.build-test.mjs",
+        "tests/browser/vite.config.ts",
+        "tests/browser/fixtures/*.{ts,tsx,mjs}",
+      ],
+      "ignoreUnresolved": ["/@react-refresh"],
     },
     "apps/desktop": {
       // Electron loads the compiled preload by filename at runtime.
@@ -11,19 +17,18 @@
       // The package script runs its own declared Electron binary.
       "ignoreBinaries": ["electron"],
     },
+    "apps/vehicle-editor": {
+      "entry": ["src/main.tsx"],
+      "ignoreDependencies": ["tailwindcss"],
+    },
     "apps/site": {
-      "entry": ["vehicle-editor/main.tsx"],
+      "entry": ["src/app/**/{page,layout,opengraph-image}.tsx", "next.config.ts"],
       // Tailwind is resolved from the UI package's CSS @import, outside Knip's JS graph.
       "ignoreDependencies": ["tailwindcss"],
     },
     "packages/game": {
       // TypeScript checks these even though runtime imports do not reach them.
       "entry": ["src/playground/schema.typecheck.ts", "src/vendor/engine-sim/engine-sim.d.ts"],
-    },
-    "packages/ui": {
-      // Vite serves these from HTML fixtures through /@fs in browser checks.
-      "entry": ["tests/browser/fixtures/*.{ts,tsx,mjs}"],
-      "ignoreUnresolved": ["/@react-refresh"],
     },
   },
 }

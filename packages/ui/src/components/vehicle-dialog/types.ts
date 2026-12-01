@@ -27,6 +27,7 @@ export type VehiclePopoverProps = CoreOptionsPatch & {
     html: string;
     async: string;
     npm: string;
+    react?: string;
     error?: string;
     configuration?: EmbedConfiguration;
     onConfigure?: (configuration: EmbedConfiguration) => void;

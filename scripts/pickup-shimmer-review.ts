@@ -1,21 +1,22 @@
 import assert from 'node:assert/strict';
 import { chromium, type Page } from 'playwright';
 import { fileURLToPath } from 'node:url';
+import { browserFixtureOrigin, startBrowserFixtures } from './browser-fixtures.ts';
 
 const root = fileURLToPath(new URL('../', import.meta.url)).replace(/\/$/, '');
-const site = 'http://127.0.0.1:5173';
-const url = `${site}/@fs${root}/packages/ui/tests/browser/fixtures/pickup-shimmer.html`;
-const response = await fetch(url);
-assert.ok(
-  response.ok && (await response.text()).includes('pickup-shimmer.ts'),
-  'Start this repository on port 5173 before running the review',
-);
-const browser = await chromium.launch({
-  ...(process.env.JR_CHROME_PATH
-    ? { executablePath: process.env.JR_CHROME_PATH }
-    : { channel: 'chrome' }),
-  headless: true,
-});
+const url = `${browserFixtureOrigin}/fixtures/pickup-shimmer.html`;
+const fixtures = await startBrowserFixtures();
+const browser = await chromium
+  .launch({
+    ...(process.env.JR_CHROME_PATH
+      ? { executablePath: process.env.JR_CHROME_PATH }
+      : { channel: 'chrome' }),
+    headless: true,
+  })
+  .catch(async (error: unknown) => {
+    await fixtures.close();
+    throw error;
+  });
 try {
   const page = await browser.newPage({ viewport: { width: 1200, height: 900 } });
   const errors: string[] = [];
@@ -425,6 +426,7 @@ try {
   await page.close();
 } finally {
   await browser.close();
+  await fixtures.close();
 }
 
 async function drivingReview(page: Page) {

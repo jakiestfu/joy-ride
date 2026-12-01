@@ -41,14 +41,19 @@ const audioAssets = (await Promise.all(audioFiles.map(transferSize))).reduce(
 const embedJavaScript = (
   await Promise.all(embedFiles.filter((file) => file.endsWith('.js')).map(transferSize))
 ).reduce((sum, bytes) => sum + bytes, 0);
-const chunks = (await readdir(new URL('assets/', dist))).filter((file) => file.endsWith('.js'));
+const chunks = (await readdir(new URL('_next/static/', dist), { recursive: true })).filter((file) =>
+  file.endsWith('.js'),
+);
 for (const file of chunks) {
-  const source = await readFile(new URL(`assets/${file}`, dist), 'utf8');
+  const source = await readFile(new URL(`_next/static/${file}`, dist), 'utf8');
   if (/data:audio\/[^;]+;base64,/i.test(source))
     throw new Error(`Audio is inlined in site chunk ${file}; emit a file URL instead`);
 }
 const chunkSizes = await Promise.all(
-  chunks.map(async (file) => ({ file, bytes: await gzipSize(new URL(`assets/${file}`, dist)) })),
+  chunks.map(async (file) => ({
+    file,
+    bytes: await gzipSize(new URL(`_next/static/${file}`, dist)),
+  })),
 );
 const largestChunk = chunkSizes.sort((a, b) => b.bytes - a.bytes)[0];
 if (!largestChunk) throw new Error('The site build has no JavaScript chunks');

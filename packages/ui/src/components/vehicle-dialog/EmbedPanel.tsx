@@ -4,11 +4,14 @@ import { CodeBlock } from '../documentation/CodeBlock';
 import { Tabs, TabsList, TabsTrigger } from '../ui/tabs';
 import type { VehiclePopoverProps } from './types';
 export function EmbedPanel({ embed }: { embed: NonNullable<VehiclePopoverProps['embed']> }) {
-  const [codeTab, setCodeTab] = useState<'html' | 'async' | 'npm' | 'bookmarklet'>('html');
+  const [codeTab, setCodeTab] = useState<'html' | 'async' | 'npm' | 'react' | 'bookmarklet'>(
+    'html',
+  );
   const formats = {
     html: { code: embed.html, language: 'html', title: 'HTML embed' },
-    async: { code: embed.async, language: 'javascript', title: 'Async CDN' },
-    npm: { code: embed.npm, language: 'javascript', title: 'npm module' },
+    async: { code: embed.async, language: 'javascript', title: 'CDN' },
+    npm: { code: embed.npm, language: 'javascript', title: 'NPM' },
+    react: { code: embed.react ?? '', language: 'typescript', title: 'React' },
     bookmarklet: { code: embed.bookmarklet, language: 'javascript', title: 'Bookmarklet URL' },
   } as const;
   const selected = formats[codeTab];
@@ -28,16 +31,29 @@ export function EmbedPanel({ embed }: { embed: NonNullable<VehiclePopoverProps['
                 HTML
               </TabsTrigger>
               <TabsTrigger value="async" className="text-sm">
-                Async CDN
+                CDN
               </TabsTrigger>
               <TabsTrigger value="npm" className="text-sm">
-                npm
+                NPM
+              </TabsTrigger>
+              <TabsTrigger value="react" className="text-sm" disabled={!embed.react}>
+                React
               </TabsTrigger>
               <TabsTrigger value="bookmarklet" className="text-sm">
                 Bookmarklet
               </TabsTrigger>
             </TabsList>
           </Tabs>
+          {(codeTab === 'npm' || codeTab === 'react') && (
+            <div className="mb-3">
+              <CodeBlock
+                code="npm install @joy-ride/joy-ride"
+                language="shell"
+                title="Install the package"
+                compact
+              />
+            </div>
+          )}
           <CodeBlock
             code={selected.code}
             language={selected.language}

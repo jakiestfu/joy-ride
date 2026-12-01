@@ -1,11 +1,11 @@
-import porsche997Image from '../assets/vehicles/porsche-911-997-top.webp';
-import fordMustangImage from '../assets/vehicles/ford-mustang-gt-top.webp';
-import bmwM4Image from '../assets/vehicles/bmw-m4-top.webp';
-import jeepWranglerImage from '../assets/vehicles/jeep-wrangler-top.webp';
-import subaruWrxImage from '../assets/vehicles/subaru-wrx-top.webp';
-import audiRs3Image from '../assets/vehicles/audi-rs3-top.webp';
-import lamborghiniHuracanImage from '../assets/vehicles/lamborghini-huracan-evo-top.webp';
-import electricGtImage from '../assets/vehicles/electric-gt-top.webp';
+import porsche997Image from '../assets/vehicles/porsche-911-997-top.webp?no-inline';
+import fordMustangImage from '../assets/vehicles/ford-mustang-gt-top.webp?no-inline';
+import bmwM4Image from '../assets/vehicles/bmw-m4-top.webp?no-inline';
+import jeepWranglerImage from '../assets/vehicles/jeep-wrangler-top.webp?no-inline';
+import subaruWrxImage from '../assets/vehicles/subaru-wrx-top.webp?no-inline';
+import audiRs3Image from '../assets/vehicles/audi-rs3-top.webp?no-inline';
+import lamborghiniHuracanImage from '../assets/vehicles/lamborghini-huracan-evo-top.webp?no-inline';
+import electricGtImage from '../assets/vehicles/electric-gt-top.webp?no-inline';
 import type { LightningProfile } from './lightning';
 
 export type VehicleGeometry = {

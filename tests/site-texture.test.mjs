@@ -6,7 +6,7 @@ test('site backgrounds preserve native element behavior', async () => {
   const require = createRequire(new URL('../apps/site/package.json', import.meta.url));
   const { createElement } = require('react');
   const { renderToStaticMarkup } = require('react-dom/server');
-  const { SiteTexture } = await import('../apps/site/src/components/SiteTexture.tsx');
+  const { SiteTexture } = await import('../packages/ui/src/components/ui/site-texture.tsx');
   const markup = renderToStaticMarkup(
     createElement(SiteTexture, {
       as: 'button',

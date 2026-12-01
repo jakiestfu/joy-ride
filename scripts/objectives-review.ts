@@ -1,11 +1,16 @@
 import assert from 'node:assert/strict';
 import { chromium } from 'playwright';
 import { fileURLToPath } from 'node:url';
+import { browserFixtureOrigin, startBrowserFixtures } from './browser-fixtures.ts';
 const root = fileURLToPath(new URL('../', import.meta.url)).replace(/\/$/, '');
-const url = `http://127.0.0.1:5173/@fs${root}/packages/ui/tests/browser/fixtures/objectives.html`;
-const response = await fetch(url);
-assert(response.ok, 'Reuse the site server on port 5173');
-const browser = await chromium.launch({ channel: 'chrome', headless: true });
+const url = `${browserFixtureOrigin}/fixtures/objectives.html`;
+const fixtures = await startBrowserFixtures();
+const browser = await chromium
+  .launch({ channel: 'chrome', headless: true })
+  .catch(async (error: unknown) => {
+    await fixtures.close();
+    throw error;
+  });
 try {
   const page = await browser.newPage({ viewport: { width: 1200, height: 900 } });
   const errors: string[] = [];
@@ -61,14 +66,6 @@ try {
   const roundtrip = await page.evaluate(
     async ({ root, goals }) => {
       window.objectiveReview.session.dispose();
-      // @fs fixtures bypass Vite's HTML preamble injection; the public controller loads React UI.
-      const { default: RefreshRuntime } = await import(
-        new URL('/@react-refresh', location.origin).href
-      );
-      RefreshRuntime.injectIntoGlobalHook(window);
-      window.$RefreshReg$ = () => {};
-      window.$RefreshSig$ = () => (type) => type;
-      window.__vite_plugin_react_preamble_installed__ = true;
       const { default: JoyRide } = await import(`/@fs${root}/packages/embed/src/index.tsx`);
       const ride = JoyRide.mount({
         persist: { vehicle: false, audio: false },
@@ -96,4 +93,5 @@ try {
   );
 } finally {
   await browser.close();
+  await fixtures.close();
 }

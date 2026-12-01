@@ -18,6 +18,7 @@ export default defineConfig({
       : {}),
   }),
   vite: () => ({
+    resolve: { conditions: ['source', 'module', 'browser', 'development|production'] },
     plugins: [react(), tailwindcss()],
     define: { 'process.env.NODE_ENV': JSON.stringify('production') },
   }),

@@ -232,6 +232,11 @@ function measure(name: string, operation: () => void, batch = 1): Measurement {
   };
 }
 const vite = await createServer({
+  resolve: { conditions: ['source', 'module', 'browser', 'development|production'] },
+  ssr: {
+    noExternal: [/^@joy-ride\//],
+    resolve: { conditions: ['source', 'module', 'node', 'development|production'] },
+  },
   configFile: false,
   appType: 'custom',
   logLevel: 'silent',

@@ -1308,14 +1308,13 @@ Exact-element bindings, internal object overrides, and unsupported host-only opt
 Load the browser module when your application needs it, then mount manually:
 
 ```ts
-const url = 'https://unpkg.com/@joy-ride/joy-ride@latest/index.js';
-const { default: JoyRide } = await import(/* @vite-ignore */ /* webpackIgnore: true */ url);
+const { default: JoyRide } = await import('https://unpkg.com/@joy-ride/joy-ride@latest/index.js');
 const ride = JoyRide.mount();
 await ride.ready;
 // Call ride.dispose() when the host view is removed.
 ```
 
-This does not create a `window.JoyRide` global. The separate `/embed.js` script does. The CDN loads adjacent styles and assets; replace `@latest` with a version to pin a build. Vite and webpack need the shown comments to leave the URL for the browser.
+Use this in a browser module; install the npm package for a bundled application. This does not create a `window.JoyRide` global. The separate `/embed.js` script does. The CDN loads adjacent styles and assets; replace `@latest` with a version to pin a build.
 
 ### Embed and bookmarklet helpers
 
@@ -1324,6 +1323,7 @@ import {
   fullEmbedCode,
   asyncEmbedCode,
   npmEmbedCode,
+  reactEmbedCode,
   bookmarkletUrl,
 } from '@joy-ride/joy-ride/bookmarklet';
 
@@ -1331,6 +1331,7 @@ const configuration = ride.exportConfiguration();
 const html = fullEmbedCode(configuration);
 const asyncCdn = asyncEmbedCode(configuration);
 const npm = npmEmbedCode(configuration);
+const react = reactEmbedCode(configuration);
 const bookmark = bookmarkletUrl(configuration);
 ```
 

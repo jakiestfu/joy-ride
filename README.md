@@ -17,6 +17,8 @@ Joy Ride combines a fixed-step vehicle simulation, Canvas 2D rendering, and WebG
 [![npm version](https://img.shields.io/npm/v/@joy-ride%2Fjoy-ride?logo=npm)](https://www.npmjs.com/package/@joy-ride/joy-ride)
 [![npm downloads](https://img.shields.io/npm/dm/@joy-ride%2Fjoy-ride)](https://www.npmjs.com/package/@joy-ride/joy-ride)
 [![TypeScript definitions](https://img.shields.io/npm/types/@joy-ride%2Fjoy-ride)](packages/ui/src/documentation/api.md#public-typescript-contracts)
+[![CI](https://img.shields.io/github/actions/workflow/status/jakiestfu/joy-ride/website-deployment.yml?branch=main&label=CI)](https://github.com/jakiestfu/joy-ride/actions/workflows/website-deployment.yml)
+[![Performance](https://img.shields.io/github/actions/workflow/status/jakiestfu/joy-ride/performance.yml?branch=main&label=performance)](https://github.com/jakiestfu/joy-ride/actions/workflows/performance.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE.md)
 
 ---
@@ -107,9 +109,17 @@ Open `http://127.0.0.1:5173/`. Run `corepack pnpm check` for tests and performan
 
 For vehicle tuning and JSON import/export, run `pnpm run vehicle-editor`. See the [vehicle editor guide](docs/vehicle-editor.md).
 
-For transparent vehicle scene PNGs, keep the dev server running and run `pnpm screenshots`. Add `--readme` to refresh the framed README images. See [scene captures](tests/README.md#scene-captures) for options.
+For transparent vehicle scene PNGs, run `pnpm screenshots`; its independent test fixture server starts automatically. Add `--readme` to refresh the framed README images. See [scene captures](tests/README.md#scene-captures) for options.
+
+The site uses Next.js App Router with a static export. Its [Open Graph image](apps/site/src/app/opengraph-image.tsx) uses `next/og` and the dark README scene, and is generated automatically during the site build. Run `pnpm sync:audio` after adding or removing audio files so both the Next.js site and Vite game bundles use the same asset manifest.
 
 For contributor details, see the [package map](docs/package-architecture.md), [testing guide](tests/README.md), [audio guide](packages/game/src/assets/audio/README.md), and [publishing guide](docs/npm-publishing.md).
+
+## Contributing
+
+Start with [CONTRIBUTING.md](CONTRIBUTING.md) for setup, project boundaries, and checks. Please follow the [Code of Conduct](CODE_OF_CONDUCT.md), and report vulnerabilities through the [security policy](SECURITY.md).
+
+The CI badge reflects the **Website deployment** workflow, which runs `pnpm check:ci` before building the site. The separate **Performance** workflow runs CPU performance gates. GPU frame-rate checks run in a suitable local graphics environment; see the [testing guide](tests/README.md).
 
 ## AI usage
 

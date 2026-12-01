@@ -1,6 +1,6 @@
 # Article driving benchmark
 
-Run `pnpm bench:article` from the repository root with the site Vite server on port 5173. The command fails until both the workload and frame budget pass. Run `node scripts/browser-performance-benchmark.ts --article --diagnostic` to include DOM mutation counts; that extra observer can affect timing, so use the ordinary run for comparisons.
+Run `pnpm bench:article` from the repository root. The command starts or reuses the test-only Vite server on port 5174 and fails until both the workload and frame budget pass. The Next.js site is independent and does not need to be running. Run `node scripts/browser-performance-benchmark.ts --article --diagnostic` to include DOM mutation counts; that extra observer can affect timing, so use the ordinary run for comparisons.
 
 ## Reusable profiling tools
 

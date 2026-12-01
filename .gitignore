@@ -13,3 +13,12 @@ apps/desktop/release/
 # Local visual review output
 /screenshots/
 /.artifacts/
+
+# Next.js output and generated public documentation
+apps/site/.next/
+apps/site/out/
+apps/site/public/README.md
+apps/site/public/llms.txt
+apps/site/public/docs/
+apps/site/next-env.d.ts
+packages/*/lib/

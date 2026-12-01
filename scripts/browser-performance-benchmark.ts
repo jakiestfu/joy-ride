@@ -3,7 +3,7 @@ import { spawn } from 'node:child_process';
 import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { createServer, type ViteDevServer } from 'vite';
+import { browserFixtureOrigin, startBrowserFixtures } from './browser-fixtures.ts';
 
 type Phase = {
   fps: number;
@@ -73,8 +73,7 @@ type CdpMessage = {
 
 const option = (name: string) =>
   process.argv.find((argument) => argument.startsWith(`--${name}=`))?.split('=')[1];
-const site = 'http://127.0.0.1:5173/';
-const fixtureRoot = `${site}@fs/${process.cwd()}/packages/ui/tests/browser/fixtures/`;
+const fixtureRoot = `${browserFixtureOrigin}/fixtures/`;
 const cases: Scenario[] = [
   {
     name: 'delayed entrance avoids hidden paint contact',
@@ -163,25 +162,11 @@ async function waitFor<T>(
   throw new Error(`Timed out after ${timeoutMs} ms`);
 }
 
-const servesThisRepo = async () => {
-  const response = await fetch(`${fixtureRoot}oil-fire.html`).catch(() => null);
-  return response?.ok && (await response.text()).includes('oil-fire.tsx');
-};
-let vite: ViteDevServer | undefined;
-const existing = await fetch(site).catch(() => null);
-if (existing) {
-  assert.ok(await servesThisRepo(), `Port 5173 must serve this repository: ${site}`);
-} else {
-  vite = await createServer({
-    root: 'apps/site',
-    configFile: 'apps/site/vite.config.ts',
-    logLevel: 'error',
-    server: { host: '127.0.0.1', port: 5173, strictPort: true },
-  });
-  await vite.listen();
-  await waitFor(servesThisRepo, 10000);
-}
 const directory = await mkdtemp(join(tmpdir(), 'jr-browser-benchmark-'));
+const fixtures = await startBrowserFixtures().catch(async (error: unknown) => {
+  await rm(directory, { recursive: true, force: true });
+  throw error;
+});
 const child = spawn(
   chrome,
   [
@@ -595,5 +580,5 @@ try {
     await exited;
   }
   await rm(directory, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 });
-  await vite?.close();
+  await fixtures.close();
 }

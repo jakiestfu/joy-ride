@@ -4,6 +4,7 @@ import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 import { chromium } from 'playwright';
+import { browserFixtureOrigin, startBrowserFixtures } from './browser-fixtures.ts';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const { values } = parseArgs({
@@ -20,7 +21,7 @@ const { values } = parseArgs({
 });
 if (values.help) {
   console.log(
-    'Capture real vehicle scenes as transparent PNGs. Start pnpm dev first.\n\npnpm screenshots [--theme both|light|dark] [--scene scene-1]\n  [--at-ms 360] [--seed 42] [--vehicle porsche-911-997] [--output screenshots]\n  [--readme]  Frame the scene for README use and save to docs/images.',
+    'Capture real vehicle scenes as transparent PNGs. Browser fixtures start automatically.\n\npnpm screenshots [--theme both|light|dark] [--scene scene-1]\n  [--at-ms 360] [--seed 42] [--vehicle porsche-911-997] [--output screenshots]\n  [--readme]  Frame the scene for README use and save to docs/images.',
   );
   process.exit(0);
 }
@@ -33,17 +34,6 @@ assert.ok(
   Number.isInteger(seed) && seed >= 0 && seed <= 0xffffffff,
   'seed must be an unsigned 32-bit integer',
 );
-const site = 'http://127.0.0.1:5173';
-const response = await fetch(`${site}/__joyride_dev`, { signal: AbortSignal.timeout(3000) }).catch(
-  () => null,
-);
-assert.ok(response?.ok, 'Start pnpm dev at http://127.0.0.1:5173/ before capturing scenes.');
-const server = await response.json().catch(() => null);
-assert.equal(
-  server?.root && resolve(server.root),
-  resolve(root, 'apps/site'),
-  'Port 5173 must serve this repository.',
-);
 const output = resolve(root, values.output ?? (values.readme ? 'docs/images' : 'screenshots'));
 await mkdir(output, { recursive: true });
 if (values.readme) {
@@ -54,12 +44,18 @@ if (values.readme) {
       logo.replace('<svg ', '<svg color="#f0f6fc" '),
   );
 }
-const browser = await chromium.launch({
-  ...(process.env.JR_CHROME_PATH
-    ? { executablePath: process.env.JR_CHROME_PATH }
-    : { channel: 'chrome' }),
-  headless: true,
-});
+const fixtures = await startBrowserFixtures();
+const browser = await chromium
+  .launch({
+    ...(process.env.JR_CHROME_PATH
+      ? { executablePath: process.env.JR_CHROME_PATH }
+      : { channel: 'chrome' }),
+    headless: true,
+  })
+  .catch(async (error: unknown) => {
+    await fixtures.close();
+    throw error;
+  });
 try {
   for (const theme of values.theme === 'both' ? ['light', 'dark'] : [values.theme]) {
     const page = await browser.newPage({
@@ -80,9 +76,7 @@ try {
     }, seed);
     const epoch = new Date('2026-01-01T00:00:00Z');
     await page.clock.install({ time: epoch });
-    const fixture = new URL(
-      `${site}/@fs${root}packages/ui/tests/browser/fixtures/scene-capture.html`,
-    );
+    const fixture = new URL(`${browserFixtureOrigin}/fixtures/scene-capture.html`);
     fixture.search = new URLSearchParams({ theme, vehicle: values.vehicle }).toString();
     await Promise.race([
       (async () => {
@@ -128,4 +122,5 @@ try {
   }
 } finally {
   await browser.close();
+  await fixtures.close();
 }

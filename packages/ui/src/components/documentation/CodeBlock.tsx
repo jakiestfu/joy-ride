@@ -141,7 +141,7 @@ export function CodeBlock({
         {lines
           ? lines.map((line, index) => (
               <Fragment key={index}>
-                <span>
+                <span className="min-h-lh">
                   {line.children.map((token, tokenIndex) => {
                     const text = token.children.map((text) => text.value).join('');
                     const next = line.children

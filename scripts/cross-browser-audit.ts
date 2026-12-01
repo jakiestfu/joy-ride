@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { mkdir, writeFile } from 'node:fs/promises';
 import { cpus, tmpdir } from 'node:os';
 import { resolve, join } from 'node:path';
-import { createServer, type ViteDevServer } from 'vite';
+import { browserFixtureOrigin, startBrowserFixtures } from './browser-fixtures.ts';
 import { chromium, firefox, webkit } from 'playwright';
 import type { Browser, BrowserType, LaunchOptions } from 'playwright';
 
@@ -45,30 +45,9 @@ const names = (option('browsers') ?? 'chromium,firefox,webkit').split(',').map((
 });
 const visualOnly = process.argv.includes('--visual-only');
 const output = resolve(option('output') ?? join(tmpdir(), 'joy-ride-browser-audit'));
-const site = 'http://127.0.0.1:5173/';
-const fixture = `${site}@fs/${process.cwd()}/packages/ui/tests/browser/fixtures/`;
+const fixture = `${browserFixtureOrigin}/fixtures/`;
 const shadowUrl = `${fixture}shadow-audit.html`;
 const articleUrl = `${fixture}article-performance.html?window=fire`;
-
-const servesThisRepo = async () => {
-  const response = await fetch(shadowUrl).catch(() => null);
-  return response?.ok && (await response.text()).includes('Vehicle shadow browser audit');
-};
-
-let vite: ViteDevServer | undefined;
-const existing = await fetch(site).catch(() => null);
-if (existing) {
-  assert.ok(await servesThisRepo(), `Port 5173 must serve this repository: ${site}`);
-} else {
-  vite = await createServer({
-    root: 'apps/site',
-    configFile: 'apps/site/vite.config.ts',
-    logLevel: 'error',
-    server: { host: '127.0.0.1', port: 5173, strictPort: true },
-  });
-  await vite.listen();
-  assert.ok(await servesThisRepo(), 'Site Vite server did not serve the shadow fixture');
-}
 
 await mkdir(output, { recursive: true });
 const report = {
@@ -78,6 +57,7 @@ const report = {
   browsers: {} as Partial<Record<BrowserName, BrowserReport>>,
 };
 let failures = 0;
+const fixtures = await startBrowserFixtures();
 try {
   for (const name of names) {
     let browser: Browser | undefined;
@@ -148,7 +128,7 @@ try {
     }
   }
 } finally {
-  await vite?.close();
+  await fixtures.close();
 }
 await writeFile(join(output, 'report.json'), `${JSON.stringify(report, null, 2)}\n`);
 console.log(`Saved browser audit to ${output}`);

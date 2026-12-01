@@ -10,7 +10,10 @@ test('crash audio regressions', async () => {
       await import('../packages/game/src/audio/crash-audio.ts');
     const sizes = Object.fromEntries(
       Object.entries(crashClipUrls).map(([kind, uri]) => {
-        assert.match(uri, /^\/packages\/game\/src\/assets\/audio\/default\/.+\.mp3$/);
+        assert.match(
+          new URL(uri, 'http://localhost').pathname,
+          /^\/packages\/game\/src\/assets\/audio\/default\/.+\.mp3$/,
+        );
         const name = { low: 'soft', mid: 'medium', high: 'hard' }[kind];
         return [
           kind,

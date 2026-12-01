@@ -1,9 +1,5 @@
 /** Every effect is a file in audio/default; additional sets may replace any subset. */
-const audioFiles = import.meta.glob('../assets/audio/*/*.mp3', {
-  eager: true,
-  query: '?url',
-  import: 'default',
-}) as Record<string, string>;
+import { audioFiles } from './audio-files';
 
 export const soundIds = [
   'collision-soft',

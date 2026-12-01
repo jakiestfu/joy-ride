@@ -2,7 +2,8 @@
 
 Run `pnpm check:performance:cpu` for CPU regression checks, or
 `pnpm check:performance` to include rendered browser checks. The browser checks
-use the site server at `http://127.0.0.1:5173/`; they reuse it when running.
+start or reuse the test-only Vite server at `http://127.0.0.1:5174/`. The Next.js
+site runs independently on port 5173 and is not needed for these checks.
 
 ## CPU checks
 
@@ -43,11 +44,11 @@ vehicle entrance scenes. `pnpm bench:article` measures the article stress scene.
 See the [article benchmark](performance/article-benchmark.md) and
 [browser audit](performance/cross-browser-audit.md) for those workflows.
 
-For an interactive object or liquid-contact diagnostic, keep `pnpm dev` running
-and open this fixture through the same site's `/@fs/` path:
+For an interactive object or liquid-contact diagnostic, run
+`node scripts/browser-fixtures.ts` and open the testing server's fixture:
 
 ```text
-http://127.0.0.1:5173/@fs/<absolute-repo-path>/packages/ui/tests/browser/fixtures/playground-performance.html?objects=250
+http://127.0.0.1:5174/fixtures/playground-performance.html?objects=250
 ```
 
 Choose `objects=25`, `250`, or `1000`. Add `scenario=paint-donut` or

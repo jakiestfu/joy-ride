@@ -110,9 +110,9 @@ interval. Inspect sustained FPS and 95th-percentile frame interval alongside
 stage costs. The performance HUD's managed-memory number estimates engine-owned
 payloads; it is not JavaScript heap or GPU allocation telemetry.
 
-The paint-donut browser fixture is `packages/ui/tests/browser/fixtures/playground-performance.html`
-with `?objects=25&scenario=paint-donut`. Open it on the site's Vite
-server through `/@fs/<absolute-repo-path>/packages/ui/tests/browser/fixtures/playground-performance.html`.
+The paint-donut browser fixture is `tests/browser/fixtures/playground-performance.html`
+with `?objects=25&scenario=paint-donut`. Run `node scripts/browser-fixtures.ts` and
+open `http://127.0.0.1:5174/fixtures/playground-performance.html?objects=25&scenario=paint-donut`.
 It drives four tires around eight authored paint puddles. The result records tire
 contacts, warm-up and measured frame intervals, CPU stages, and raster work; it rejects samples with
 too few paint contacts or a browser scheduling pause over one second. Run it in a

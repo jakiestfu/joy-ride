@@ -2,11 +2,11 @@ import { spawn } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { resolve } from 'node:path';
 
-const siteRoot = fileURLToPath(new URL('../apps/site', import.meta.url));
+const editorRoot = fileURLToPath(new URL('../apps/vehicle-editor', import.meta.url));
 const vite = fileURLToPath(new URL('../node_modules/vite/bin/vite.js', import.meta.url));
-export const vehicleEditorUrl = 'http://127.0.0.1:5173/vehicle-editor/';
+export const vehicleEditorUrl = 'http://127.0.0.1:5175/';
 
-/** Reuse this checkout's site server; never choose a second port. */
+/** Reuse this checkout's editor server; never choose a second port. */
 export async function launchVehicleEditor(
   { open = true } = {},
   {
@@ -18,7 +18,7 @@ export async function launchVehicleEditor(
   const running = async () => {
     let response;
     try {
-      response = await request('http://127.0.0.1:5173/__joyride_dev', {
+      response = await request('http://127.0.0.1:5175/__joyride_editor', {
         signal: AbortSignal.timeout(1500),
       });
     } catch (error) {
@@ -27,9 +27,9 @@ export async function launchVehicleEditor(
       throw error;
     }
     const identity = response.ok ? await response.json().catch(() => null) : null;
-    if (!identity?.root || resolve(identity.root) !== resolve(siteRoot))
+    if (!identity?.root || resolve(identity.root) !== resolve(editorRoot))
       throw new Error(
-        'Port 5173 is serving another project. Stop that server before opening the vehicle editor.',
+        'Port 5175 is serving another project. Stop that server before opening the vehicle editor.',
       );
     return true;
   };
@@ -37,9 +37,9 @@ export async function launchVehicleEditor(
   if (!(await running())) {
     server = run(
       process.execPath,
-      [vite, '--host', '127.0.0.1', '--port', '5173', '--strictPort'],
+      [vite, '--host', '127.0.0.1', '--port', '5175', '--strictPort'],
       {
-        cwd: siteRoot,
+        cwd: editorRoot,
         stdio: 'inherit',
       },
     );
@@ -48,14 +48,14 @@ export async function launchVehicleEditor(
       failure = error;
     });
     server.once('exit', (code) => {
-      failure = new Error(`Site server exited (${code}).`);
+      failure = new Error(`Editor server exited (${code}).`);
     });
     try {
       const deadline = Date.now() + 30_000;
       while (!(await running())) {
         if (failure) throw failure;
         if (Date.now() >= deadline)
-          throw new Error('The site server did not start within 30 seconds.');
+          throw new Error('The editor server did not start within 30 seconds.');
         await pause(200);
       }
     } catch (error) {

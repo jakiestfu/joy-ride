@@ -6,7 +6,7 @@ Run this from the repository root:
 pnpm run vehicle-editor
 ```
 
-The command opens `http://127.0.0.1:5173/vehicle-editor/`. It reuses this checkout's site server or starts it on port 5173. If another project uses that port, it stops with an explanation.
+The command opens `http://127.0.0.1:5175/`. It reuses this checkout's standalone editor server or starts it on port 5175. If another project uses that port, it stops with an explanation.
 
 ## Edit a vehicle
 

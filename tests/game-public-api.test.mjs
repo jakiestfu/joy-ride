@@ -14,10 +14,15 @@ test('game public api regressions', async () => {
   );
   const entries = Object.entries(manifest.exports);
   for (const [entry, target] of entries) {
-    assert.equal(target, entry === '.' ? './src/index.ts' : `./src/public/${entry.slice(2)}.ts`);
+    const sourcePath = entry === '.' ? './src/index.ts' : `./src/public/${entry.slice(2)}.ts`;
+    const builtPath = entry === '.' ? './lib/index.js' : `./lib/${entry.slice(2)}.js`;
+    assert.equal(target.source, sourcePath);
+    assert.equal(target.types, sourcePath);
+    assert.equal(target.import, builtPath);
+    assert.equal(target.default, builtPath);
     const source = ts.createSourceFile(
-      target,
-      await readFile(`${packageRoot}/${target}`, 'utf8'),
+      sourcePath,
+      await readFile(`${packageRoot}/${sourcePath}`, 'utf8'),
       ts.ScriptTarget.Latest,
       true,
     );
@@ -63,7 +68,7 @@ test('game public api regressions', async () => {
     const module = ts.resolveModuleName(name, consumer, options, ts.sys).resolvedModule;
     assert.equal(
       module?.resolvedFileName,
-      resolve(packageRoot, target),
+      resolve(packageRoot, target.source),
       `resolve supported ${name}`,
     );
   }

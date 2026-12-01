@@ -53,25 +53,25 @@
     "react-dom": "^19.0.0"
   },
   "scripts": {
-    "dev": "pnpm --filter @joy-ride/site dev",
+    "dev": "pnpm run build:libraries && node scripts/prepare-site.ts && pnpm --parallel --filter @joy-ride/game --filter @joy-ride/browser --filter @joy-ride/ui --filter @joy-ride/site dev",
     "screenshots": "node scripts/capture-scenes.ts",
     "vehicle-editor": "node scripts/vehicle-editor.ts",
-    "sync:versions": "node scripts/sync-versions.ts",
+    "sync:versions": "node scripts/sync-versions.ts && node scripts/sync-audio-assets.ts",
     "check:versions": "node scripts/sync-versions.ts --check",
-    "build": "pnpm run sync:versions && pnpm run typecheck && pnpm --filter @joy-ride/site build",
+    "build": "pnpm run sync:versions && pnpm run typecheck && pnpm run build:libraries && node scripts/prepare-site.ts && pnpm --filter @joy-ride/site build && node scripts/export-site.ts",
     "build:package": "pnpm run sync:versions && pnpm run typecheck && pnpm --filter @joy-ride/embed build:package",
     "check:package": "node packages/embed/scripts/check-package.ts",
     "publish:package": "node scripts/publish-package.ts",
-    "build:pages": "pnpm run sync:versions && pnpm run typecheck && pnpm --filter @joy-ride/site build:pages && pnpm --filter @joy-ride/embed build && node scripts/copy-embed.ts && node scripts/check-bundle-size.ts",
+    "build:pages": "pnpm run sync:versions && pnpm run typecheck && pnpm run build:libraries && node scripts/prepare-site.ts && pnpm --filter @joy-ride/site build:pages && node scripts/export-site.ts && pnpm --filter @joy-ride/embed build && node scripts/copy-embed.ts && node scripts/check-bundle-size.ts",
     "build:extension": "pnpm run sync:versions && pnpm --filter @joy-ride/extension build",
     "build:desktop": "pnpm run sync:versions && pnpm --filter @joy-ride/desktop build",
     "preview": "pnpm --filter @joy-ride/site preview",
-    "typecheck": "tsc --noEmit && tsc -p tsconfig.scripts.json",
+    "typecheck": "tsc --noEmit && pnpm --filter @joy-ride/site typecheck && tsc -p tsconfig.scripts.json",
     "lint": "eslint packages apps scripts tests vitest.config.ts vitest.build.config.ts",
     "knip": "node scripts/check-knip.ts",
     "knip:raw": "knip --reporter compact",
     "knip:update": "node scripts/check-knip.ts --update",
-    "format": "prettier --write packages apps scripts tests package.json tsconfig.json tsconfig.scripts.json README.md pnpm-workspace.yaml eslint.config.mjs vitest.config.ts vitest.build.config.ts",
+    "format": "prettier --write .",
     "check": "pnpm run check:versions && pnpm run typecheck && pnpm run lint && pnpm run knip && vitest run && pnpm run check:performance",
     "check:ci": "pnpm run check:versions && pnpm run typecheck && pnpm run lint && pnpm run knip && vitest run && pnpm run check:performance:cpu",
     "check:slow-mo": "vitest run tests/slow-mo.test.mjs",
@@ -136,7 +136,10 @@
     "test": "vitest",
     "test:run": "vitest run",
     "docs:options": "node --import tsx scripts/sync-option-docs.ts",
-    "prepack": "node -e \"throw new Error('Use npm pack ./packages/embed/dist or pnpm run publish:package.')\""
+    "prepack": "node -e \"throw new Error('Use npm pack ./packages/embed/dist or pnpm run publish:package.')\"",
+    "sync:audio": "node scripts/sync-audio-assets.ts",
+    "dev:fixtures": "node scripts/browser-fixtures.ts",
+    "build:libraries": "pnpm --filter @joy-ride/game build && pnpm --filter @joy-ride/browser build && pnpm --filter @joy-ride/ui build"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
@@ -162,7 +165,12 @@
     "typescript-eslint": "^8.72.1",
     "unified": "^11.0.5",
     "vite": "8.3.5",
-    "vitest": "^5.1.0"
+    "vitest": "^5.1.0",
+    "@tailwindcss/vite": "^4.3.3",
+    "@vitejs/plugin-react": "6.1.2",
+    "@joy-ride/browser": "workspace:*",
+    "@joy-ride/game": "workspace:*",
+    "rolldown": "1.2.15"
   },
   "packageManager": "pnpm@12.15.0"
 }

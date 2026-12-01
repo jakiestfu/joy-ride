@@ -5,6 +5,7 @@ import { esmExternalRequirePlugin } from 'rolldown/plugins';
 import { brotliChunkBudget, runtimeCodeSplitting } from '../../scripts/build-chunks.ts';
 
 export default defineConfig(({ mode }): UserConfig => ({
+  resolve: { conditions: ['source', 'module', 'browser', 'development|production'] },
   plugins: [
     react(),
     tailwindcss(),

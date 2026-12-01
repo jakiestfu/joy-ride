@@ -43,36 +43,60 @@ export function bookmarkletUrl(configuration: PlaygroundConfiguration): string {
 
 function codeOptions(configuration: PlaygroundConfiguration) {
   return JSON.stringify(transportConfiguration(configuration), null, 2)
-    .replace(/</g, '\\u003c')
-    .replace(/\n/g, '\n  ');
+    .replace(/^(\s*)"([A-Za-z_$][\w$]*)":/gm, '$1$2:')
+    .replace(/</g, '\\u003c');
 }
 
 /** A declarative CDN embed that mounts from its own attributes. */
 export function fullEmbedCode(configuration: PlaygroundConfiguration): string {
-  const options = JSON.stringify(transportConfiguration(configuration))
+  const options = JSON.stringify(transportConfiguration(configuration), null, 2)
     .replace(/&/g, '&amp;')
     .replace(/</g, '&lt;')
     .replace(/>/g, '&gt;')
-    .replace(/'/g, '&#39;');
-  return `<script type="module" src="${embedUrl}" data-jr-mount='${options}'></script>`;
+    .replace(/'/g, '&#39;')
+    .replace(/\n/g, '\n  ');
+  return `<script
+  type="module"
+  src="${embedUrl}"
+  data-jr-mount='${options}'
+></script>`;
 }
 
 /** Browser-native, on-demand CDN loading for a client-side application or React effect. */
-export function asyncEmbedCode(configuration: PlaygroundConfiguration): string {
-  return `const joyRideOptions = ${codeOptions(configuration)};
-const joyRideUrl = ${JSON.stringify(moduleUrl)};
-const { default: JoyRide } = await import(
-  /* @vite-ignore */ /* webpackIgnore: true */ joyRideUrl
-);
-const ride = JoyRide.mount(joyRideOptions);
+export const asyncEmbedCode = (configuration: PlaygroundConfiguration): string => {
+  return `const { default: JoyRide } = await import('${moduleUrl}');
+
+const ride = JoyRide.mount(${codeOptions(configuration)});
+
 // Call ride.dispose() when the host view is removed.`;
-}
+};
 
 /** A bundled client-side entry point, when the host installs the npm package. */
-export function npmEmbedCode(configuration: PlaygroundConfiguration): string {
+export const npmEmbedCode = (configuration: PlaygroundConfiguration): string => {
   return `import JoyRide from '@joy-ride/joy-ride';
 
-const joyRideOptions = ${codeOptions(configuration)};
-const ride = JoyRide.mount(joyRideOptions);
+const ride = JoyRide.mount(${codeOptions(configuration)});
+
 // Call ride.dispose() when the host view is removed.`;
-}
+};
+
+/** A React client component whose effect owns the ride's lifetime. */
+export const reactEmbedCode = (configuration: PlaygroundConfiguration): string => {
+  const options = codeOptions(configuration).replace(/\n/g, '\n    ');
+  return `'use client';
+
+import { useEffect } from 'react';
+import JoyRide from '@joy-ride/joy-ride';
+
+export const JoyRideExperience = () => {
+  useEffect(() => {
+    const ride = JoyRide.mount(${options});
+
+    return () => ride.dispose();
+  }, []);
+
+  return null;
+};
+
+// Render <JoyRideExperience /> inside your page.`;
+};

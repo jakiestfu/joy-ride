@@ -3,7 +3,7 @@ import { runInNewContext } from 'node:vm';
 import assert from 'node:assert/strict';
 test('bookmarklet regressions', async () => {
   {
-    const { bookmarkletUrl, fullEmbedCode, asyncEmbedCode, npmEmbedCode } =
+    const { bookmarkletUrl, fullEmbedCode, asyncEmbedCode, npmEmbedCode, reactEmbedCode } =
       await import('../packages/embed/src/startup/bookmarklet.ts');
     const { createPlaygroundConfiguration } =
       await import('../packages/game/src/playground/configuration.ts');
@@ -97,11 +97,13 @@ test('bookmarklet regressions', async () => {
       throw new Error('Embed options must be preserved and HTML-escaped');
     assert.match(
       full,
-      /<script type="module" src="https:\/\/unpkg\.com\/@joy-ride\/joy-ride@latest\/embed\.js" data-jr-mount='/,
+      /<script\s+type="module"\s+src="https:\/\/unpkg\.com\/@joy-ride\/joy-ride@latest\/embed\.js"\s+data-jr-mount='/,
     );
     assert.doesNotMatch(full, /loadJoyRide|createElement\('script'\)|window\.JoyRide/);
     const generatedOptions = (code) =>
-      JSON.parse(code.match(/const joyRideOptions = ([\s\S]*?);(?:\n|$)/)?.[1] ?? 'null');
+      runInNewContext(
+        `(${code.match(/const ride = JoyRide\.mount\(([\s\S]*)\);\n\n\/\/ Call/)?.[1] ?? 'null'})`,
+      );
     const htmlOptions = (code) =>
       JSON.parse(
         code
@@ -114,13 +116,39 @@ test('bookmarklet regressions', async () => {
     assert.equal(JSON.stringify(htmlOptions(full)), JSON.stringify(mountCalls[0]));
     const asyncCdn = asyncEmbedCode(configuration);
     assert.match(asyncCdn, /await import\(/);
-    assert.match(asyncCdn, /@vite-ignore/);
-    assert.match(asyncCdn, /webpackIgnore: true/);
+    assert.doesNotMatch(asyncCdn, /@vite-ignore|webpackIgnore|joyRideOptions/);
+    assert.match(asyncCdn, /JoyRide\.mount\(\{\n {2}definitions:/);
+    assert.match(asyncCdn, /\n {2}player: \{/);
     assert.doesNotMatch(asyncCdn, /window\.JoyRide|createElement\('script'\)/);
     assert.equal(JSON.stringify(generatedOptions(asyncCdn)), JSON.stringify(mountCalls[0]));
     const npmCode = npmEmbedCode(configuration);
     assert.match(npmCode, /import JoyRide from '@joy-ride\/joy-ride'/);
+    assert.doesNotMatch(npmCode, /joyRideOptions|"player":/);
     assert.equal(JSON.stringify(generatedOptions(npmCode)), JSON.stringify(mountCalls[0]));
+    const reactCode = reactEmbedCode(configuration);
+    assert.match(reactCode, /import .*react.*;\nimport JoyRide.*;\n\nexport const/);
+    assert.match(reactCode, /useEffect\(\(\) => \{/);
+    assert.match(reactCode, /\);\n\n {4}return \(\) => ride\.dispose\(\);/);
+    let effectCleanup;
+    let reactMount;
+    let reactDisposed = 0;
+    const executable = reactCode.replace(/^import .+;$/gm, '').replace('export const', 'const');
+    runInNewContext(`${executable}\nJoyRideExperience();`, {
+      useEffect: (effect, dependencies) => {
+        assert.equal(dependencies.length, 0);
+        effectCleanup = effect();
+      },
+      JoyRide: {
+        mount: (options) => {
+          reactMount = options;
+          return { dispose: () => reactDisposed++ };
+        },
+      },
+    });
+    assert.equal(JSON.stringify(reactMount), JSON.stringify(mountCalls[0]));
+    effectCleanup();
+    assert.equal(reactDisposed, 1, 'React cleanup disposes the mounted instance');
+    assert.match(full, /^<script\n {2}type="module"\n {2}src=/);
     const assetConfiguration = createPlaygroundConfiguration({
       definitions: {
         vehicles: {

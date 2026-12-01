@@ -9,14 +9,19 @@
     "skipLibCheck": true,
     "noEmit": true,
     "allowImportingTsExtensions": true,
-    "types": ["vite/client"]
+    "types": ["vite/client", "node"],
+    "customConditions": ["source"]
   },
   "include": [
     "packages/*/src",
     "apps/site/src",
-    "apps/site/vehicle-editor",
-    "apps/site/vite.config.ts",
+    "apps/vehicle-editor/src",
     "packages/embed/vite.config.ts",
-    "vitest*.config.ts"
+    "vitest*.config.ts",
+    "apps/site/next.config.ts",
+    "apps/vehicle-editor/vite.config.ts",
+    "packages/game/vite.config.ts",
+    "packages/browser/vite.config.ts",
+    "packages/ui/vite.config.ts"
   ]
 }

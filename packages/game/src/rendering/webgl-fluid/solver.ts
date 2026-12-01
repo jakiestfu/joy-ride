@@ -726,7 +726,7 @@ export class WebGLFluid {
   private gpuTimer: GpuTimer | null = null;
 
   private beginGpu(label: string) {
-    if (!import.meta.env.DEV || !this.flamePalette) return;
+    if (process.env.NODE_ENV === 'production' || !this.flamePalette) return;
     const target = window as typeof window & {
       __driveGpu?: Record<string, unknown>;
       __driveGpuSupported?: boolean;

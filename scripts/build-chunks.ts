@@ -1,7 +1,7 @@
 import { brotliCompressSync } from 'node:zlib';
 import type { Plugin } from 'vite';
 
-// Share stable runtime boundaries between the site and embed builds.
+// Stable runtime boundaries for the browser/CDN builds.
 export const runtimeCodeSplitting = {
   groups: [
     {

@@ -34,7 +34,7 @@ test('default contains every named audio file, including exported former synths'
     );
     assert.equal(soundCatalog[id].kind, 'recording');
     assert.equal(resolveSoundUrl(id), soundCatalog[id].url);
-    assert.match(resolveSoundUrl(id), /\.mp3$/);
+    assert.match(new URL(resolveSoundUrl(id), 'http://localhost').pathname, /\.mp3$/);
     assert.equal(resolveSoundUrl(id).startsWith('data:'), false);
   }
 });

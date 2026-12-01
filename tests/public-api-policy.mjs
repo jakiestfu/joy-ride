@@ -30,6 +30,11 @@ export const approvedEntries = {
     './theme',
     './theme.css',
     './vehicle-popover',
+    './brand',
+    './brand/logo',
+    './code-block',
+    './vehicle-hint',
+    './styles.css',
   ],
   embed: ['.', './bookmarklet'],
 };

@@ -14,6 +14,7 @@ import {
   bookmarkletUrl,
   fullEmbedCode,
   npmEmbedCode,
+  reactEmbedCode,
 } from '../startup/bookmarklet';
 import type { MountOptions } from '../contracts';
 
@@ -71,6 +72,7 @@ export function embedPresentationSnapshot(input: EmbedPresentationInput) {
       html: popoverAnchor && configuration ? fullEmbedCode(configuration) : '',
       async: popoverAnchor && configuration ? asyncEmbedCode(configuration) : '',
       npm: popoverAnchor && configuration ? npmEmbedCode(configuration) : '',
+      react: popoverAnchor && configuration ? reactEmbedCode(configuration) : '',
       error: exportError,
       configuration: embedConfiguration,
     },

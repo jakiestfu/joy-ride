@@ -1,5 +1,5 @@
-import sideGun from '../../assets/weapons/side-gun-v1.webp';
-import roofRocket from '../../assets/weapons/roof-rocket-v1.webp';
+import sideGun from '../../assets/weapons/side-gun-v1.webp?no-inline';
+import roofRocket from '../../assets/weapons/roof-rocket-v1.webp?no-inline';
 
 type WeaponArtwork = 'gun' | 'rocket';
 const sources = { gun: sideGun, rocket: roofRocket };

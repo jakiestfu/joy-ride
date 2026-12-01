@@ -1,0 +1,24 @@
+@import '@joy-ride/ui/theme.css';
+@import '@joy-ride/ui/styles.css';
+@source '../';
+
+/* Caveat by Pablo Impallari; license: public/licenses/Caveat-OFL.txt. */
+@font-face {
+  font-family: 'Caveat';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url('../assets/fonts/caveat-latin-600.woff2') format('woff2');
+}
+
+:root {
+  --joy-ride-z-index: 3;
+  --home-section-nav-height: 48px;
+  --drive-bg: var(--background);
+  --drive-panel: var(--card);
+  --drive-field: var(--muted);
+  --drive-ink: var(--foreground);
+  --drive-muted: var(--muted-foreground);
+  --drive-line: var(--border);
+  --drive-accent: var(--primary);
+}

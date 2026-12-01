@@ -1,4 +1,5 @@
 /** Optional shadcn controls shared by Joy Ride hosts. */
+export { SiteTexture, type SiteTextureProps } from './components/ui/site-texture';
 export { Badge, badgeVariants } from './components/ui/badge';
 export { Button, buttonVariants } from './components/ui/button';
 export {

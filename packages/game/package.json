@@ -10,18 +10,85 @@
     "xstate": "^5.33.3"
   },
   "exports": {
-    ".": "./src/index.ts",
-    "./engine": "./src/public/engine.ts",
-    "./simulation": "./src/public/simulation.ts",
-    "./vehicles": "./src/public/vehicles.ts",
-    "./playground": "./src/public/playground.ts",
-    "./rendering": "./src/public/rendering.ts",
-    "./physics": "./src/public/physics.ts",
-    "./audio": "./src/public/audio.ts",
-    "./input": "./src/public/input.ts",
-    "./intro": "./src/public/intro.ts",
-    "./tutorial": "./src/public/tutorial.ts",
-    "./debris": "./src/public/debris.ts"
+    ".": {
+      "source": "./src/index.ts",
+      "types": "./src/index.ts",
+      "import": "./lib/index.js",
+      "default": "./lib/index.js"
+    },
+    "./engine": {
+      "source": "./src/public/engine.ts",
+      "types": "./src/public/engine.ts",
+      "import": "./lib/engine.js",
+      "default": "./lib/engine.js"
+    },
+    "./simulation": {
+      "source": "./src/public/simulation.ts",
+      "types": "./src/public/simulation.ts",
+      "import": "./lib/simulation.js",
+      "default": "./lib/simulation.js"
+    },
+    "./vehicles": {
+      "source": "./src/public/vehicles.ts",
+      "types": "./src/public/vehicles.ts",
+      "import": "./lib/vehicles.js",
+      "default": "./lib/vehicles.js"
+    },
+    "./playground": {
+      "source": "./src/public/playground.ts",
+      "types": "./src/public/playground.ts",
+      "import": "./lib/playground.js",
+      "default": "./lib/playground.js"
+    },
+    "./rendering": {
+      "source": "./src/public/rendering.ts",
+      "types": "./src/public/rendering.ts",
+      "import": "./lib/rendering.js",
+      "default": "./lib/rendering.js"
+    },
+    "./physics": {
+      "source": "./src/public/physics.ts",
+      "types": "./src/public/physics.ts",
+      "import": "./lib/physics.js",
+      "default": "./lib/physics.js"
+    },
+    "./audio": {
+      "source": "./src/public/audio.ts",
+      "types": "./src/public/audio.ts",
+      "import": "./lib/audio.js",
+      "default": "./lib/audio.js"
+    },
+    "./input": {
+      "source": "./src/public/input.ts",
+      "types": "./src/public/input.ts",
+      "import": "./lib/input.js",
+      "default": "./lib/input.js"
+    },
+    "./intro": {
+      "source": "./src/public/intro.ts",
+      "types": "./src/public/intro.ts",
+      "import": "./lib/intro.js",
+      "default": "./lib/intro.js"
+    },
+    "./tutorial": {
+      "source": "./src/public/tutorial.ts",
+      "types": "./src/public/tutorial.ts",
+      "import": "./lib/tutorial.js",
+      "default": "./lib/tutorial.js"
+    },
+    "./debris": {
+      "source": "./src/public/debris.ts",
+      "types": "./src/public/debris.ts",
+      "import": "./lib/debris.js",
+      "default": "./lib/debris.js"
+    }
   },
-  "sideEffects": false
+  "sideEffects": false,
+  "scripts": {
+    "build": "vite build",
+    "dev": "vite build --watch --emptyOutDir false"
+  },
+  "devDependencies": {
+    "vite": "8.3.5"
+  }
 }

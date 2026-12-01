@@ -485,19 +485,26 @@ export class Renderer {
     return this.managedMemoryGroups.reduce((sum, group) => sum + group.bytes, 0);
   }
   private debugDrive =
-    import.meta.env.DEV && new URLSearchParams(window.location.search).has('debugDrive');
+    process.env.NODE_ENV !== 'production' &&
+    new URLSearchParams(window.location.search).has('debugDrive');
   private previewGroundFire =
-    import.meta.env.DEV && new URLSearchParams(window.location.search).has('groundFirePreview');
+    process.env.NODE_ENV !== 'production' &&
+    new URLSearchParams(window.location.search).has('groundFirePreview');
   private previewWallSmoke =
-    import.meta.env.DEV && new URLSearchParams(window.location.search).has('wallSmokePreview');
+    process.env.NODE_ENV !== 'production' &&
+    new URLSearchParams(window.location.search).has('wallSmokePreview');
   private previewSparks =
-    import.meta.env.DEV && new URLSearchParams(window.location.search).has('sparkPreview');
+    process.env.NODE_ENV !== 'production' &&
+    new URLSearchParams(window.location.search).has('sparkPreview');
   private previewDamage =
-    import.meta.env.DEV && new URLSearchParams(window.location.search).has('damagePreview');
+    process.env.NODE_ENV !== 'production' &&
+    new URLSearchParams(window.location.search).has('damagePreview');
   private previewOil =
-    import.meta.env.DEV && new URLSearchParams(window.location.search).has('oilPreview');
+    process.env.NODE_ENV !== 'production' &&
+    new URLSearchParams(window.location.search).has('oilPreview');
   private previewOilSplatter =
-    import.meta.env.DEV && new URLSearchParams(window.location.search).has('oilSplatterPreview');
+    process.env.NODE_ENV !== 'production' &&
+    new URLSearchParams(window.location.search).has('oilSplatterPreview');
   private oilSplatterPreviewSeconds = 0;
   private sparkPreviewClock = 0;
   private damagePreviewApplied = false;
@@ -796,7 +803,8 @@ export class Renderer {
   setDebugEnabled(enabled: boolean) {
     this.debugDrive =
       enabled ||
-      (import.meta.env.DEV && new URLSearchParams(window.location.search).has('debugDrive'));
+      (process.env.NODE_ENV !== 'production' &&
+        new URLSearchParams(window.location.search).has('debugDrive'));
   }
   /** Fade the old smoke, tracks, and fire before releasing their data. */
   fadeEffects() {

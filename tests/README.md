@@ -16,7 +16,21 @@ Tests use native imports, Node assertions or Vitest matchers, and `vi.stubGlobal
 
 ## Browser checks
 
-Use the site server at `http://127.0.0.1:5173/`. Reuse it if running; otherwise start `pnpm dev`. Automated regression and scene-capture fixtures live in `packages/ui/tests/browser/fixtures/`. Set `JR_CHROME_PATH` if Chrome is outside its standard location.
+Automated regression and scene-capture fixtures live in `tests/browser/fixtures/`.
+Browser check commands automatically start or reuse a test-only Vite server at
+`http://127.0.0.1:5174/`, configured by `tests/browser/vite.config.ts`. They verify
+the checkout through `/__joyride_fixtures` and close only servers they start.
+Set `JR_CHROME_PATH` if Chrome is outside its standard location.
+
+For interactive fixture work, run `node scripts/browser-fixtures.ts` and open a
+fixture such as `http://127.0.0.1:5174/fixtures/scene-capture.html`. This testing
+server is separate from the standard Next.js site on port 5173; neither the site
+nor its static export contains test routes, HTML fixtures, or Vite middleware.
+
+Vite fixtures and Vitest select the workspace packages' `source` export condition
+to exercise current TypeScript directly. They do not require a prior library or
+Next.js build. The site's normal imports instead resolve compiled `lib/` exports;
+see [library resolution](../docs/package-architecture.md#library-builds-and-resolution).
 
 | Command                         | Checks                                                                                                                                 |
 | ------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
@@ -28,7 +42,8 @@ The pickup and objective fixtures also work as interactive demos. For cross-brow
 
 ## Scene captures
 
-With `pnpm dev` running on port 5173, use the installed Chrome to capture transparent vehicle PNGs:
+Use the installed Chrome to capture transparent vehicle PNGs; the test fixture
+server starts automatically and no site server is needed:
 
 ```sh
 pnpm screenshots
@@ -40,7 +55,7 @@ The default writes `screenshots/scene-1.png` and `screenshots/scene-1-dark.png`.
 
 The clock and random seed are fixed. Captures repeat on the same Chrome/GPU; rendering can vary between browsers and graphics drivers. `--vehicle`, `--seed`, and `--output` customize the capture; `--help` lists all options. Set `JR_CHROME_PATH` to use another Chrome executable.
 
-Add future scene recipes in `packages/ui/tests/browser/fixtures/scene-capture.ts`. The generator exports the renderer's RGBA canvas directly, preserving soft transparency. Full-size images in `screenshots/` are ignored by Git.
+Add future scene recipes in `tests/browser/fixtures/scene-capture.ts`. The generator exports the renderer's RGBA canvas directly, preserving soft transparency. Full-size images in `screenshots/` are ignored by Git.
 
 `--readme` saves a cropped, transparent pair to `docs/images/` for the README's light/dark `<picture>`. This frame is tuned for the default 360 ms scene and softly fades the outgoing beam at its right edge. It also derives the dark README logo from the canonical SVG. Publication assets in `docs/images/` are tracked by Git; full-size captures stay in the ignored `screenshots/` folder.
 
@@ -48,6 +63,6 @@ Add future scene recipes in `packages/ui/tests/browser/fixtures/scene-capture.ts
 
 `pnpm --filter @joy-ride/embed build` runs `vitest.build.config.ts` against fresh output. Distribution tests stay outside the unit suite so old or missing builds cannot affect unit results.
 
-Every site and embed production build enforces a 230 KB (230,000 bytes) Brotli limit per JavaScript chunk, measured from emitted minified code with Node's default Brotli compression (quality 11). Both builds share React vendor and rendering chunk boundaries; the pause menu and documentation remain deferred. `pnpm build:pages` also checks aggregate budgets: 900 KB gzip for embed JavaScript, 1.75 MB estimated transfer for non-audio embed files, and 700 KB gzip for the largest site chunk. Publish all adjacent chunks and assets together.
+Every site and embed production build enforces a 230 KB (230,000 bytes) Brotli limit per JavaScript chunk, measured from emitted minified code with Node's default Brotli compression (quality 11). The Next.js site and Vite embed builds enforce that budget independently. `pnpm build:pages` also checks aggregate budgets: 900 KB gzip for embed JavaScript, 1.75 MB estimated transfer for non-audio embed files, and 700 KB gzip for the largest site chunk. Publish all adjacent chunks and assets together.
 
 `pnpm build:package` builds the standalone CDN files and the separate npm entrypoints with React 19 peers. `pnpm check:package` verifies the packed package from an isolated install, then rebundles a consumer and checks the 230 KB Brotli limit on its emitted chunks and its startup/session/renderer static import closures. It also rejects static startup imports of the session or renderer.

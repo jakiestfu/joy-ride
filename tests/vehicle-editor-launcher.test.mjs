@@ -4,13 +4,13 @@ import { EventEmitter } from 'node:events';
 import { fileURLToPath } from 'node:url';
 import { launchVehicleEditor, vehicleEditorUrl } from '../scripts/vehicle-editor.ts';
 
-const root = fileURLToPath(new URL('../apps/site', import.meta.url));
+const root = fileURLToPath(new URL('../apps/vehicle-editor', import.meta.url));
 const identity = () => Promise.resolve({ ok: true, json: async () => ({ root }) });
 const refused = () =>
   Promise.reject(new TypeError('fetch failed', { cause: { code: 'ECONNREFUSED' } }));
 const processStub = () => Object.assign(new EventEmitter(), { kill: vi.fn(), unref: vi.fn() });
 
-test('vehicle editor reuses the running site and opens its developer page', async () => {
+test('vehicle editor reuses the running editor and opens its developer page', async () => {
   vi.spyOn(console, 'log').mockImplementation(() => {});
   const browser = processStub(),
     run = vi.fn(() => browser);
@@ -20,7 +20,7 @@ test('vehicle editor reuses the running site and opens its developer page', asyn
   assert.equal(browser.unref.mock.calls.length, 1);
 });
 
-test('vehicle editor refuses another project on port 5173', async () => {
+test('vehicle editor refuses another project on port 5175', async () => {
   const run = vi.fn();
   await assert.rejects(
     launchVehicleEditor(
@@ -30,20 +30,21 @@ test('vehicle editor refuses another project on port 5173', async () => {
         run,
       },
     ),
-    /Port 5173 is serving another project/,
+    /Port 5175 is serving another project/,
   );
   assert.equal(run.mock.calls.length, 0);
 });
 
-test('vehicle editor starts only the site server with a strict port when needed', async () => {
+test('vehicle editor starts the standalone Vite editor when needed', async () => {
   vi.spyOn(console, 'log').mockImplementation(() => {});
   const server = processStub(),
     run = vi.fn(() => server);
   const request = vi.fn().mockImplementationOnce(refused).mockImplementation(identity);
   assert.equal(await launchVehicleEditor({ open: false }, { request, run }), server);
   assert.equal(run.mock.calls.length, 1);
+  assert.ok(run.mock.calls[0][1][0].endsWith('/vite/bin/vite.js'));
   assert.ok(run.mock.calls[0][1].includes('--strictPort'));
-  assert.ok(run.mock.calls[0][1].includes('5173'));
+  assert.ok(run.mock.calls[0][1].includes('5175'));
   assert.equal(run.mock.calls[0][2].cwd, root);
   assert.equal(server.kill.mock.calls.length, 0);
 });

@@ -8,7 +8,6 @@ import { approvedEntries } from './public-api-policy.mjs';
 test('public api types regressions', async () => {
   const root = fileURLToPath(new URL('../', import.meta.url));
   const forbiddenPaths = [
-    '@joy-ride/ui/styles.css',
     '@joy-ride/ui/components/JoyRide',
     '@joy-ride/ui/components/VehiclePopover',
     '@joy-ride/ui/components/ui/button',

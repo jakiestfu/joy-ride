@@ -1,6 +1,6 @@
 /** Optional development timing probe: set window.__drivePerf = {} in DevTools. */
 export function recordDriveTiming(label: string, started: number) {
-  if (!import.meta.env.DEV || typeof window === 'undefined') return;
+  if (process.env.NODE_ENV === 'production' || typeof window === 'undefined') return;
   const target = window as typeof window & {
     __drivePerf?: Record<string, { count: number; ms: number; max: number }>;
   };
@@ -14,7 +14,7 @@ export function recordDriveTiming(label: string, started: number) {
 
 /** Optional benchmark counters for canvas work that timing alone cannot explain. */
 export function recordDriveCount(label: string, amount = 1) {
-  if (!import.meta.env.DEV || typeof window === 'undefined') return;
+  if (process.env.NODE_ENV === 'production' || typeof window === 'undefined') return;
   const target = window as typeof window & { __driveDrawCounts?: Record<string, number> };
   if (!target.__driveDrawCounts) return;
   target.__driveDrawCounts[label] = (target.__driveDrawCounts[label] ?? 0) + amount;

@@ -50,7 +50,7 @@ export class SessionController {
   } | null = null;
   private readonly pendingSlotPresses = new Set<number>();
   private readonly ghostPreview =
-    import.meta.env.DEV &&
+    process.env.NODE_ENV !== 'production' &&
     typeof window !== 'undefined' &&
     new URLSearchParams(window.location.search).has('ghostPreview');
   constructor(private readonly runtime: SessionControllerPort) {}
