@@ -1,6 +1,6 @@
-import { createVehicleShadow } from '../../../packages/game/src/rendering/vehicle/vehicle-shadow';
-import { vehicleImageFootprint } from '../../../packages/game/src/vehicle/image-footprint';
-import { vehiclePresets } from '../../../packages/game/src/vehicle/presets';
+import { createVehicleShadow } from '../../../packages/engine/src/rendering/vehicle/vehicle-shadow';
+import { vehicleImageFootprint } from '../../../packages/engine/src/vehicle/image-footprint';
+import { vehiclePresets } from '../../../packages/engine/src/vehicle/presets';
 
 function edgeMetrics(canvas: HTMLCanvasElement) {
   const context = canvas.getContext('2d', { willReadFrequently: true });

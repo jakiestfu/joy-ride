@@ -9,8 +9,8 @@ import {
   createGpuBuffer,
   createGpuSurface,
   bindGpuSurface,
-} from '../packages/game/src/rendering/gpu/webgl-resources';
-import { WebGLSurfaceState } from '../packages/game/src/rendering/gpu/webgl-state';
+} from '../packages/engine/src/rendering/gpu/webgl-resources';
+import { WebGLSurfaceState } from '../packages/engine/src/rendering/gpu/webgl-state';
 import { webgl } from './helpers/webgl.mjs';
 
 const vertex = 'attribute vec2 position; void main() { gl_Position = vec4(position, 0., 1.); }';

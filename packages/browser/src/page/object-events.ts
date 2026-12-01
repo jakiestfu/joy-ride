@@ -1,6 +1,6 @@
-import type { GameEvent } from '@joy-ride/game/engine';
-import type { PlaygroundObject, PlaygroundRegistry } from '@joy-ride/game/playground';
-import type { Vec2 } from '@joy-ride/game/simulation';
+import type { GameEvent } from '@joy-ride/engine/engine';
+import type { PlaygroundObject, PlaygroundRegistry } from '@joy-ride/engine/playground';
+import type { Vec2 } from '@joy-ride/engine/simulation';
 
 export type ObjectEventName = 'hit' | 'ignite' | 'break' | 'burnout' | 'explode' | 'crush';
 export type ObjectEventDetail = Readonly<{

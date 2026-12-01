@@ -26,7 +26,7 @@
       // Tailwind is resolved from the UI package's CSS @import, outside Knip's JS graph.
       "ignoreDependencies": ["tailwindcss"],
     },
-    "packages/game": {
+    "packages/engine": {
       // TypeScript checks these even though runtime imports do not reach them.
       "entry": ["src/playground/schema.typecheck.ts", "src/vendor/engine-sim/engine-sim.d.ts"],
     },

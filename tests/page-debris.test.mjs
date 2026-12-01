@@ -5,10 +5,10 @@ test('page debris regressions', async () => {
   try {
     const [{ Debris }, { PageDebris }, { parsePlaygroundAttributes }, { validateObjectSpec }] =
       await Promise.all([
-        import('../packages/game/src/effects/debris.ts'),
+        import('../packages/engine/src/effects/debris.ts'),
         import('../packages/browser/src/page/page-debris.ts'),
-        import('../packages/game/src/playground/attributes.ts'),
-        import('../packages/game/src/playground/schema.ts'),
+        import('../packages/engine/src/playground/attributes.ts'),
+        import('../packages/engine/src/playground/schema.ts'),
       ]);
     let scroll = 0,
       scale = 1;

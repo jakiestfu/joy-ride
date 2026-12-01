@@ -6,8 +6,8 @@ import {
   type DriveSettings,
   type PlaygroundConfiguration,
   type RuntimeOptionsPatch,
-} from '@joy-ride/game/playground';
-import type { VehiclePreset } from '@joy-ride/game/vehicles';
+} from '@joy-ride/engine/playground';
+import type { VehiclePreset } from '@joy-ride/engine/vehicles';
 import type { VehiclePopoverTab } from '@joy-ride/ui';
 import {
   asyncEmbedCode,

@@ -7,9 +7,9 @@ test('proximity regressions', async () => {
   {
     const [{ documentProximity, vehicleProximity }, { EngineAudio }, { vehiclePresets }] =
       await Promise.all([
-        import('../packages/game/src/audio/proximity.ts'),
-        import('../packages/game/src/audio/engine-audio.ts'),
-        import('../packages/game/src/vehicle/presets.ts'),
+        import('../packages/engine/src/audio/proximity.ts'),
+        import('../packages/engine/src/audio/engine-audio.ts'),
+        import('../packages/engine/src/vehicle/presets.ts'),
       ]);
     const viewport = { width: 1200, height: 800 };
     const centered = { x: 600, y: 400 };

@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 import { ArrowCounterClockwiseIcon, CursorClickIcon, ToggleRightIcon } from '@phosphor-icons/react';
 import { CodeBlock } from '@joy-ride/ui/code-block';
 import { Button, Tabs, TabsList, TabsTrigger } from '@joy-ride/ui/controls';
-import type { TriggerPhase, PlaygroundTriggerDetail } from '@joy-ride/game/playground';
+import type { TriggerPhase, PlaygroundTriggerDetail } from '@joy-ride/engine/playground';
 import {
   sectionClassName,
   CodeDisclosure,

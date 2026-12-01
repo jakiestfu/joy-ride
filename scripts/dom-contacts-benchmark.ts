@@ -17,7 +17,7 @@ type ContactResult = {
 
 // Browser layout, glyph rasterization and GPU work belong to the browser benchmark.
 const oldDocument = globalThis.document;
-const source = resolve(new URL('../packages/game/src', import.meta.url).pathname);
+const source = resolve(new URL('../packages/engine/src', import.meta.url).pathname);
 const outputPath = process.argv.slice(2).find((argument) => !argument.startsWith('--'));
 globalThis.document = { createElement: () => ({ getContext: () => null }) } as unknown as Document;
 const vite = await createServer({

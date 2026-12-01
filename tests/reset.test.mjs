@@ -10,12 +10,12 @@ test('reset regressions', async () => {
       { SessionController },
       { Renderer },
     ] = await Promise.all([
-      import('../packages/game/src/vehicle/simulation.ts'),
-      import('../packages/game/src/vehicle/presets.ts'),
-      import('../packages/game/src/rendering/effect-reset.ts'),
-      import('../packages/game/src/input/keyboard.ts'),
+      import('../packages/engine/src/vehicle/simulation.ts'),
+      import('../packages/engine/src/vehicle/presets.ts'),
+      import('../packages/engine/src/rendering/effect-reset.ts'),
+      import('../packages/engine/src/input/keyboard.ts'),
       import('../packages/browser/src/session/session-controller.ts'),
-      import('../packages/game/src/rendering/renderer.ts'),
+      import('../packages/engine/src/rendering/renderer.ts'),
     ]);
     const sim = new Simulation();
     sim.setPreset(vehiclePresets.porsche911997);

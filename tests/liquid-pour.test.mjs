@@ -1,6 +1,6 @@
 import { test } from 'vitest';
 import assert from 'node:assert/strict';
-import { GroundLiquids } from '../packages/game/src/rendering/fluid/ground-liquids.ts';
+import { GroundLiquids } from '../packages/engine/src/rendering/fluid/ground-liquids.ts';
 
 function scene() {
   const liquid = new GroundLiquids();

@@ -33,7 +33,7 @@ test('embed mount fields have explicit portable and host behavior', async () => 
 });
 
 test('mount rejects the removed settings wrapper before starting a ride', async () => {
-  const { mount } = await import('../packages/embed/src/mount.tsx');
+  const { mount } = await import('../packages/embed/src/mount.ts');
   assert.throws(
     () => mount({ settings: { game: { quality: 'low' } } }),
     /Unknown mount option: settings/,

@@ -11,12 +11,12 @@ test('vehicle slots regressions', async () => {
       { defineLiquid },
       { validateVehicleSlotPatch, defaultVehicleSlots },
     ] = await Promise.all([
-      import('../packages/game/src/vehicle/vehicle-entity.ts'),
-      import('../packages/game/src/vehicle/simulation.ts'),
-      import('../packages/game/src/input/keyboard.ts'),
-      import('../packages/game/src/vehicle/tools.ts'),
-      import('../packages/game/src/physics/liquid/liquid-config.ts'),
-      import('../packages/game/src/vehicle/slots.ts'),
+      import('../packages/engine/src/vehicle/vehicle-entity.ts'),
+      import('../packages/engine/src/vehicle/simulation.ts'),
+      import('../packages/engine/src/input/keyboard.ts'),
+      import('../packages/engine/src/vehicle/tools.ts'),
+      import('../packages/engine/src/physics/liquid/liquid-config.ts'),
+      import('../packages/engine/src/vehicle/slots.ts'),
     ]);
     const neutral = { throttle: 0, steer: 0, action: false };
     const create = (id = `car-${entities.length}`) => {

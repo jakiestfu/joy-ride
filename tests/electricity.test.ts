@@ -5,7 +5,7 @@ import {
   electricityContains,
   type ElectricityDomain,
   type ElectricityDischarge,
-} from '../packages/game/src/rendering/weapons/electricity';
+} from '../packages/engine/src/rendering/weapons/electricity';
 test('electricity regressions', async () => {
   const circle = (r: number, n = 64) =>
     Array.from({ length: n }, (_, i) => ({

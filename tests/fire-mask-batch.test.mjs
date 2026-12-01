@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'vitest';
-import { FireMaskBatch } from '../packages/game/src/rendering/fire/fire-mask-batch.ts';
+import { FireMaskBatch } from '../packages/engine/src/rendering/fire/fire-mask-batch.ts';
 
 const fragment = (x, y, age = 0.4) => ({
   key: {},

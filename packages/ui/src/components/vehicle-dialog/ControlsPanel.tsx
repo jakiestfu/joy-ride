@@ -1,9 +1,9 @@
-import { keyboardControls } from '@joy-ride/game/input';
+import { keyboardControls } from '@joy-ride/engine/input';
 import {
   vehicleTools,
   type VehicleToolDefinition,
   type numberedVehicleSlots,
-} from '@joy-ride/game/vehicles';
+} from '@joy-ride/engine/vehicles';
 import { Kbd, KbdGroup } from '../ui/kbd';
 
 type Assignment = ReturnType<typeof numberedVehicleSlots>[number];

@@ -1,5 +1,5 @@
 import { test, expect } from 'vitest';
-import { VehiclePickupEffect } from '../packages/game/src/vehicle/pickup-effect';
+import { VehiclePickupEffect } from '../packages/engine/src/vehicle/pickup-effect';
 
 test.each([
   ['#ff6b19', [255, 107, 25]],

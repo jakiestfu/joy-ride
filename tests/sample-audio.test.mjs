@@ -8,10 +8,10 @@ test('sample audio regressions', async () => {
       { default: crushUrl },
       { default: explosionUrl },
     ] = await Promise.all([
-      import('../packages/game/src/audio/sample-audio.ts'),
-      import('../packages/game/src/assets/audio/default/burning-fire.mp3?inline'),
-      import('../packages/game/src/assets/audio/default/crush.mp3?inline'),
-      import('../packages/game/src/assets/audio/default/collision-hard.mp3?inline'),
+      import('../packages/engine/src/audio/sample-audio.ts'),
+      import('../packages/engine/src/assets/audio/default/burning-fire.mp3?inline'),
+      import('../packages/engine/src/assets/audio/default/crush.mp3?inline'),
+      import('../packages/engine/src/assets/audio/default/collision-hard.mp3?inline'),
     ]);
     const sources = [];
     const param = () => ({

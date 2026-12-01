@@ -1,20 +1,20 @@
 import { afterEach, expect, test, vi } from 'vitest';
-import { PlaygroundObjectives } from '../packages/game/src/playground/objectives';
-import { PlaygroundZones } from '../packages/game/src/playground/zones';
-import { validateObjectiveSpec } from '../packages/game/src/playground/objective-validation';
-import { definePlayground } from '../packages/game/src/playground/definitions';
+import { PlaygroundObjectives } from '../packages/engine/src/playground/objectives';
+import { PlaygroundZones } from '../packages/engine/src/playground/zones';
+import { validateObjectiveSpec } from '../packages/engine/src/playground/objective-validation';
+import { definePlayground } from '../packages/engine/src/playground/definitions';
 import {
   createPlaygroundConfiguration,
   parsePlaygroundConfiguration,
-} from '../packages/game/src/playground/configuration';
+} from '../packages/engine/src/playground/configuration';
 import type {
   PlaygroundRegistry,
   PlaygroundObject,
-} from '../packages/game/src/playground/registry';
+} from '../packages/engine/src/playground/registry';
 import type {
   ObjectiveEventDetail,
   PlaygroundDefinitions,
-} from '../packages/game/src/playground/contracts';
+} from '../packages/engine/src/playground/contracts';
 
 class Target extends EventTarget {
   attrs = new Map<string, string>();

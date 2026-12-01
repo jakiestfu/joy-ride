@@ -7,10 +7,10 @@ to both.
 
 - [WebGL Fluid Simulation](https://github.com/PavelDoGreat/WebGL-Fluid-Simulation),
   commit `a2d292931f19d9b3b9f564e23e6c32729d2121c3`;
-  adapted in `packages/game/src/rendering/webgl-fluid/solver.ts`.
+  adapted in `packages/engine/src/rendering/webgl-fluid/solver.ts`.
 - [Engine_Sim](https://github.com/YigitSalihEmecen/Engine_Sim),
   commit `c3ff61031050f1fc280a864f4bb445f30aeaa0a3`;
-  adapted in `packages/game/src/vendor/engine-sim/`.
+  adapted in `packages/engine/src/vendor/engine-sim/`.
 
 ```text
 Copyright (c) 2017 Pavel Dobryakov

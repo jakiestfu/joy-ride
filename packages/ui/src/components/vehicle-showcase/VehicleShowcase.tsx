@@ -13,7 +13,7 @@ import {
   listVehiclePresets,
   vehicleImageFootprint,
   type VehiclePreset,
-} from '@joy-ride/game/vehicles';
+} from '@joy-ride/engine/vehicles';
 
 type ParkingEvent = CustomEvent<{ state: { departed: boolean; inside: boolean } }>;
 import type { JoyRideHandle } from '../canvas/JoyRide';

@@ -1,6 +1,6 @@
-import { GameLoop, type GameWorld } from '@joy-ride/game/engine';
+import { GameLoop, type GameWorld } from '@joy-ride/engine/engine';
 
-import type { PlaygroundRegistry } from '@joy-ride/game/playground';
+import type { PlaygroundRegistry } from '@joy-ride/engine/playground';
 import { PagePlayground } from './page/page-playground';
 
 import { BrowserResources } from './browser-resources';
@@ -57,4 +57,4 @@ export class BrowserRuntime {
   }
 }
 
-export { invokeHost } from '@joy-ride/game/engine';
+export { invokeHost } from '@joy-ride/engine/engine';

@@ -4,14 +4,14 @@ import { createRequire } from 'node:module';
 test('tutorial regressions', async () => {
   {
     const { Tutorial, holdFor, until, sequence } =
-      await import('../packages/game/src/tutorial/tutorial.ts');
-    const { CanvasScene } = await import('../packages/game/src/game/canvas/canvas-scene.ts');
+      await import('../packages/engine/src/tutorial/tutorial.ts');
+    const { CanvasScene } = await import('../packages/engine/src/game/canvas/canvas-scene.ts');
     const { placeTutorialCallout } =
-      await import('../packages/game/src/tutorial/tutorial-callout.ts');
+      await import('../packages/engine/src/tutorial/tutorial-callout.ts');
     const viewport = { width: 1280, height: 720 };
-    const { TutorialGround } = await import('../packages/game/src/tutorial/tutorial-ground.ts');
+    const { TutorialGround } = await import('../packages/engine/src/tutorial/tutorial-ground.ts');
     const { GroundLighting, projectedShadow, drawSunShadows } =
-      await import('../packages/game/src/rendering/vehicle/vehicle-shadow.ts');
+      await import('../packages/engine/src/rendering/vehicle/vehicle-shadow.ts');
     const shadowBlock = {
       heightM: 2,
       vertices: [

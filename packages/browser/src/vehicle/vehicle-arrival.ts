@@ -5,9 +5,9 @@ import {
   type Simulation,
   type Vec2,
   v,
-} from '@joy-ride/game/simulation';
+} from '@joy-ride/engine/simulation';
 import type { PlayerEntryOptions } from '../contracts';
-import { serviceBrakeDeceleration } from '@joy-ride/game/vehicles';
+import { serviceBrakeDeceleration } from '@joy-ride/engine/vehicles';
 
 /** Enter from the player's current side of a target with a short handbrake skid. */
 export function driveHereArrival(

@@ -19,21 +19,21 @@ server on port 5174, and the vehicle editor is a separate app on port 5175. See
 the [site guide](apps/site/README.md) for the static export, route layouts, and
 Open Graph image, and the [testing guide](tests/README.md) for fixtures.
 
-Root `pnpm dev` builds and watches the game, browser, and UI libraries alongside
+Root `pnpm dev` builds and watches the engine, browser, and UI libraries alongside
 Next.js, so changes to either application or library source refresh the site.
 
 ## Choose the right place
 
 | Area                                              | Location           |
 | ------------------------------------------------- | ------------------ |
-| Simulation, rendering, audio, and game rules      | `packages/game`    |
+| Simulation, rendering, audio, and game rules      | `packages/engine`  |
 | Input, browser sessions, and page integration     | `packages/browser` |
 | React components, controls, and API documentation | `packages/ui`      |
 | Public npm package and browser/CDN assembly       | `packages/embed`   |
 | Next.js demo and documentation pages              | `apps/site`        |
 
 Follow the [package boundaries](docs/package-architecture.md). Keep React out of
-the game and browser packages. Prefer named `export const` declarations when
+the engine and browser packages. Prefer named `export const` declarations when
 writing JavaScript or TypeScript; framework-required default exports can wrap a
 named constant.
 

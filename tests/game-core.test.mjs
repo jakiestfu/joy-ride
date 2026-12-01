@@ -3,8 +3,8 @@ import assert from 'node:assert/strict';
 test('game core regressions', async () => {
   {
     const [{ GameLoop }, { GameEvents, snapshotGameEvent }] = await Promise.all([
-      import('../packages/game/src/game/game-loop.ts'),
-      import('../packages/game/src/game/game-events.ts'),
+      import('../packages/engine/src/game/game-loop.ts'),
+      import('../packages/engine/src/game/game-events.ts'),
     ]);
     let active = true;
     let steps = 0;

@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react';
-import { Debris, drawDebris, type DebrisKind } from '@joy-ride/game/debris';
+import { Debris, drawDebris, type DebrisKind } from '@joy-ride/engine/debris';
 
 /** A magnified view of the real procedural material, using its normal physics and painter. */
 export function DebrisSpecimen({

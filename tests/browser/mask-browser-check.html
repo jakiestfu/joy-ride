@@ -23,13 +23,13 @@
   <canvas width="800" height="360"></canvas>
   <pre id="result">Loading masks…</pre>
   <script type="module">
-    import { vehiclePresets } from '../../packages/game/src/vehicle/presets.ts';
-    import { vehicleImageFootprint } from '../../packages/game/src/vehicle/image-footprint.ts';
+    import { vehiclePresets } from '../../packages/engine/src/vehicle/presets.ts';
+    import { vehicleImageFootprint } from '../../packages/engine/src/vehicle/image-footprint.ts';
     import {
       VehicleMasks,
       maskOverlapsRect,
-    } from '../../packages/game/src/physics/vehicle/vehicle-mask.ts';
-    import { createVehicleShadow } from '../../packages/game/src/rendering/vehicle/vehicle-shadow.ts';
+    } from '../../packages/engine/src/physics/vehicle/vehicle-mask.ts';
+    import { createVehicleShadow } from '../../packages/engine/src/rendering/vehicle/vehicle-shadow.ts';
 
     const store = new VehicleMasks();
     const presets = Object.values(vehiclePresets).filter((preset) => preset.image);

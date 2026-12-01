@@ -6,8 +6,8 @@ test('horn regressions', async () => {
   };
   {
     const [{ HornAudio }, { vehiclePresets }] = await Promise.all([
-      import('../packages/game/src/audio/horn-audio.ts'),
-      import('../packages/game/src/vehicle/presets.ts'),
+      import('../packages/engine/src/audio/horn-audio.ts'),
+      import('../packages/engine/src/vehicle/presets.ts'),
     ]);
     const presets = Object.values(vehiclePresets);
     const signatures = new Set();

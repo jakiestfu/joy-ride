@@ -1,12 +1,12 @@
 {
   "name": "@joy-ride/ui",
-  "version": "0.24.6",
+  "version": "0.25.0",
   "type": "module",
   "private": false,
   "dependencies": {
     "@base-ui/react": "^1.9.0",
     "@joy-ride/browser": "workspace:*",
-    "@joy-ride/game": "workspace:*",
+    "@joy-ride/engine": "workspace:*",
     "@phosphor-icons/react": "^2.1.10",
     "class-variance-authority": "^0.7.1",
     "cn": "^0.5.0",

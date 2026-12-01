@@ -5,7 +5,7 @@ import { vi } from 'vitest';
 export function installAudioFetch() {
   const originalFetch = globalThis.fetch;
   vi.stubGlobal('fetch', async (input, options) => {
-    if (typeof input !== 'string' || !input.startsWith('/packages/game/src/assets/audio/'))
+    if (typeof input !== 'string' || !input.startsWith('/packages/engine/src/assets/audio/'))
       return originalFetch(input, options);
     try {
       const bytes = await readFile(new URL(`../../${input.slice(1)}`, import.meta.url));

@@ -22,7 +22,7 @@ test('surface tone regressions', async () => {
   vi.stubGlobal('document', { elementsFromPoint: () => hits });
   {
     const { surfaceToneAtViewportPoint, PageSurfaceTones } =
-      await import('../packages/game/src/rendering/scene/surface-tone.ts');
+      await import('../packages/engine/src/rendering/scene/surface-tone.ts');
     const point = { x: 0, y: 0 };
     const white = new Element('rgb(255 255 255)'),
       black = new Element('rgb(0 0 0)');

@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {
   ElectricalEffects,
   type ElectricalVehicleFrame,
-} from '../packages/game/src/rendering/weapons/electrical-effects';
+} from '../packages/engine/src/rendering/weapons/electrical-effects';
 test('electrical effects regressions', async () => {
   const effects = new ElectricalEffects();
   const idle: ElectricalVehicleFrame = {

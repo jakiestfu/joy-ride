@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 test('auto paint regressions', async () => {
   {
     const { autoPaintColor, autoPaintSize } =
-      await import('../packages/game/src/physics/paint/auto-paint.ts');
+      await import('../packages/engine/src/physics/paint/auto-paint.ts');
     for (const color of [
       '#f00',
       '#1d4ed8',

@@ -7,8 +7,8 @@ import {
   runtimeOptions,
   sfwRuntimeOptions,
   updateRuntimeOptions,
-} from '../packages/game/src/public/playground.ts';
-import { defaultVehicleSlots, vehiclePresets } from '../packages/game/src/public/vehicles.ts';
+} from '../packages/engine/src/public/playground.ts';
+import { defaultVehicleSlots, vehiclePresets } from '../packages/engine/src/public/vehicles.ts';
 
 test('embed code keeps authored changes while omitting preset and runtime defaults', () => {
   const { id: _id, ...bmw } = vehiclePresets.bmwM4;

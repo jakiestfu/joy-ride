@@ -12,11 +12,11 @@ test('logo destruction regressions', async () => {
       { joyRideLogo },
       { flamethrowerProfile, vehiclePresets },
     ] = await Promise.all([
-      import('../packages/game/src/physics/dom-collisions.ts'),
-      import('../packages/game/src/physics/combustion/burn-sprite-cache.ts'),
-      import('../packages/game/src/physics/artwork/artwork-fragments.ts'),
+      import('../packages/engine/src/physics/dom-collisions.ts'),
+      import('../packages/engine/src/physics/combustion/burn-sprite-cache.ts'),
+      import('../packages/engine/src/physics/artwork/artwork-fragments.ts'),
       import('../packages/ui/src/brand/logo.ts'),
-      import('../packages/game/src/vehicle/presets.ts'),
+      import('../packages/engine/src/vehicle/presets.ts'),
     ]);
     vi.stubGlobal('document', { createElement: () => createCanvas(1, 1) });
     vi.stubGlobal(

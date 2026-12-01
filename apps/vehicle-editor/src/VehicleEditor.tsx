@@ -29,7 +29,7 @@ import {
   type VehiclePreset,
   type VehicleTool,
   vehicleTools,
-} from '@joy-ride/game/vehicles';
+} from '@joy-ride/engine/vehicles';
 
 import { VehiclePreview, type VehiclePoint } from '@joy-ride/ui';
 

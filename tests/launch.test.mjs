@@ -3,9 +3,9 @@ import assert from 'node:assert/strict';
 import {
   ENGINE_PROFILES,
   VEHICLE_PRESETS,
-} from '../packages/game/src/vendor/engine-sim/profiles.js';
-import { gearVehicle } from '../packages/game/src/vendor/engine-sim/gearbox.js';
-import { Drivetrain } from '../packages/game/src/vendor/engine-sim/physics.js';
+} from '../packages/engine/src/vendor/engine-sim/profiles.js';
+import { gearVehicle } from '../packages/engine/src/vendor/engine-sim/gearbox.js';
+import { Drivetrain } from '../packages/engine/src/vendor/engine-sim/physics.js';
 test('launch regressions', async () => {
   const errors = [];
   const check = (condition, message) => {
@@ -22,11 +22,11 @@ test('launch regressions', async () => {
       { TireFire },
       { parseVehiclePreset },
     ] = await Promise.all([
-      import('../packages/game/src/vehicle/simulation.ts'),
-      import('../packages/game/src/vehicle/presets.ts'),
-      import('../packages/game/src/vehicle/vehicle-entity.ts'),
-      import('../packages/game/src/rendering/fire/tire-fire.ts'),
-      import('../packages/game/src/vehicle/catalog.ts'),
+      import('../packages/engine/src/vehicle/simulation.ts'),
+      import('../packages/engine/src/vehicle/presets.ts'),
+      import('../packages/engine/src/vehicle/vehicle-entity.ts'),
+      import('../packages/engine/src/rendering/fire/tire-fire.ts'),
+      import('../packages/engine/src/vehicle/catalog.ts'),
     ]);
     const portable = structuredClone(vehiclePresets.porsche911997);
     check(

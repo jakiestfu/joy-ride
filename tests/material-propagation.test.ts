@@ -1,24 +1,24 @@
 import { afterEach, test, vi } from 'vitest';
 import assert from 'node:assert/strict';
-import { connectedLiquidRegion } from '../packages/game/src/rendering/fluid/liquid-field-region';
-import { conductLiquidFields } from '../packages/game/src/rendering/fluid/liquid-conduction';
-import { LiquidFire, igniteLiquidFire } from '../packages/game/src/rendering/fluid/liquid-fire';
-import { burningLiquidSources } from '../packages/game/src/rendering/fluid/liquid-burning-sources';
-import { DomBurnSurfaces } from '../packages/game/src/physics/dom-collisions/combustion/burn-surfaces';
-import { flamethrowerDefaults } from '../packages/game/src/vehicle/presets';
-import { FireSourceIndex } from '../packages/game/src/physics/combustion/fire-source-index';
+import { connectedLiquidRegion } from '../packages/engine/src/rendering/fluid/liquid-field-region';
+import { conductLiquidFields } from '../packages/engine/src/rendering/fluid/liquid-conduction';
+import { LiquidFire, igniteLiquidFire } from '../packages/engine/src/rendering/fluid/liquid-fire';
+import { burningLiquidSources } from '../packages/engine/src/rendering/fluid/liquid-burning-sources';
+import { DomBurnSurfaces } from '../packages/engine/src/physics/dom-collisions/combustion/burn-surfaces';
+import { flamethrowerDefaults } from '../packages/engine/src/vehicle/presets';
+import { FireSourceIndex } from '../packages/engine/src/physics/combustion/fire-source-index';
 import {
   boundedFireGrid,
   burningFuelSources,
   fireExposure,
   fireSourcePoints,
   snapshotFireSource,
-} from '../packages/game/src/physics/combustion/fire-transfer';
-import { SkidTrackSystem } from '../packages/game/src/rendering/marks/skid-track-system';
-import { RenderCamera } from '../packages/game/src/rendering/scene/render-camera';
-import { LiquidAuthoring } from '../packages/game/src/rendering/fluid/liquid-authoring';
-import { GroundLiquids } from '../packages/game/src/rendering/fluid/ground-liquids';
-import { MaterialInteractions } from '../packages/game/src/game/material-interactions';
+} from '../packages/engine/src/physics/combustion/fire-transfer';
+import { SkidTrackSystem } from '../packages/engine/src/rendering/marks/skid-track-system';
+import { RenderCamera } from '../packages/engine/src/rendering/scene/render-camera';
+import { LiquidAuthoring } from '../packages/engine/src/rendering/fluid/liquid-authoring';
+import { GroundLiquids } from '../packages/engine/src/rendering/fluid/ground-liquids';
+import { MaterialInteractions } from '../packages/engine/src/game/material-interactions';
 
 afterEach(() => vi.unstubAllGlobals());
 

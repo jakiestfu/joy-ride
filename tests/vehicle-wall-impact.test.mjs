@@ -1,5 +1,5 @@
 import { test, expect, vi } from 'vitest';
-import { applyVehicleWallImpact } from '../packages/game/src/physics/vehicle/vehicle-wall-impact.ts';
+import { applyVehicleWallImpact } from '../packages/engine/src/physics/vehicle/vehicle-wall-impact.ts';
 
 test('wall response ignores low-speed contact and applies the same local hit to vehicle and object', () => {
   const takeImpact = vi.fn();

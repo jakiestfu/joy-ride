@@ -2,9 +2,9 @@ import { expect, test } from 'vitest';
 import {
   pickupContact,
   type PickupVehicleGeometry,
-} from '../packages/game/src/playground/pickup-contact';
-import type { StopZoneBox } from '../packages/game/src/physics/zones/stop-zones';
-import type { VehicleMask } from '../packages/game/src/physics/vehicle/vehicle-mask';
+} from '../packages/engine/src/playground/pickup-contact';
+import type { StopZoneBox } from '../packages/engine/src/physics/zones/stop-zones';
+import type { VehicleMask } from '../packages/engine/src/physics/vehicle/vehicle-mask';
 
 const target = (x = 0, y = 0, half = 0.1): StopZoneBox => ({
   center: { x, y },

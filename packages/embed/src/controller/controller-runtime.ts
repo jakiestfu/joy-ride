@@ -6,7 +6,7 @@ import {
   saveAudioPreference,
   saveVehiclePreference,
 } from '@joy-ride/browser';
-import { EngineAudio } from '@joy-ride/game/audio';
+import { EngineAudio } from '@joy-ride/engine/audio';
 import {
   createPlaygroundConfiguration,
   defaultDriveSettings,
@@ -17,13 +17,13 @@ import {
   type PlaygroundConfiguration,
   type RuntimeOptionsPatch,
   type PlaygroundRegistry,
-} from '@joy-ride/game/playground';
+} from '@joy-ride/engine/playground';
 import {
   getVehiclePreset,
   isCustomVehicle,
   isOverriddenVehicle,
   vehiclePresets,
-} from '@joy-ride/game/vehicles';
+} from '@joy-ride/engine/vehicles';
 import type { JoyRideHandle, VehiclePopoverTab } from '@joy-ride/ui';
 import { mountHostFields, type RideController, type MountOptions } from '../contracts';
 import { EmbedEvents } from './events';

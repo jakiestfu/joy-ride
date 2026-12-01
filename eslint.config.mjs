@@ -17,7 +17,7 @@ export default tseslint.config(
       'apps/*/dist/**',
       'node_modules/**',
       'coverage/**',
-      'packages/game/src/vendor/**',
+      'packages/engine/src/vendor/**',
       'apps/extension/.wxt/**',
       'apps/extension/.output/**',
       'apps/desktop/dist/**',

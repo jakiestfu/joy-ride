@@ -77,8 +77,8 @@ test('playground registry regressions', async () => {
   const root = new HtmlElement();
   vi.stubGlobal('document', root);
   {
-    const { PlaygroundRegistry } = await import('../packages/game/src/playground/registry.ts');
-    const { liquidConfig } = await import('../packages/game/src/physics/liquid/liquid-config.ts');
+    const { PlaygroundRegistry } = await import('../packages/engine/src/playground/registry.ts');
+    const { liquidConfig } = await import('../packages/engine/src/physics/liquid/liquid-config.ts');
     const title = new HtmlElement({
       class: 'title',
       'data-jr-breakable': '',

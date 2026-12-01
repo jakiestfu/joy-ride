@@ -1,5 +1,5 @@
-import { defaultDriveSettings, type DriveSettings } from '@joy-ride/game/playground';
-import { vehiclePresets } from '@joy-ride/game/vehicles';
+import { defaultDriveSettings, type DriveSettings } from '@joy-ride/engine/playground';
+import { vehiclePresets } from '@joy-ride/engine/vehicles';
 import type { BrowserSessionOptions } from '../contracts';
 
 type FieldPolicy<Field> = { readonly phase: 'mount' | 'live'; readonly default?: Field };

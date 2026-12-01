@@ -1,7 +1,7 @@
 import { test, vi } from 'vitest';
 import assert from 'node:assert/strict';
-import { LiquidTextVehicleLayer } from '../packages/game/src/rendering/fluid/liquid-text-vehicle-layer.ts';
-import { invalidatePageScroll } from '../packages/game/src/rendering/scene/page-scroll.ts';
+import { LiquidTextVehicleLayer } from '../packages/engine/src/rendering/fluid/liquid-text-vehicle-layer.ts';
+import { invalidatePageScroll } from '../packages/engine/src/rendering/scene/page-scroll.ts';
 
 test('text occlusion follows its document point inside a positioned body', () => {
   const previousWindow = globalThis.window;

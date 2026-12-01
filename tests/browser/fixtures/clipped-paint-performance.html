@@ -57,7 +57,7 @@
       window.ride = JoyRide.mount({ game: { autoPaint: true } });
       await window.ride.ready;
       const { measureElementBox, elementContains } =
-        await import('../../../packages/game/src/physics/dom-collisions/contact/element-shape.ts');
+        await import('../../../packages/engine/src/physics/dom-collisions/contact/element-shape.ts');
       const firstPaint = document.querySelector('.joy-ride-auto-paint');
       const targetRect = firstPaint.getBoundingClientRect();
       const targetPoint = {

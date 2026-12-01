@@ -4,9 +4,9 @@ test('slow mo regressions', async () => {
   {
     const [{ SlowMo }, { GameLoop }, { setAudioTimeScale, timeScaled, disposeAudioTimeScale }] =
       await Promise.all([
-        import('../packages/game/src/game/slow-mo.ts'),
-        import('../packages/game/src/game/game-loop.ts'),
-        import('../packages/game/src/audio/time-scale.ts'),
+        import('../packages/engine/src/game/slow-mo.ts'),
+        import('../packages/engine/src/game/game-loop.ts'),
+        import('../packages/engine/src/audio/time-scale.ts'),
       ]);
     const defaults = new SlowMo();
     defaults.start();

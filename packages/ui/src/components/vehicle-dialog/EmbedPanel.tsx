@@ -10,8 +10,8 @@ export function EmbedPanel({ embed }: { embed: NonNullable<VehiclePopoverProps['
   const formats = {
     html: { code: embed.html, language: 'html', title: 'HTML embed' },
     async: { code: embed.async, language: 'javascript', title: 'CDN' },
-    npm: { code: embed.npm, language: 'javascript', title: 'NPM' },
-    react: { code: embed.react ?? '', language: 'typescript', title: 'React' },
+    npm: { code: embed.npm, language: 'javascript', title: 'JavaScript' },
+    react: { code: embed.react ?? '', language: 'tsx', title: 'React' },
     bookmarklet: { code: embed.bookmarklet, language: 'javascript', title: 'Bookmarklet URL' },
   } as const;
   const selected = formats[codeTab];
@@ -34,7 +34,7 @@ export function EmbedPanel({ embed }: { embed: NonNullable<VehiclePopoverProps['
                 CDN
               </TabsTrigger>
               <TabsTrigger value="npm" className="text-sm">
-                NPM
+                JavaScript
               </TabsTrigger>
               <TabsTrigger value="react" className="text-sm" disabled={!embed.react}>
                 React
@@ -47,7 +47,7 @@ export function EmbedPanel({ embed }: { embed: NonNullable<VehiclePopoverProps['
           {(codeTab === 'npm' || codeTab === 'react') && (
             <div className="mb-3">
               <CodeBlock
-                code="npm install @joy-ride/joy-ride"
+                code="npm install @joy-ride/game"
                 language="shell"
                 title="Install the package"
                 compact

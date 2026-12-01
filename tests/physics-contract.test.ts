@@ -1,10 +1,13 @@
 import { expect, test } from 'vitest';
-import { validateLevel } from '../packages/game/src/game/canvas/canvas-level';
-import { convexContact, sweepConvex } from '../packages/game/src/physics/collision/convex-contact';
+import { validateLevel } from '../packages/engine/src/game/canvas/canvas-level';
+import {
+  convexContact,
+  sweepConvex,
+} from '../packages/engine/src/physics/collision/convex-contact';
 import {
   advanceLetterAgainstWalls,
   letterCollisionRect,
-} from '../packages/game/src/physics/artwork/letter-motion';
+} from '../packages/engine/src/physics/artwork/letter-motion';
 
 const box = (x: number, y: number, radius: number) => [
   { x: x - radius, y: y - radius },

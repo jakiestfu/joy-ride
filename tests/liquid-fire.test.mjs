@@ -8,9 +8,9 @@ test('liquid fire regressions', async () => {
       { defineLiquid, liquidConfig },
       { objectBurnLifetime },
     ] = await Promise.all([
-      import('../packages/game/src/rendering/fluid/liquid-fire.ts'),
-      import('../packages/game/src/physics/liquid/liquid-config.ts'),
-      import('../packages/game/src/physics/combustion/combustible.ts'),
+      import('../packages/engine/src/rendering/fluid/liquid-fire.ts'),
+      import('../packages/engine/src/physics/liquid/liquid-config.ts'),
+      import('../packages/engine/src/physics/combustion/combustible.ts'),
     ]);
     const make = (x, cells, life = 12) => {
       const density = new Float32Array(32 * 32);
@@ -71,7 +71,7 @@ test('liquid fire regressions', async () => {
     });
     assert.equal(liquidConfig[custom.kind].burnLifetime, 25);
     assert.equal(liquidConfig[custom.kind].fireSpreadMps, 0.8);
-    const { cloneState } = await import('../packages/game/src/state/clone-state.ts');
+    const { cloneState } = await import('../packages/engine/src/state/clone-state.ts');
     const saved = cloneState(first);
     assert.ok(saved instanceof LiquidFire, 'A checkpoint retains the surface fire implementation');
     saved.update(2, 0.1);
@@ -83,8 +83,8 @@ test('liquid fire regressions', async () => {
     refueled.inherit(lit, 10);
     assert.equal(refueled.ends[0], 30, 'Fresh oil extends the local fuel lifetime');
     const { GroundLiquids } =
-      await import('../packages/game/src/rendering/fluid/ground-liquids.ts');
-    const { definePlayground } = await import('../packages/game/src/playground/definitions.ts');
+      await import('../packages/engine/src/rendering/fluid/ground-liquids.ts');
+    const { definePlayground } = await import('../packages/engine/src/playground/definitions.ts');
     assert.equal(liquidConfig.oil.burnable, true);
     assert.equal(liquidConfig['iridescent-oil'].burnable, true);
     for (const kind of ['water', 'paint', 'mud']) assert.equal(liquidConfig[kind].burnable, false);
@@ -256,8 +256,8 @@ test('liquid fire regressions', async () => {
 
 test('burning-mask lookup stays constant-time for a deposited liquid', async () => {
   const [{ LiquidFire }, { GroundLiquids }] = await Promise.all([
-    import('../packages/game/src/rendering/fluid/liquid-fire.ts'),
-    import('../packages/game/src/rendering/fluid/ground-liquids.ts'),
+    import('../packages/engine/src/rendering/fluid/liquid-fire.ts'),
+    import('../packages/engine/src/rendering/fluid/ground-liquids.ts'),
   ]);
   const resolution = 256;
   const density = new Float32Array(resolution * resolution).fill(1);

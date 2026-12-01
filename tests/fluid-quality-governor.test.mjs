@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 
 test('fluid quality governor', async () => {
   const { FluidQualityGovernor } =
-    await import('../packages/game/src/rendering/fluid/fluid-quality-governor.ts');
+    await import('../packages/engine/src/rendering/fluid/fluid-quality-governor.ts');
   const run = (governor, frames, interval, work, active = true, configured = 'high', start = 0) => {
     let time = start;
     const changes = [];

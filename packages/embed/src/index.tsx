@@ -1,15 +1,27 @@
-import { keyboardControls } from '@joy-ride/game/input';
-import { definePlayground } from '@joy-ride/game/playground';
-import { overlayLayers, overlayZIndex } from '@joy-ride/game/rendering';
+import { keyboardControls } from '@joy-ride/engine/input';
+import { definePlayground } from '@joy-ride/engine/playground';
+import { overlayLayers, overlayZIndex } from '@joy-ride/engine/rendering';
 import {
   availableVehicleTools,
   getVehiclePreset,
   listVehicleOptions,
   listVehiclePresets,
   vehicleTools,
-} from '@joy-ride/game/vehicles';
+} from '@joy-ride/engine/vehicles';
 import { getActive, mount } from './mount';
 import { getMountPreset } from './configuration/presets';
+export { mount, getActive, getMountPreset };
+export {
+  keyboardControls,
+  definePlayground as define,
+  overlayLayers,
+  overlayZIndex,
+  availableVehicleTools,
+  getVehiclePreset,
+  listVehicleOptions,
+  listVehiclePresets,
+  vehicleTools,
+};
 export {
   publicDataAttributes,
   publicDataAttributeNames,
@@ -33,7 +45,7 @@ export type {
   SlotNumber,
   VehicleConfiguration,
   VehiclePatch,
-} from '@joy-ride/game/playground';
+} from '@joy-ride/engine/playground';
 export type { VehicleHandle, VehicleSpawnOptions } from '@joy-ride/browser';
 export type { PageTarget, PlayerEntryOptions, PlayerEntryResult } from '@joy-ride/browser';
 export type {
@@ -63,7 +75,12 @@ const api = {
 
 export default api;
 
-export type { DebrisOptions, DebrisKind, DebrisAnchor, DebrisHandle } from '@joy-ride/game/debris';
+export type {
+  DebrisOptions,
+  DebrisKind,
+  DebrisAnchor,
+  DebrisHandle,
+} from '@joy-ride/engine/debris';
 export type { PageDebrisTarget, PageDebrisHandle } from '@joy-ride/browser';
 
-export type { PickupEffectInput } from '@joy-ride/game/vehicles';
+export type { PickupEffectInput } from '@joy-ride/engine/vehicles';

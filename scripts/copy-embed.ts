@@ -9,6 +9,7 @@ for (const entry of await readdir(source)) {
   if (
     entry !== 'embed.js' &&
     entry !== 'index.js' &&
+    entry !== 'bookmarklet.js' &&
     entry !== 'embed-assets' &&
     entry !== 'embed-chunks'
   )

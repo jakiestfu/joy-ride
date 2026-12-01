@@ -1,12 +1,12 @@
 import { beforeEach, test } from 'vitest';
 import assert from 'node:assert/strict';
-import { soundBank } from '../packages/game/src/audio/sound-bank.ts';
+import { soundBank } from '../packages/engine/src/audio/sound-bank.ts';
 import { installAudioFetch } from './helpers/audio-fetch.mjs';
 
 beforeEach(installAudioFetch);
 test('rocket audio regressions', async () => {
   {
-    const { RocketAudio } = await import('../packages/game/src/audio/rocket-audio.ts');
+    const { RocketAudio } = await import('../packages/engine/src/audio/rocket-audio.ts');
     const played = [];
     const param = () => ({
       value: 0,

@@ -1,16 +1,21 @@
 import { normalizeSessionOptions } from './session-options';
 
-import { normalizeVehicleLighting } from '@joy-ride/game/rendering';
-import { GameWorld, type StepInput } from '@joy-ride/game/engine';
+import { normalizeVehicleLighting } from '@joy-ride/engine/rendering';
+import { GameWorld, type StepInput } from '@joy-ride/engine/engine';
 
-import { EngineAudio } from '@joy-ride/game/audio';
+import { EngineAudio } from '@joy-ride/engine/audio';
 
-import { plus, Simulation, v, type Controls, type Vec2 } from '@joy-ride/game/simulation';
-import { emptyDistanceReadout, Odometer } from '@joy-ride/game/vehicles';
+import { plus, Simulation, v, type Controls, type Vec2 } from '@joy-ride/engine/simulation';
+import { emptyDistanceReadout, Odometer } from '@joy-ride/engine/vehicles';
 
-import { isEditableTarget, movementKeys, readControls, shortcutKeys } from '@joy-ride/game/input';
+import { isEditableTarget, movementKeys, readControls, shortcutKeys } from '@joy-ride/engine/input';
 
-import { DomCollisions, liquidColor, liquidKind, maskDocumentBounds } from '@joy-ride/game/physics';
+import {
+  DomCollisions,
+  liquidColor,
+  liquidKind,
+  maskDocumentBounds,
+} from '@joy-ride/engine/physics';
 
 import { PagePlayground } from '../page/page-playground';
 import { invokeHost } from '../browser-runtime';
@@ -21,7 +26,7 @@ import type {
   PlayerEntryOptions,
   PlayerEntryResult,
 } from '../contracts';
-import { IntroDriver } from '@joy-ride/game/intro';
+import { IntroDriver } from '@joy-ride/engine/intro';
 import { planVehicleArrival, VehicleArrival } from '../vehicle/vehicle-arrival';
 
 export type SessionScene = {

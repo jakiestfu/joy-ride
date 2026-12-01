@@ -1,7 +1,7 @@
 import { BrowserSession } from '@joy-ride/browser';
-import type { GameWorld } from '@joy-ride/game/engine';
-import { getVehiclePreset } from '@joy-ride/game/vehicles';
-import type { Renderer } from '@joy-ride/game/rendering';
+import type { GameWorld } from '@joy-ride/engine/engine';
+import { getVehiclePreset } from '@joy-ride/engine/vehicles';
+import type { Renderer } from '@joy-ride/engine/rendering';
 
 const params = new URLSearchParams(location.search);
 const dark = params.get('theme') === 'dark';

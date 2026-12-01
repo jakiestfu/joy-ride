@@ -3,8 +3,8 @@ import assert from 'node:assert/strict';
 test('synthetic engine shutdown remains audible without starter samples', async () => {
   {
     const [{ EngineShutdownAudio }, { vehiclePresets }] = await Promise.all([
-      import('../packages/game/src/audio/engine-shutdown.ts'),
-      import('../packages/game/src/vehicle/presets.ts'),
+      import('../packages/engine/src/audio/engine-shutdown.ts'),
+      import('../packages/engine/src/vehicle/presets.ts'),
     ]);
     const played = [];
     const param = () => ({

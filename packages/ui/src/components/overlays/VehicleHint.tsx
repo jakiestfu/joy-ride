@@ -1,6 +1,6 @@
 import type { CarAnchor } from '@joy-ride/browser';
-import { overlayZIndex } from '@joy-ride/game/rendering';
-import { defaultVehicleHint, type VehicleHintOptions } from '@joy-ride/game/playground';
+import { overlayZIndex } from '@joy-ride/engine/rendering';
+import { defaultVehicleHint, type VehicleHintOptions } from '@joy-ride/engine/playground';
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { createPortal } from 'react-dom';
 

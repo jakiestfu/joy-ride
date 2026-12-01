@@ -7,8 +7,8 @@ test('debris regressions', async () => {
   {
     const [{ Debris, debrisKinds, debrisAnchors, validateDebrisOptions }, { drawDebris }] =
       await Promise.all([
-        import('../packages/game/src/effects/debris.ts'),
-        import('../packages/game/src/rendering/debris/debris-painter.ts'),
+        import('../packages/engine/src/effects/debris.ts'),
+        import('../packages/engine/src/rendering/debris/debris-painter.ts'),
       ]);
     const bounds = { x: 100, y: 200, width: 80, height: 40 };
     const snapshot = (debris) => structuredClone(debris.particles);
@@ -252,7 +252,7 @@ test('debris regressions', async () => {
       opacity: 1,
       ...overrides,
     });
-    const { paperVertex } = await import('../packages/game/src/rendering/debris/debris-paper.ts');
+    const { paperVertex } = await import('../packages/engine/src/rendering/debris/debris-paper.ts');
     const curled = visual('paper', { tilt: 0, curlX: 3.1, curlY: 1.3, twist: 0.9 });
     const vertices = [-0.5, -0.25, 0, 0.25, 0.5].map((u) => paperVertex(curled, u, 0));
     assert(

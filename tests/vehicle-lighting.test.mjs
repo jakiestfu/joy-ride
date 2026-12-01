@@ -4,14 +4,14 @@ import { createRequire } from 'node:module';
 test('vehicle lighting regressions', async () => {
   {
     const { VehicleLighting } =
-      await import('../packages/game/src/rendering/vehicle/vehicle-lighting.ts');
+      await import('../packages/engine/src/rendering/vehicle/vehicle-lighting.ts');
     const { smokeLightStrength } =
-      await import('../packages/game/src/rendering/vehicle/vehicle-light-field.ts');
+      await import('../packages/engine/src/rendering/vehicle/vehicle-light-field.ts');
     const { defaultVehicleLighting, normalizeVehicleLighting } =
-      await import('../packages/game/src/rendering/vehicle/vehicle-lighting-config.ts');
+      await import('../packages/engine/src/rendering/vehicle/vehicle-lighting-config.ts');
     const { vehicleLightMounts, vehiclePresets } =
-      await import('../packages/game/src/vehicle/presets.ts');
-    const { parseVehiclePreset } = await import('../packages/game/src/vehicle/catalog.ts');
+      await import('../packages/engine/src/vehicle/presets.ts');
+    const { parseVehiclePreset } = await import('../packages/engine/src/vehicle/catalog.ts');
     for (const preset of Object.values(vehiclePresets)) {
       assert.deepEqual(
         vehicleLightMounts(parseVehiclePreset(JSON.parse(JSON.stringify(preset)))),

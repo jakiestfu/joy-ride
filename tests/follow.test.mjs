@@ -3,7 +3,8 @@ test('follow regressions', async () => {
   const previousWindow = globalThis.window;
   const previousDocument = globalThis.document;
   try {
-    const { RenderCamera } = await import('../packages/game/src/rendering/scene/render-camera.ts');
+    const { RenderCamera } =
+      await import('../packages/engine/src/rendering/scene/render-camera.ts');
     vi.stubGlobal('window', {
       scrollX: 0,
       scrollY: 0,

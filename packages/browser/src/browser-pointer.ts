@@ -6,11 +6,11 @@ import {
   v,
   type Vec2,
   type Simulation,
-} from '@joy-ride/game/simulation';
-import type { Renderer } from '@joy-ride/game/rendering';
-import { maskDocumentBounds, maskOverlapsRect, type DomCollisions } from '@joy-ride/game/physics';
-import type { GameWorld } from '@joy-ride/game/engine';
-import type { VehicleEntity } from '@joy-ride/game/vehicles';
+} from '@joy-ride/engine/simulation';
+import type { Renderer } from '@joy-ride/engine/rendering';
+import { maskDocumentBounds, maskOverlapsRect, type DomCollisions } from '@joy-ride/engine/physics';
+import type { GameWorld } from '@joy-ride/engine/engine';
+import type { VehicleEntity } from '@joy-ride/engine/vehicles';
 import type { BrowserSessionOptions, CarAnchor } from './contracts';
 import type { BrowserResources } from './browser-runtime';
 

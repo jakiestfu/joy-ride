@@ -14,8 +14,8 @@ test('vehicle popover regressions', async () => {
       { vehicleStats },
       { placeVehicleModal },
     ] = await Promise.all([
-      import('../packages/game/src/vehicle/catalog.ts'),
-      import('../packages/game/src/vehicle/stats.ts'),
+      import('../packages/engine/src/vehicle/catalog.ts'),
+      import('../packages/engine/src/vehicle/stats.ts'),
       import('../packages/ui/src/components/vehicle-dialog/placement.ts'),
     ]);
     const { shadowCss } = await import('../packages/ui/src/components/ui/shadow-css.ts');

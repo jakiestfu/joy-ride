@@ -4,7 +4,7 @@ import {
   vehicleHintDismissModes,
   type OptionEntry,
   type VehicleHintOptions,
-} from '@joy-ride/game/playground';
+} from '@joy-ride/engine/playground';
 import { Switch } from '../ui/switch';
 import { Checkbox } from '../ui/checkbox';
 import { Input } from '../ui/input';

@@ -2,9 +2,9 @@ import { test } from 'vitest';
 test('damage regressions', async () => {
   {
     const { VehicleDamage } =
-      await import('../packages/game/src/physics/vehicle/vehicle-damage.ts');
+      await import('../packages/engine/src/physics/vehicle/vehicle-damage.ts');
     const { maskContainsPoint } =
-      await import('../packages/game/src/physics/vehicle/vehicle-mask.ts');
+      await import('../packages/engine/src/physics/vehicle/vehicle-mask.ts');
     const base = {
       lengthM: 4,
       widthM: 2,

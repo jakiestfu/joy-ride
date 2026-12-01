@@ -5,7 +5,7 @@ import {
   type BrowserSessionOptions,
   type BrowserState,
 } from '@joy-ride/browser';
-import { overlayZIndex } from '@joy-ride/game/rendering';
+import { overlayZIndex } from '@joy-ride/engine/rendering';
 import { useImperativeHandle, useLayoutEffect, useRef, type CSSProperties, type Ref } from 'react';
 import { createPortal } from 'react-dom';
 import { TouchControls } from '../../input/TouchControls';

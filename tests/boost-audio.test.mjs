@@ -1,7 +1,7 @@
 import { beforeEach, test } from 'vitest';
 import assert from 'node:assert/strict';
-import { BoostAudio } from '../packages/game/src/audio/boost-audio.ts';
-import { soundBank } from '../packages/game/src/audio/sound-bank.ts';
+import { BoostAudio } from '../packages/engine/src/audio/boost-audio.ts';
+import { soundBank } from '../packages/engine/src/audio/sound-bank.ts';
 import { installAudioFetch } from './helpers/audio-fetch.mjs';
 
 beforeEach(installAudioFetch);

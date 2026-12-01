@@ -1,12 +1,12 @@
 export const workspaceDependencies = {
-  '@joy-ride/game': [],
-  '@joy-ride/browser': ['@joy-ride/game'],
-  '@joy-ride/ui': ['@joy-ride/game', '@joy-ride/browser'],
-  '@joy-ride/embed': ['@joy-ride/game', '@joy-ride/browser', '@joy-ride/ui'],
+  '@joy-ride/engine': [],
+  '@joy-ride/browser': ['@joy-ride/engine'],
+  '@joy-ride/ui': ['@joy-ride/engine', '@joy-ride/browser'],
+  '@joy-ride/embed': ['@joy-ride/engine', '@joy-ride/browser', '@joy-ride/ui'],
 };
 
 export const approvedEntries = {
-  game: [
+  engine: [
     '.',
     './engine',
     './simulation',
@@ -36,5 +36,5 @@ export const approvedEntries = {
     './vehicle-hint',
     './styles.css',
   ],
-  embed: ['.', './bookmarklet'],
+  embed: ['.', './react', './bookmarklet'],
 };

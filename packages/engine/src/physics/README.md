@@ -12,7 +12,7 @@
 - `dom-collisions/` adapts those rules to live page elements. Its `scene.ts` owns the step lifecycle; `object-selection.ts` owns capability selection. The `artwork/`, `combustion/`, `contact/`, `liquid/`, and `presentation/` folders hold DOM-specific implementations.
 - `dom-collisions.ts` is the single root-level re-export for the DOM scene adapter.
 
-These are internal folders in `@joy-ride/game`; the public API remains `@joy-ride/game/physics`. Source filenames and folders use kebab-case, and `tests/architecture.test.mjs` checks the top-level layout.
+These are internal folders in `@joy-ride/engine`; the public API remains `@joy-ride/engine/physics`. Source filenames and folders use kebab-case, and `tests/architecture.test.mjs` checks the top-level layout.
 
 ## DOM collision ownership
 

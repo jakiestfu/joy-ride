@@ -7,11 +7,10 @@ const files = await readdir(output);
 for (const required of [
   'index.js',
   'embed.js',
-  'npm.js',
-  'npm-embed.js',
-  'npm-bookmarklet.js',
+  'react.js',
   'bookmarklet.js',
   'index.d.ts',
+  'react.d.ts',
   'bookmarklet.d.ts',
 ]) {
   if (!files.includes(required)) throw new Error(`Missing package output: ${required}`);
@@ -20,7 +19,7 @@ for (const required of [
 for (const file of files.filter((name) => name.endsWith('.d.ts'))) {
   const path = resolve(output, file);
   const declaration = await readFile(path, 'utf8');
-  await writeFile(path, declaration.replaceAll('@joy-ride/embed', '@joy-ride/joy-ride'));
+  await writeFile(path, declaration.replaceAll('@joy-ride/embed', '@joy-ride/game'));
 }
 
 const source: Record<string, unknown> = JSON.parse(
@@ -42,6 +41,7 @@ const manifest = Object.fromEntries(
     'types',
     'exports',
     'peerDependencies',
+    'peerDependenciesMeta',
   ]
     .filter((key) => key in source)
     .map((key) => [key, source[key]]),

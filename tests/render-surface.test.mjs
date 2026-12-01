@@ -1,8 +1,8 @@
 import { test, vi } from 'vitest';
 import assert from 'node:assert/strict';
-import { RenderCamera } from '../packages/game/src/rendering/scene/render-camera.ts';
-import { RenderSurface } from '../packages/game/src/rendering/render-surface.ts';
-import { invalidatePageScroll } from '../packages/game/src/rendering/scene/page-scroll.ts';
+import { RenderCamera } from '../packages/engine/src/rendering/scene/render-camera.ts';
+import { RenderSurface } from '../packages/engine/src/rendering/render-surface.ts';
+import { invalidatePageScroll } from '../packages/engine/src/rendering/scene/page-scroll.ts';
 
 test('absolute overlay follows document scroll while retaining a viewport-sized bitmap', () => {
   const previousWindow = globalThis.window;

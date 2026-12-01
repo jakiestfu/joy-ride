@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 test('skid style regressions', async () => {
   {
     const { backgroundIsDark, skidStyles } =
-      await import('../packages/game/src/rendering/marks/skid-style.ts');
+      await import('../packages/engine/src/rendering/marks/skid-style.ts');
     assert.equal(backgroundIsDark('rgb(23, 25, 28)'), true);
     assert.equal(backgroundIsDark('rgb(233, 233, 229)'), false);
     const stampBrightness = (background, { ink, alphaScale }) => {
@@ -24,8 +24,8 @@ test('skid style regressions', async () => {
       luminance(lightRoad) - luminance(lightMark) > 50,
       'skid tread needs visible contrast on the light road',
     );
-    const { SkidTiles } = await import('../packages/game/src/rendering/marks/skid-tiles.ts');
-    const { Renderer } = await import('../packages/game/src/rendering/renderer.ts');
+    const { SkidTiles } = await import('../packages/engine/src/rendering/marks/skid-tiles.ts');
+    const { Renderer } = await import('../packages/engine/src/rendering/renderer.ts');
     let tileCreates = 0;
     let pathPaints = 0;
     const originalDocument = globalThis.document;

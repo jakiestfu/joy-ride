@@ -1,1 +1,1 @@
-export { vehicleReadout } from '@joy-ride/game/vehicles';
+export { vehicleReadout } from '@joy-ride/engine/vehicles';

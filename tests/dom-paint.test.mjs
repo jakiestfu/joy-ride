@@ -78,13 +78,13 @@ test('dom paint regressions', async () => {
       { GroundLiquids },
       { LiquidLayer },
     ] = await Promise.all([
-      import('../packages/game/src/physics/dom-collisions.ts'),
-      import('../packages/game/src/physics/dom-collisions/presentation/paint.ts'),
-      import('../packages/game/src/vehicle/vehicle-entity.ts'),
-      import('../packages/game/src/vehicle/simulation.ts'),
-      import('../packages/game/src/rendering/vehicle/vehicle-liquid-contact.ts'),
-      import('../packages/game/src/rendering/fluid/ground-liquids.ts'),
-      import('../packages/game/src/rendering/fluid/liquid-layer.ts'),
+      import('../packages/engine/src/physics/dom-collisions.ts'),
+      import('../packages/engine/src/physics/dom-collisions/presentation/paint.ts'),
+      import('../packages/engine/src/vehicle/vehicle-entity.ts'),
+      import('../packages/engine/src/vehicle/simulation.ts'),
+      import('../packages/engine/src/rendering/vehicle/vehicle-liquid-contact.ts'),
+      import('../packages/engine/src/rendering/fluid/ground-liquids.ts'),
+      import('../packages/engine/src/rendering/fluid/liquid-layer.ts'),
     ]);
     assert.equal(paintColor('purple').color, 'rgb(128 0 128)');
     assert.equal(paintColor('nonsense'), null);

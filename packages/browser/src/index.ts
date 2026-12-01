@@ -37,7 +37,7 @@ export type { SceneObject, SceneObjectPreview, SceneObjectInspector } from './pa
 
 export type { PageDebrisTarget, PageDebrisHandle } from './page/page-debris';
 
-export type { PickupEffectInput } from '@joy-ride/game/vehicles';
+export type { PickupEffectInput } from '@joy-ride/engine/vehicles';
 
 export type {
   ObjectiveSpec,
@@ -45,4 +45,4 @@ export type {
   ObjectiveType,
   ObjectiveProgress,
   ObjectiveEventDetail,
-} from '@joy-ride/game/playground';
+} from '@joy-ride/engine/playground';

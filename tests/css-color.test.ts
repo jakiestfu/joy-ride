@@ -2,8 +2,8 @@ import { describe, expect, test, vi } from 'vitest';
 import {
   resolveCssColor,
   cssColorAppearance,
-} from '../packages/game/src/rendering/scene/css-color';
-import { autoPaintColor } from '../packages/game/src/physics/paint/auto-paint';
+} from '../packages/engine/src/rendering/scene/css-color';
+import { autoPaintColor } from '../packages/engine/src/physics/paint/auto-paint';
 
 describe('absolute CSS colors without a browser', () => {
   test.each([

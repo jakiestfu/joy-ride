@@ -4,7 +4,20 @@ Add a drivable car to your page, then choose which elements it can interact with
 
 ### Installation
 
-Choose a script tag for a plain HTML page, or npm for an application. Both expose the same API.
+Choose CDN, JavaScript, or React. All three accept the same authored configuration
+and expose the same ride controller.
+
+| Integration | Entry                  | React runtime                               | Startup                                             |
+| ----------- | ---------------------- | ------------------------------------------- | --------------------------------------------------- |
+| CDN         | `embed.js`             | Included                                    | A script with `data-jr-mount` starts automatically. |
+| JavaScript  | `@joy-ride/game`       | Included                                    | Call `mount()` explicitly.                          |
+| React       | `@joy-ride/game/react` | The application's React 19 and React DOM 19 | Render `JoyRide`; the component owns cleanup.       |
+
+Choose one integration per page. The root import, `@joy-ride/game`, bundles React
+and starts only when you call `mount()`. The `/embed` entry adds globals and
+declarative script startup; `/react` shares the application's React runtime.
+React and React DOM are optional package peers; the JavaScript and CDN entries do
+not need an installed React runtime.
 
 #### CDN
 
@@ -19,7 +32,7 @@ Paste this into an HTML page:
 
 <script
   type="module"
-  src="https://unpkg.com/@joy-ride/joy-ride@latest/embed.js"
+  src="https://unpkg.com/@joy-ride/game@latest/embed.js"
   data-jr-mount
 ></script>
 ```
@@ -29,20 +42,63 @@ Paste this into an HTML page:
 #### npm, pnpm, or Yarn
 
 ```sh
-npm install @joy-ride/joy-ride
+npm install @joy-ride/game
 ```
 
-Use `pnpm add` or `yarn add` instead if those manage your project. Mount after the page elements exist:
+Use `pnpm add` or `yarn add` instead if those manage your project. Mount after the
+page elements exist. This entry includes React and React DOM internally; no
+framework installation is needed.
 
 ```ts
-import JoyRide from '@joy-ride/joy-ride';
+import { mount } from '@joy-ride/game';
 
-const ride = JoyRide.mount();
+const ride = mount();
+
 await ride.ready;
+
 // Call ride.dispose() when the host view is removed.
 ```
 
-In a server-rendered app, run the import and mount on the client. The package import does not mount automatically; the CDN embed script does.
+The package import does not mount automatically. It is safe to import during
+server rendering, but call `mount()` only in the browser after page content exists.
+
+#### React
+
+In an application using React 19 and React DOM 19, import the React entry so Joy
+Ride shares the application's runtime. It does not include another copy of React.
+
+```tsx
+'use client';
+
+import { JoyRide } from '@joy-ride/game/react';
+
+export const JoyRideExperience = () => (
+  <JoyRide
+    initialOptions={{
+      player: { vehicle: 'porsche-911-997' },
+      game: { quality: 'high', masterVolume: 0 },
+    }}
+  />
+);
+```
+
+`JoyRide` mounts after the component reaches the browser and disposes the ride on
+unmount. It renders its controls through the host React tree, supports Strict Mode,
+and does not create a separate React root. The initial options accept the same
+`MountOptions` or saved `PlaygroundConfiguration` as `mount()`.
+
+| Prop             | Meaning                                                                                           |
+| ---------------- | ------------------------------------------------------------------------------------------------- |
+| `initialOptions` | Initial authored configuration. Read when mounting; use a new component `key` to replace it.      |
+| `settings`       | Live `RuntimeOptionsPatch` for `game` and `dialog`, applied without remounting.                   |
+| `ref`            | A React ref to `RideController` or `null`; commands that need the world still await `ride.ready`. |
+| `onReady`        | Receives the initialized `RideController`.                                                        |
+| `onError`        | Receives an initialization, presentation, or live settings error.                                 |
+
+The entry also exports the same imperative API and types for integrations that
+need to call `mount()` in their own lifecycle. A default import remains the
+imperative API; the `JoyRide` component is a named export. Use `/react` rather than
+wrapping the root JavaScript API in a React component, which would load an additional bundled React.
 
 ### A playground in HTML
 
@@ -81,7 +137,7 @@ An empty capability attribute or `true` enables it; `false` disables it. Values 
 ### A playground in JavaScript
 
 ```ts
-import JoyRide from '@joy-ride/joy-ride';
+import JoyRide from '@joy-ride/game';
 
 const ride = JoyRide.mount({
   game: { masterVolume: 0 },
@@ -272,7 +328,7 @@ litter.reset();
 
 Debris is explicit. Background styling never scatters physical debris. Add `data-jr-debris`, a `debris` definition, or call `ride.debris()` wherever you want a source.
 
-For custom canvas hosts, import `Debris` from `@joy-ride/game/debris`. Use `scatter({x,y,width,height}, options)` and `step(seconds, vehicles, viewport, walls)` with scene-pixel geometry. The normal game loop already updates `world.renderer.debris`. Custom renderers can call `drawDebris(context, particles, viewport, dark, layer)`: draw `ground` before vehicles and `air` after.
+For custom canvas hosts, import `Debris` from `@joy-ride/engine/debris`. Use `scatter({x,y,width,height}, options)` and `step(seconds, vehicles, viewport, walls)` with scene-pixel geometry. The normal game loop already updates `world.renderer.debris`. Custom renderers can call `drawDebris(context, particles, viewport, dark, layer)`: draw `ground` before vehicles and `air` after.
 
 ## Vehicles and tools
 
@@ -374,7 +430,7 @@ const definitions = JoyRide.define({
 });
 ```
 
-`lightningDefaults`, `lightningProfile`, and `LightningProfile` are available from `@joy-ride/game/vehicles`. Lightning pushes movable targets and respects their damage and burning capabilities. Advanced hosts can import `AreaImpact`, `rocketAreaImpact`, and `rocketImpactDefaults` from `@joy-ride/game/physics`, and apply them through `SceneGeometry.applyAreaImpact`. Debug view shows the lightning range.
+`lightningDefaults`, `lightningProfile`, and `LightningProfile` are available from `@joy-ride/engine/vehicles`. Lightning pushes movable targets and respects their damage and burning capabilities. Advanced hosts can import `AreaImpact`, `rocketAreaImpact`, and `rocketImpactDefaults` from `@joy-ride/engine/physics`, and apply them through `SceneGeometry.applyAreaImpact`. Debug view shows the lightning range.
 
 Conductive liquid carries lightning to connected objects and vehicles, even beyond the initial range. Dry gaps and nonconductive material stop it. Set `conductive: true` or `false` in a liquid definition to override its base material.
 
@@ -490,7 +546,7 @@ Built-ins include `oil`, `water`, `mud`, `paint`, `iridescent-oil`, `clear-water
 
 Burning text, SVG artwork, painted HTML boxes, combustible objects, and burnable liquid can ignite nearby materials. Text and SVG spread through neighboring ink, liquids spread through connected wet cells, and combustible objects follow their health and explosion lifecycle. Heat crosses between those materials at nearby burning points; the same scene-fire renderer draws their flames and smoke. A colored element with `data-jr-burnable` burns as a surface; add `data-jr-combustible` when it should also have health and an explosion.
 
-An effect specifies `lifetime` and `modifiers`, with optional `additiveModifiers` and `intensity: 'linear' | 'pulse' | 'constant'`. Lifetime uses `{ unit: 'seconds' | 'distanceM', amount }`; modifiers are factors such as grip, speed, or drive force. Additive modifiers apply finite stat changes. `StatusEffectDefinition` is exported from `@joy-ride/game`.
+An effect specifies `lifetime` and `modifiers`, with optional `additiveModifiers` and `intensity: 'linear' | 'pulse' | 'constant'`. Lifetime uses `{ unit: 'seconds' | 'distanceM', amount }`; modifiers are factors such as grip, speed, or drive force. Additive modifiers apply finite stat changes. `StatusEffectDefinition` is exported from `@joy-ride/engine`.
 
 ### Pouring liquid
 
@@ -1077,6 +1133,19 @@ JoyRide.mount({
 
 Mount a ride, bind page elements, and control it from your application. Use `await ride.ready` before sending world commands.
 
+The root and `/react` entries expose the same named imperative functions and
+types. `mount`, `define`, `getMountPreset`, `listVehiclePresets`, `listVehicleOptions`,
+`getVehiclePreset`, `availableVehicleTools`, `keyboardControls`, `overlayLayers`,
+and `overlayZIndex` can be imported directly. `vehicleTools` and the
+`publicDataAttributes`, `publicDataAttributeNames`, and `publicDataAttributePrefixes`
+catalogs are also named exports. `getActive()` returns the same value as the
+default API's `JoyRide.active` getter. Prefer named utility imports when the
+mounting runtime is not needed; they let the consuming bundler omit unused code.
+
+The examples below use the default `JoyRide` API object where several operations
+are needed. Named functions and the default object share one runtime within the
+chosen integration.
+
 ### Mount options
 
 `JoyRide.mount(options?: MountOptions | PlaygroundConfiguration): RideController` starts the browser host. It also accepts a parsed, versioned configuration returned by `ride.exportConfiguration()`.
@@ -1276,7 +1345,7 @@ Listen for `joyride:reset` on the document, or `ride.on('reset', …)`, to clear
 ### Custom event typing
 
 ```ts
-declare module '@joy-ride/joy-ride' {
+declare module '@joy-ride/game' {
   interface PlaygroundEventMap {
     'pickup-collected': { object: { id: string } };
   }
@@ -1308,7 +1377,7 @@ Exact-element bindings, internal object overrides, and unsupported host-only opt
 Load the browser module when your application needs it, then mount manually:
 
 ```ts
-const { default: JoyRide } = await import('https://unpkg.com/@joy-ride/joy-ride@latest/index.js');
+const { default: JoyRide } = await import('https://unpkg.com/@joy-ride/game@latest/index.js');
 const ride = JoyRide.mount();
 await ride.ready;
 // Call ride.dispose() when the host view is removed.
@@ -1325,7 +1394,7 @@ import {
   npmEmbedCode,
   reactEmbedCode,
   bookmarkletUrl,
-} from '@joy-ride/joy-ride/bookmarklet';
+} from '@joy-ride/game/bookmarklet';
 
 const configuration = ride.exportConfiguration();
 const html = fullEmbedCode(configuration);
@@ -1335,9 +1404,9 @@ const react = reactEmbedCode(configuration);
 const bookmark = bookmarkletUrl(configuration);
 ```
 
-All helpers use the same portable configuration. The HTML helper returns an auto-mounting module script. The async CDN helper loads the runtime on demand without a package dependency; the npm helper shows a bundler import. The bookmarklet toggles a mounted runtime. Importing helpers does not mount the toy.
+All helpers use the same portable configuration. The HTML helper returns an auto-mounting module script. The CDN helper loads the runtime on demand without a package dependency; the NPM helper imports the package root, and the React helper renders the component from `/react`. The bookmarklet toggles a mounted runtime. Importing helpers does not mount the toy.
 
-The lower-level `@joy-ride/game/playground` entry exports `createPlaygroundConfiguration`, `parsePlaygroundConfiguration`, `NonSerializableDependencyError`, and portable configuration types. Use the factory/parser when validating stored/imported JSON.
+The lower-level `@joy-ride/engine/playground` entry exports `createPlaygroundConfiguration`, `parsePlaygroundConfiguration`, `NonSerializableDependencyError`, and portable configuration types. Use the factory/parser when validating stored/imported JSON.
 
 ### Validation and diagnostics
 
@@ -1347,17 +1416,17 @@ Use `ride.ready.catch(...)` for startup errors and `ride.on('diagnostic', ...)` 
 
 ### Public TypeScript contracts
 
-`@joy-ride/joy-ride` exports types for `MountOptions`, `RideController`, `PlaygroundEventMap`, `PlaygroundState`, `ObjectSpec`, `ObjectPatch`, `ObjectiveSpec`, `ObjectiveHandle`, `ObjectiveType`, `ObjectiveProgress`, `ObjectiveEventDetail`, `PickupEffectInput`, `PlayerConfiguration`, `VehicleConfiguration`, `VehiclePatch`, `VehicleHandle`, `VehicleSpawnOptions`, `RuntimeOptions`, `RuntimeOptionsPatch`, `PlaygroundConfiguration`, `Appearance`, `SlotNumber`, and `DeepReadonly`.
+`@joy-ride/game` exports types for `MountOptions`, `RideController`, `PlaygroundEventMap`, `PlaygroundState`, `ObjectSpec`, `ObjectPatch`, `ObjectiveSpec`, `ObjectiveHandle`, `ObjectiveType`, `ObjectiveProgress`, `ObjectiveEventDetail`, `PickupEffectInput`, `PlayerConfiguration`, `VehicleConfiguration`, `VehiclePatch`, `VehicleHandle`, `VehicleSpawnOptions`, `RuntimeOptions`, `RuntimeOptionsPatch`, `PlaygroundConfiguration`, `Appearance`, `SlotNumber`, and `DeepReadonly`.
 
 The game schema entry additionally provides catalog, trigger, objective, HUD, paint, and capability types plus validation/merge helpers. Prefer authored input types for configuration and readonly snapshot types for observation; runtime references and saved configuration have different ownership.
 
 ## Advanced integrations
 
-For custom React interfaces, browser hosts, and canvas scenes. Use the main `@joy-ride/joy-ride` package for ordinary website setup.
+For custom React interfaces, browser hosts, and canvas scenes inside the Joy Ride repository. Ordinary websites should use the public `@joy-ride/game` or `@joy-ride/game/react` entry. The workspace packages below are not subpaths of the published game package.
 
 ### React browser host
 
-Use the public browser API for ordinary website setup. The following workspace packages are for custom React or engine hosts.
+Use `@joy-ride/game/react` for ordinary React website setup. The following workspace packages are internal building blocks for custom hosts in this repository.
 
 `JoyRide` from `@joy-ride/ui` connects a canvas and controls to a browser session. `onReady(world, registry)` and `JoyRideHandle.getPlayground()` expose the runtime.
 
@@ -1383,7 +1452,7 @@ For an Objects tab in a custom dialog, pass `objects={joyrideRef.current?.getPla
 | `Toolbar` / `ToolbarButton` | Shared host controls.                                                          |
 | `TouchControls`             | Touch input overlay producing normal vehicle controls.                         |
 
-Shared shadcn controls are available from `@joy-ride/ui/controls`. Theme helpers are in `@joy-ride/ui/theme`, with CSS at `@joy-ride/ui/theme.css`. Engine configuration and catalogs are imported from their owning game entrypoints rather than re-exported from UI.
+Shared shadcn controls are available from `@joy-ride/ui/controls`. Theme helpers are in `@joy-ride/ui/theme`, with CSS at `@joy-ride/ui/theme.css`. Engine configuration and catalogs are imported from their owning `@joy-ride/engine` entrypoints rather than re-exported from UI.
 
 ### Browser sessions without React
 
@@ -1431,7 +1500,7 @@ The vehicle hover toolbar provides mute and quit controls for the player.
 ### Canvas-owned worlds
 
 ```ts
-import { CanvasWorld } from '@joy-ride/game';
+import { CanvasWorld } from '@joy-ride/engine';
 
 const world = new CanvasWorld(canvas, level, { muted: true, quality: 'medium' });
 world.focus();
@@ -1457,22 +1526,22 @@ Options include `preset`, `quality`, `lighting`, `muted`, `paused`, `viewScale`,
 
 ### Engine package boundaries
 
-`@joy-ride/game` keeps its default entry small: `Simulation`, `GameWorld`, `CanvasWorld`, `definePlayground`, `createPlaygroundConfiguration`, and `parsePlaygroundConfiguration`, with their core configuration types. For a site playground, use `@joy-ride/joy-ride`; the internal `@joy-ride/browser` package owns the framework-independent browser session, and `@joy-ride/ui` supplies optional React presentation.
+`@joy-ride/engine` keeps its default entry small: `Simulation`, `GameWorld`, `CanvasWorld`, `definePlayground`, `createPlaygroundConfiguration`, and `parsePlaygroundConfiguration`, with their core configuration types. For a site playground, use `@joy-ride/game`; the internal `@joy-ride/browser` package owns the framework-independent browser session, and `@joy-ride/ui` supplies optional React presentation.
 
 Advanced hosts import deliberate extension entries:
 
-| Entry                       | Responsibility                                                                                                                               |
-| --------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
-| `@joy-ride/game/engine`     | World/clock/checkpoint ownership, canvas levels/scenes, geometry conversions, and host event helpers.                                        |
-| `@joy-ride/game/simulation` | Simulation state, controls, vector math, and driving geometry.                                                                               |
-| `@joy-ride/game/vehicles`   | Vehicle presets/catalog, entities, slots, tools, stats, sprite geometry, and status effects.                                                 |
-| `@joy-ride/game/playground` | Authored contracts, canonical validation/composition/attribute parsing, registries, zones, HUD, runtime options, and portable configuration. |
-| `@joy-ride/game/rendering`  | Renderer host integration, lighting, overlay layers, and presentation option types.                                                          |
-| `@joy-ride/game/physics`    | DOM contacts, liquid definitions, collision-mask queries, and combustible lifecycle configuration.                                           |
-| `@joy-ride/game/audio`      | Engine audio integration.                                                                                                                    |
-| `@joy-ride/game/input`      | Keyboard controls and input bindings.                                                                                                        |
-| `@joy-ride/game/intro`      | Opening entrance path and driver.                                                                                                            |
-| `@joy-ride/game/tutorial`   | Optional tutorial orchestration, canvas tutorials, and callout contracts.                                                                    |
+| Entry                         | Responsibility                                                                                                                               |
+| ----------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| `@joy-ride/engine/engine`     | World/clock/checkpoint ownership, canvas levels/scenes, geometry conversions, and host event helpers.                                        |
+| `@joy-ride/engine/simulation` | Simulation state, controls, vector math, and driving geometry.                                                                               |
+| `@joy-ride/engine/vehicles`   | Vehicle presets/catalog, entities, slots, tools, stats, sprite geometry, and status effects.                                                 |
+| `@joy-ride/engine/playground` | Authored contracts, canonical validation/composition/attribute parsing, registries, zones, HUD, runtime options, and portable configuration. |
+| `@joy-ride/engine/rendering`  | Renderer host integration, lighting, overlay layers, and presentation option types.                                                          |
+| `@joy-ride/engine/physics`    | DOM contacts, liquid definitions, collision-mask queries, and combustible lifecycle configuration.                                           |
+| `@joy-ride/engine/audio`      | Engine audio integration.                                                                                                                    |
+| `@joy-ride/engine/input`      | Keyboard controls and input bindings.                                                                                                        |
+| `@joy-ride/engine/intro`      | Opening entrance path and driver.                                                                                                            |
+| `@joy-ride/engine/tutorial`   | Optional tutorial orchestration, canvas tutorials, and callout contracts.                                                                    |
 
 Engine objects hold live simulation state. Shaders, caches, source-file paths, and vendor modules are internal. Use portable configuration to save a playground.
 

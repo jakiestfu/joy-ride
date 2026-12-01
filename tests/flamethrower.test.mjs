@@ -25,11 +25,11 @@ test('flamethrower regressions', async () => {
       { DomCollisions },
       { sideWeaponMuzzle },
     ] = await Promise.all([
-      import('../packages/game/src/rendering/weapons/side-flamethrower.ts'),
-      import('../packages/game/src/vehicle/simulation.ts'),
-      import('../packages/game/src/vehicle/presets.ts'),
-      import('../packages/game/src/physics/dom-collisions.ts'),
-      import('../packages/game/src/rendering/weapons/side-weapon-mount.ts'),
+      import('../packages/engine/src/rendering/weapons/side-flamethrower.ts'),
+      import('../packages/engine/src/vehicle/simulation.ts'),
+      import('../packages/engine/src/vehicle/presets.ts'),
+      import('../packages/engine/src/physics/dom-collisions.ts'),
+      import('../packages/engine/src/rendering/weapons/side-weapon-mount.ts'),
     ]);
     const sim = new Simulation();
     sim.setPreset(vehiclePresets.porsche911997);

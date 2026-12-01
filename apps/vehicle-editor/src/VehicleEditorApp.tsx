@@ -6,7 +6,7 @@ import {
   listVehiclePresets,
   saveVehiclePreset,
   type VehiclePreset,
-} from '@joy-ride/game/vehicles';
+} from '@joy-ride/engine/vehicles';
 import { VehicleEditor } from './VehicleEditor';
 
 export function VehicleEditorApp() {

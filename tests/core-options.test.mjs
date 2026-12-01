@@ -1,19 +1,19 @@
 import { test, expect } from 'vitest';
-import { coreOptionEntries, optionDefinitions } from '../packages/game/src/options/catalog.ts';
+import { coreOptionEntries, optionDefinitions } from '../packages/engine/src/options/catalog.ts';
 import {
   defaultDriveSettings,
   runtimeOptions,
   updateRuntimeOptions,
   visitorSettingsPatch,
-} from '../packages/game/src/playground/runtime-options.ts';
+} from '../packages/engine/src/playground/runtime-options.ts';
 import { normalizeSessionOptions } from '../packages/browser/src/session/session-options.ts';
-import { applyRenderingSettings } from '../packages/game/src/options/render-options.ts';
-import { defaultVehicleLighting } from '../packages/game/src/rendering/vehicle/vehicle-lighting-config.ts';
+import { applyRenderingSettings } from '../packages/engine/src/options/render-options.ts';
+import { defaultVehicleLighting } from '../packages/engine/src/rendering/vehicle/vehicle-lighting-config.ts';
 import { optionReference } from '../scripts/sync-option-docs.ts';
 import { readFile } from 'node:fs/promises';
 import { runInNewContext } from 'node:vm';
-import { CanvasWorld } from '../packages/game/src/game/canvas/canvas-world.ts';
-import { resolveCoreOptions } from '../packages/game/src/playground/runtime-options.ts';
+import { CanvasWorld } from '../packages/engine/src/game/canvas/canvas-world.ts';
+import { resolveCoreOptions } from '../packages/engine/src/playground/runtime-options.ts';
 
 test('every host uses the catalog defaults, including lighting', () => {
   const browser = normalizeSessionOptions({});

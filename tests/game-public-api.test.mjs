@@ -5,11 +5,11 @@ import { resolve } from 'node:path';
 import ts from 'typescript';
 import { approvedEntries } from './public-api-policy.mjs';
 test('game public api regressions', async () => {
-  const packageRoot = resolve('packages/game');
+  const packageRoot = resolve('packages/engine');
   const manifest = JSON.parse(await readFile(`${packageRoot}/package.json`, 'utf8'));
   assert.deepEqual(
     Object.keys(manifest.exports),
-    approvedEntries.game,
+    approvedEntries.engine,
     'only deliberate engine entrypoints are public',
   );
   const entries = Object.entries(manifest.exports);
@@ -64,7 +64,7 @@ test('game public api regressions', async () => {
   const options = ts.parseJsonConfigFileContent(config.config, ts.sys, process.cwd()).options;
   const consumer = resolve('packages/ui/src/index.ts');
   for (const [entry, target] of entries) {
-    const name = `@joy-ride/game${entry === '.' ? '' : `/${entry.slice(2)}`}`;
+    const name = `@joy-ride/engine${entry === '.' ? '' : `/${entry.slice(2)}`}`;
     const module = ts.resolveModuleName(name, consumer, options, ts.sys).resolvedModule;
     assert.equal(
       module?.resolvedFileName,
@@ -80,7 +80,7 @@ test('game public api regressions', async () => {
     'src/index.ts',
   ]) {
     assert.equal(
-      ts.resolveModuleName(`@joy-ride/game/${name}`, consumer, options, ts.sys).resolvedModule,
+      ts.resolveModuleName(`@joy-ride/engine/${name}`, consumer, options, ts.sys).resolvedModule,
       undefined,
       `hide implementation path ${name}`,
     );
@@ -104,10 +104,10 @@ test('game public api regressions', async () => {
         );
         let used = false;
         function inspect(node) {
-          if (ts.isStringLiteralLike(node) && node.text.startsWith('@joy-ride/game/')) {
+          if (ts.isStringLiteralLike(node) && node.text.startsWith('@joy-ride/engine/')) {
             used = true;
             assert(
-              Object.hasOwn(manifest.exports, `.${node.text.slice('@joy-ride/game'.length)}`),
+              Object.hasOwn(manifest.exports, `.${node.text.slice('@joy-ride/engine'.length)}`),
               `${path} uses a supported engine entry: ${node.text}`,
             );
           }

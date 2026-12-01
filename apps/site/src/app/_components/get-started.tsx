@@ -11,8 +11,8 @@ import { ArrowUpRightIcon, GithubLogoIcon } from '@phosphor-icons/react';
 import { sectionClassName, SectionHeading, type HomeContentProps } from './shared';
 
 const examples = {
-  html: '<h1\n  data-jr-breakable\n  data-jr-burnable\n>\n  Page title\n</h1>\n\n<script\n  type="module"\n  src="https://unpkg.com/@joy-ride/joy-ride@latest/embed.js"\n  data-jr-mount\n></script>',
-  javascript: `import JoyRide from '@joy-ride/joy-ride';\n\nconst ride = JoyRide.mount({\n  player: { vehicle: 'porsche-911-997' },\n});\nawait ride.ready;\n\nride.bind('.headline', {\n  breakable: true,\n  burnable: { burnSeconds: 15 },\n});`,
+  html: '<h1\n  data-jr-breakable\n  data-jr-burnable\n>\n  Page title\n</h1>\n\n<script\n  type="module"\n  src="https://unpkg.com/@joy-ride/game@latest/embed.js"\n  data-jr-mount\n></script>',
+  javascript: `import JoyRide from '@joy-ride/game';\n\nconst ride = JoyRide.mount({\n  player: { vehicle: 'porsche-911-997' },\n});\nawait ride.ready;\n\nride.bind('.headline', {\n  breakable: true,\n  burnable: { burnSeconds: 15 },\n});`,
 };
 
 export function GetStarted({ props }: { props: HomeContentProps }) {

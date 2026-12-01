@@ -1,11 +1,11 @@
 {
   "name": "@joy-ride/embed",
-  "version": "0.24.6",
+  "version": "0.25.0",
   "type": "module",
   "private": true,
   "dependencies": {
     "@joy-ride/browser": "workspace:*",
-    "@joy-ride/game": "workspace:*",
+    "@joy-ride/engine": "workspace:*",
     "@joy-ride/ui": "workspace:*",
     "react": "19.3.1",
     "react-dom": "19.3.1"
@@ -23,6 +23,7 @@
   },
   "exports": {
     ".": "./src/index.tsx",
+    "./react": "./src/react.tsx",
     "./bookmarklet": "./src/startup/bookmarklet.ts"
   },
   "sideEffects": [

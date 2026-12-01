@@ -1,7 +1,7 @@
 import { test, vi } from 'vitest';
 import assert from 'node:assert/strict';
-import { vehicleMarkerLayout } from '../packages/game/src/rendering/vehicle/vehicle-marker.ts';
-import { topViewportInset } from '../packages/game/src/rendering/scene/viewport-occlusion.ts';
+import { vehicleMarkerLayout } from '../packages/engine/src/rendering/vehicle/vehicle-marker.ts';
+import { topViewportInset } from '../packages/engine/src/rendering/scene/viewport-occlusion.ts';
 
 test('off-screen pointer clears stacked sticky headers and ignores ordinary page content', () => {
   const element = (top, bottom, position, parentElement = null) => ({

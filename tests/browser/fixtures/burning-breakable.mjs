@@ -16,7 +16,7 @@ refresh.default.injectIntoGlobalHook(window);
 window.$RefreshReg$ = () => {};
 window.$RefreshSig$ = () => (type) => type;
 window.__vite_plugin_react_preamble_installed__ = true;
-const { DomCollisions } = await import('../../../packages/game/src/physics/dom-collisions.ts');
+const { DomCollisions } = await import('../../../packages/engine/src/physics/dom-collisions.ts');
 const prepare = DomCollisions.prototype.prepare;
 DomCollisions.prototype.prepare = function (...args) {
   window.__breakableCollisions = this;

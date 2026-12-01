@@ -1,4 +1,4 @@
-import type { DebrisOptions } from '@joy-ride/game/debris';
+import type { DebrisOptions } from '@joy-ride/engine/debris';
 import type { PageDebrisTarget, PageDebrisHandle } from '@joy-ride/browser';
 import type { VehicleHandle, VehicleSpawnOptions } from '@joy-ride/browser';
 import type { PersistOptions } from '@joy-ride/browser';
@@ -10,8 +10,8 @@ import type {
   PlayerEntryResult,
 } from '@joy-ride/browser';
 import { type CarAnchor } from '@joy-ride/browser';
-import { type SlowMoOptions } from '@joy-ride/game/engine';
-import { type LiquidColorInput } from '@joy-ride/game/physics';
+import { type SlowMoOptions } from '@joy-ride/engine/engine';
+import { type LiquidColorInput } from '@joy-ride/engine/physics';
 import {
   type DeepReadonly,
   type ObjectPatch,
@@ -30,7 +30,7 @@ import {
   type ObjectiveEventDetail,
   type RuntimeOptions,
   type RuntimeOptionsPatch,
-} from '@joy-ride/game/playground';
+} from '@joy-ride/engine/playground';
 export type MountHostOptions = Pick<
   BrowserSessionOptions,
   'foregroundSelector' | 'screenShakeProfiles' | 'canPlaceManually'

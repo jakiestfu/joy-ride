@@ -1,19 +1,6 @@
 import { brotliCompressSync } from 'node:zlib';
 import type { Plugin } from 'vite';
 
-// Stable runtime boundaries for the browser/CDN builds.
-export const runtimeCodeSplitting = {
-  groups: [
-    {
-      name: 'react-vendor',
-      test: /node_modules[\\/](?:react|react-dom|scheduler)[\\/]/,
-    },
-    {
-      name: 'rendering',
-      test: /packages[\\/]game[\\/]src[\\/]rendering[\\/]/,
-    },
-  ],
-};
 // Measure emitted, minified code: bundler maxSize settings use uncompressed sizes.
 export const brotliChunkBudget = (): Plugin => ({
   name: 'brotli-chunk-budget',

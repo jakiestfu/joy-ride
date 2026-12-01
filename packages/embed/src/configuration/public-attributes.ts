@@ -1,4 +1,4 @@
-import { attributeNames } from '@joy-ride/game/playground';
+import { attributeNames } from '@joy-ride/engine/playground';
 
 /** Public HTML authoring vocabulary, grouped by the feature that consumes it. */
 export const publicDataAttributes = Object.freeze({

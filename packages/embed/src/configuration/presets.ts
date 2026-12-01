@@ -1,4 +1,4 @@
-import { optionGroups, sfwRuntimeOptions } from '@joy-ride/game/playground';
+import { optionGroups, sfwRuntimeOptions } from '@joy-ride/engine/playground';
 import type { MountOptions } from '../contracts';
 
 const presets = { sfw: sfwRuntimeOptions } satisfies Record<string, MountOptions>;

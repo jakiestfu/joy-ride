@@ -9,7 +9,7 @@ import {
   resolveSoundUrl,
   soundBank,
   disposeSoundBank,
-} from '../packages/game/src/audio/sound-bank.ts';
+} from '../packages/engine/src/audio/sound-bank.ts';
 
 beforeEach(installAudioFetch);
 
@@ -28,7 +28,7 @@ test('default contains every named audio file, including exported former synths'
   assert.equal(new Set(soundIds).size, soundIds.length);
   for (const id of soundIds) {
     assert.equal(
-      existsSync(new URL(`../packages/game/src/assets/audio/default/${id}.mp3`, import.meta.url)),
+      existsSync(new URL(`../packages/engine/src/assets/audio/default/${id}.mp3`, import.meta.url)),
       true,
       id,
     );

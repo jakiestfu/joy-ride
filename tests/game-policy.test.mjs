@@ -10,12 +10,12 @@ test('game policy regressions', async () => {
       { vehicleTools, availableVehicleTools, filterVehicleToolControls },
       { defaultDriveSettings, sfwRuntimeOptions, updateRuntimeOptions, resolveCoreOptions },
     ] = await Promise.all([
-      import('../packages/game/src/options/catalog.ts'),
-      import('../packages/game/src/game/game-world.ts'),
-      import('../packages/game/src/vehicle/simulation.ts'),
-      import('../packages/game/src/vehicle/presets.ts'),
-      import('../packages/game/src/vehicle/tools.ts'),
-      import('../packages/game/src/playground/runtime-options.ts'),
+      import('../packages/engine/src/options/catalog.ts'),
+      import('../packages/engine/src/game/game-world.ts'),
+      import('../packages/engine/src/vehicle/simulation.ts'),
+      import('../packages/engine/src/vehicle/presets.ts'),
+      import('../packages/engine/src/vehicle/tools.ts'),
+      import('../packages/engine/src/playground/runtime-options.ts'),
     ]);
     assert.deepEqual(
       dialogTabs,

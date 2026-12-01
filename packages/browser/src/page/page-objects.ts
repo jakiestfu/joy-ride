@@ -1,5 +1,5 @@
-import type { PlaygroundRegistry, PlaygroundObject } from '@joy-ride/game/playground';
-import type { Renderer } from '@joy-ride/game/rendering';
+import type { PlaygroundRegistry, PlaygroundObject } from '@joy-ride/engine/playground';
+import type { Renderer } from '@joy-ride/engine/rendering';
 
 export type SceneObjectPreview = { image?: string; color?: string; text?: string };
 export type SceneObject = {

@@ -11,9 +11,9 @@ The [interactive documentation](https://jakiestfu.github.io/joy-ride/docs/) and 
 
 ## Integration workflow
 
-1. Identify the site's client entry point and choose the documented npm or script installation path. Mount after page content exists and handle cleanup according to the site's routing and component lifecycle.
+1. Identify the site's client entry point and choose the documented integration: CDN `embed.js` for a script, `@joy-ride/game` for self-contained JavaScript, or `@joy-ride/game/react` for an existing React 19 application. The JavaScript/CDN builds include React; the React entry shares the application's React and React DOM. Use the React component's lifecycle or mount after page content exists and dispose when the host view is removed. Choose one integration per page.
 2. Select a small, intentional set of existing elements for Joy Ride behaviors. Use the documented `data-jr-*` attributes or JavaScript bindings. Keep navigation, forms, and essential controls usable.
-3. Configure only what the user needs, using the public API and the documented settings. Avoid importing Joy Ride's internal workspace packages.
+3. Configure only what the user needs, using the public API and the documented settings. Avoid importing Joy Ride's internal workspace packages, including `@joy-ride/engine`, `@joy-ride/browser`, and `@joy-ride/ui`. They are not subpaths of the installed public package.
 4. Run the site's checks and test the real page in a browser. Confirm the ride mounts once, driving and chosen interactions work, essential controls remain usable, and there are no console errors. Report what changed and any limitations.
 
 If the user asked for guidance rather than implementation, explain the integration without changing their project.

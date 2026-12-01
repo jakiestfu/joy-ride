@@ -17,12 +17,12 @@ test('collision classes regressions', async () => {
       { VehicleEntity },
       { resolveVehicleContacts },
     ] = await Promise.all([
-      import('../packages/game/src/physics/dom-collisions.ts'),
-      import('../packages/game/src/physics/collision/rocket-collision.ts'),
-      import('../packages/game/src/vehicle/simulation.ts'),
-      import('../packages/game/src/physics/vehicle/vehicle-damage.ts'),
-      import('../packages/game/src/vehicle/vehicle-entity.ts'),
-      import('../packages/game/src/physics/vehicle/vehicle-contacts.ts'),
+      import('../packages/engine/src/physics/dom-collisions.ts'),
+      import('../packages/engine/src/physics/collision/rocket-collision.ts'),
+      import('../packages/engine/src/vehicle/simulation.ts'),
+      import('../packages/engine/src/physics/vehicle/vehicle-damage.ts'),
+      import('../packages/engine/src/vehicle/vehicle-entity.ts'),
+      import('../packages/engine/src/physics/vehicle/vehicle-contacts.ts'),
     ]);
     const rect = (x, y, width = 10, height = 10) => ({ x, y, width, height });
     const body = (box) => ({

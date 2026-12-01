@@ -16,9 +16,9 @@ test('attractor regressions', async () => {
       { advanceLetterAgainstWalls, letterCollisionRect },
       { readControls },
     ] = await Promise.all([
-      import('../packages/game/src/physics/zones/attractor.ts'),
-      import('../packages/game/src/physics/artwork/letter-motion.ts'),
-      import('../packages/game/src/input/keyboard.ts'),
+      import('../packages/engine/src/physics/zones/attractor.ts'),
+      import('../packages/engine/src/physics/artwork/letter-motion.ts'),
+      import('../packages/engine/src/input/keyboard.ts'),
     ]);
     if (
       attractorRadiusM !== 7 ||

@@ -40,13 +40,13 @@ test('page playground regressions', async () => {
       { Debris },
     ] = await Promise.all([
       import('../packages/browser/src/page/page-playground.ts'),
-      import('../packages/game/src/vehicle/simulation.ts'),
-      import('../packages/game/src/vehicle/vehicle-entity.ts'),
-      import('../packages/game/src/vehicle/presets.ts'),
-      import('../packages/game/src/game/game-events.ts'),
-      import('../packages/game/src/physics/liquid/liquid-config.ts'),
-      import('../packages/game/src/vehicle/slots.ts'),
-      import('../packages/game/src/effects/debris.ts'),
+      import('../packages/engine/src/vehicle/simulation.ts'),
+      import('../packages/engine/src/vehicle/vehicle-entity.ts'),
+      import('../packages/engine/src/vehicle/presets.ts'),
+      import('../packages/engine/src/game/game-events.ts'),
+      import('../packages/engine/src/physics/liquid/liquid-config.ts'),
+      import('../packages/engine/src/vehicle/slots.ts'),
+      import('../packages/engine/src/effects/debris.ts'),
     ]);
     const entities = new Map();
     const controls = new Map();
@@ -360,7 +360,7 @@ test('page playground regressions', async () => {
       /unavailable/,
     );
     assert.equal(diagnostics.length, 0);
-    const { PlaygroundRegistry } = await import('../packages/game/src/playground/registry.ts');
+    const { PlaygroundRegistry } = await import('../packages/engine/src/playground/registry.ts');
     const authored = new PlaygroundRegistry(root, {
       liquids: { ink: { base: 'paint', color: '#5271ff' } },
       vehicles: {

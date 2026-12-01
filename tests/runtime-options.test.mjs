@@ -3,8 +3,8 @@ import assert from 'node:assert/strict';
 test('runtime options regressions', async () => {
   {
     const { defaultDriveSettings, runtimeOptions, updateRuntimeOptions } =
-      await import('../packages/game/src/playground/runtime-options.ts');
-    const { invokeHost } = await import('../packages/game/src/game/host-callbacks.ts');
+      await import('../packages/engine/src/playground/runtime-options.ts');
+    const { invokeHost } = await import('../packages/engine/src/game/host-callbacks.ts');
     const baseline = structuredClone(defaultDriveSettings);
     assert.equal(baseline.hint, false, 'the vehicle hint is opt-in');
     const patch = {

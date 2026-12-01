@@ -15,10 +15,10 @@ test('documentation regressions', async () => {
     ] = await Promise.all([
       import('../packages/ui/src/documentation/document.ts'),
       import('../packages/ui/src/components/documentation/Documentation.tsx'),
-      import('../packages/game/src/playground/schema.ts'),
-      import('../packages/game/src/vehicle/presets.ts'),
-      import('../packages/game/src/playground/runtime-options.ts'),
-      import('../packages/game/src/playground/configuration.ts'),
+      import('../packages/engine/src/playground/schema.ts'),
+      import('../packages/engine/src/vehicle/presets.ts'),
+      import('../packages/engine/src/playground/runtime-options.ts'),
+      import('../packages/engine/src/playground/configuration.ts'),
     ]);
     const require = createRequire(new URL('../packages/ui/package.json', import.meta.url));
     const React = require('react');
@@ -119,7 +119,7 @@ test('documentation regressions', async () => {
       resolveCoreOptions().vehicleTabs.includes('documentation'),
       'documentation is available by default',
     );
-    for (const tab of (await import('../packages/game/src/options/catalog.ts')).dialogTabs)
+    for (const tab of (await import('../packages/engine/src/options/catalog.ts')).dialogTabs)
       assert(apiMarkdown.includes(`\`${tab}\``), `document configurable dialog tab ${tab}`);
     assert.deepEqual(
       createPlaygroundConfiguration({ dialog: { vehicleTabs: ['documentation'] } }).dialog

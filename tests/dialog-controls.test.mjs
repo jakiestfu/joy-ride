@@ -1,6 +1,9 @@
 import { test, expect } from 'vitest';
-import { availableVehicleTools, numberedVehicleSlots } from '../packages/game/src/vehicle/tools.ts';
-import { defaultVehicleSlots } from '../packages/game/src/vehicle/slots.ts';
+import {
+  availableVehicleTools,
+  numberedVehicleSlots,
+} from '../packages/engine/src/vehicle/tools.ts';
+import { defaultVehicleSlots } from '../packages/engine/src/vehicle/slots.ts';
 import { visibleKeyboardControls } from '../packages/ui/src/components/vehicle-dialog/ControlsPanel.tsx';
 
 test('controls reflect active assignments and hide disabled tools', () => {

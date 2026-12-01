@@ -5,8 +5,8 @@
 `apps/site/src/learn-lessons.ts` for scene and action examples.
 
 ```ts
-import { CanvasTutorial, holdFor, sequence, until } from '@joy-ride/game/tutorial';
-import type { CanvasWorld } from '@joy-ride/game/engine';
+import { CanvasTutorial, holdFor, sequence, until } from '@joy-ride/engine/tutorial';
+import type { CanvasWorld } from '@joy-ride/engine/engine';
 
 const lesson = new CanvasTutorial(canvas, {
   continueOnHorn: true,

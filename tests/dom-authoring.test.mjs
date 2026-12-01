@@ -172,7 +172,7 @@ test('dom authoring regressions', async () => {
     },
   }).forEach(([key, value]) => vi.stubGlobal(key, value));
   try {
-    const { DomCollisions } = await import('../packages/game/src/physics/dom-collisions.ts');
+    const { DomCollisions } = await import('../packages/engine/src/physics/dom-collisions.ts');
     let objects = [{ id: 'title', target: title, spec: { breakable: true, burnable: true } }];
     const listeners = new Set();
     const scene = new DomCollisions();
@@ -353,7 +353,7 @@ test('dom authoring regressions', async () => {
     scene.destroy();
     // A non-breakable pushable still reacts to a bumper. Resolve the capability
     // through discovery and layout before invoking the real collision pipeline.
-    const { Simulation } = await import('../packages/game/src/vehicle/simulation.ts');
+    const { Simulation } = await import('../packages/engine/src/vehicle/simulation.ts');
     const pushScene = new DomCollisions();
     let pushObjects = [{ id: 'move-it', target: title, spec: { pushable: true } }];
     const pushListeners = new Set();

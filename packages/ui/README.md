@@ -6,4 +6,4 @@ React component filenames use PascalCase, hooks use `useName`, and utility and e
 
 Vehicle editing lives in the developer tool at `apps/vehicle-editor/`, outside the runtime UI graph. Run `pnpm run vehicle-editor` from the repository root.
 
-Settings controls and the embed editor read the shared [option catalog](../game/src/options/catalog.ts). One Settings panel handles game behavior, visuals, and performance. Dialog appearance and access belong to the embed editor.
+Settings controls and the embed editor read the shared [option catalog](../engine/src/options/catalog.ts). One Settings panel handles game behavior, visuals, and performance. Dialog appearance and access belong to the embed editor.

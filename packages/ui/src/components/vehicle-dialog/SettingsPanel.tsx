@@ -1,5 +1,5 @@
-import { normalizeVehicleLighting } from '@joy-ride/game/rendering';
-import { coreOptionEntries, type DriveSettings } from '@joy-ride/game/playground';
+import { normalizeVehicleLighting } from '@joy-ride/engine/rendering';
+import { coreOptionEntries, type DriveSettings } from '@joy-ride/engine/playground';
 import { OptionControl } from '../settings/OptionControl';
 
 export function SettingsPanel({

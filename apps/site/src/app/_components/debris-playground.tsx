@@ -2,7 +2,7 @@ import { SiteTexture } from '@joy-ride/ui/controls';
 import { useRef, useState } from 'react';
 import { CodeBlock } from '@joy-ride/ui/code-block';
 import { Button } from '@joy-ride/ui/controls';
-import { debrisAnchors, type DebrisAnchor, type DebrisKind } from '@joy-ride/game/debris';
+import { debrisAnchors, type DebrisAnchor, type DebrisKind } from '@joy-ride/engine/debris';
 import { DebrisSpecimen } from './debris-specimen';
 import {
   sectionClassName,

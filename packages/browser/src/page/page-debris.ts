@@ -5,8 +5,8 @@ import {
   type DebrisHandle,
   type DebrisVector,
   type DebrisBounds,
-} from '@joy-ride/game/debris';
-import type { PlaygroundObject } from '@joy-ride/game/playground';
+} from '@joy-ride/engine/debris';
+import type { PlaygroundObject } from '@joy-ride/engine/playground';
 
 export type PageDebrisTarget = string | Element | Iterable<Element>;
 export type PageDebrisHandle = DebrisHandle;

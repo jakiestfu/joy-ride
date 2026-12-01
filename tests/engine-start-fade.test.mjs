@@ -23,7 +23,7 @@ function parameter() {
 }
 
 test('procedural combustion engine starts with a 300 ms volume ramp', async () => {
-  const { EngineSim } = await import('../packages/game/src/vendor/engine-sim/engine-sim.js');
+  const { EngineSim } = await import('../packages/engine/src/vendor/engine-sim/engine-sim.js');
   const gain = parameter();
   const engine = {
     running: false,
@@ -50,8 +50,8 @@ test('procedural combustion engine starts with a 300 ms volume ramp', async () =
 
 test('synthetic electric voice fades in and cancels its fade when silenced', async () => {
   const [{ ElectricVehicleAudio }, { vehiclePresets }] = await Promise.all([
-    import('../packages/game/src/audio/electric-audio.ts'),
-    import('../packages/game/src/vehicle/presets.ts'),
+    import('../packages/engine/src/audio/electric-audio.ts'),
+    import('../packages/engine/src/vehicle/presets.ts'),
   ]);
   const gain = parameter();
   const neutral = () => ({ setTargetAtTime() {} });
@@ -76,7 +76,7 @@ test('synthetic electric voice fades in and cancels its fade when silenced', asy
 });
 
 test('unmuting a running vehicle fades the shared output over 300 ms', async () => {
-  const { EngineAudio } = await import('../packages/game/src/audio/engine-audio.ts');
+  const { EngineAudio } = await import('../packages/engine/src/audio/engine-audio.ts');
   const gain = parameter();
   const audio = Object.assign(Object.create(EngineAudio.prototype), {
     output: { gain, context: { currentTime: 2 } },

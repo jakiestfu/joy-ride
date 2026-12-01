@@ -8,11 +8,11 @@ test('machine gun regressions', async () => {
       { readControls },
       { clipSideWeaponPanels, drawSideWeaponMount, sideWeaponMuzzle },
     ] = await Promise.all([
-      import('../packages/game/src/rendering/weapons/side-machine-guns.ts'),
-      import('../packages/game/src/vehicle/simulation.ts'),
-      import('../packages/game/src/vehicle/presets.ts'),
-      import('../packages/game/src/input/keyboard.ts'),
-      import('../packages/game/src/rendering/weapons/side-weapon-mount.ts'),
+      import('../packages/engine/src/rendering/weapons/side-machine-guns.ts'),
+      import('../packages/engine/src/vehicle/simulation.ts'),
+      import('../packages/engine/src/vehicle/presets.ts'),
+      import('../packages/engine/src/input/keyboard.ts'),
+      import('../packages/engine/src/rendering/weapons/side-weapon-mount.ts'),
     ]);
     for (const slot of [2, 3, 4, 5])
       if (!readControls(new Set([`Digit${slot}`])).slots.includes(slot))

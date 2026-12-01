@@ -1,8 +1,8 @@
 import { test, vi } from 'vitest';
 import assert from 'node:assert/strict';
-import { elementLiquidSource } from '../packages/game/src/physics/dom-collisions/liquid/liquid.ts';
-import { DomLiquidBacking } from '../packages/game/src/physics/dom-collisions/liquid/liquid-backing.ts';
-import { overlayZIndex } from '../packages/game/src/rendering/scene/page-layers.ts';
+import { elementLiquidSource } from '../packages/engine/src/physics/dom-collisions/liquid/liquid.ts';
+import { DomLiquidBacking } from '../packages/engine/src/physics/dom-collisions/liquid/liquid-backing.ts';
+import { overlayZIndex } from '../packages/engine/src/rendering/scene/page-layers.ts';
 
 test('authored liquids use CSS pigment or their material preset', () => {
   vi.stubGlobal('getComputedStyle', (element) => element.css);

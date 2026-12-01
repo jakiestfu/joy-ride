@@ -7,9 +7,9 @@ test('opening entrance accelerates, drifts, and stops near its target', async ()
     { Simulation, magnitude, v },
     { vehiclePresets },
   ] = await Promise.all([
-    import('../packages/game/src/public/intro.ts'),
-    import('../packages/game/src/vehicle/simulation.ts'),
-    import('../packages/game/src/vehicle/presets.ts'),
+    import('../packages/engine/src/public/intro.ts'),
+    import('../packages/engine/src/vehicle/simulation.ts'),
+    import('../packages/engine/src/vehicle/presets.ts'),
   ]);
   const preset = vehiclePresets.porsche911997;
   const scale = 28;

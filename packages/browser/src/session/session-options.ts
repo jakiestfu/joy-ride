@@ -1,4 +1,4 @@
-import { resolveCoreOptions } from '@joy-ride/game/playground';
+import { resolveCoreOptions } from '@joy-ride/engine/playground';
 import type { BrowserSessionOptions, BrowserSessionUpdate } from '../contracts';
 import {
   sessionMountFields,

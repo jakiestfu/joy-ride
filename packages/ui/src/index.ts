@@ -1,4 +1,4 @@
-/** React integration and presentation components. Engine APIs live in @joy-ride/game. */
+/** React integration and presentation components. Engine APIs live in @joy-ride/engine. */
 export { JoyRide } from './components/canvas/JoyRide';
 export { VehicleHint } from './components/overlays/VehicleHint';
 export type { JoyRideProps, JoyRideState, JoyRideHandle } from './components/canvas/JoyRide';

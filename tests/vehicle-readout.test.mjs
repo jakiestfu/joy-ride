@@ -3,9 +3,9 @@ import assert from 'node:assert/strict';
 import {
   ENGINE_PROFILES,
   VEHICLE_PRESETS,
-} from '../packages/game/src/vendor/engine-sim/profiles.js';
-import { gearVehicle } from '../packages/game/src/vendor/engine-sim/gearbox.js';
-import { Drivetrain } from '../packages/game/src/vendor/engine-sim/physics.js';
+} from '../packages/engine/src/vendor/engine-sim/profiles.js';
+import { gearVehicle } from '../packages/engine/src/vendor/engine-sim/gearbox.js';
+import { Drivetrain } from '../packages/engine/src/vendor/engine-sim/physics.js';
 
 test('vehicle readout follows the drivetrain and game state', async () => {
   const [
@@ -16,10 +16,10 @@ test('vehicle readout follows the drivetrain and game state', async () => {
     { vehiclePresets },
   ] = await Promise.all([
     import('../packages/browser/src/vehicle/vehicle-readout.ts'),
-    import('../packages/game/src/audio/engine-audio.ts'),
-    import('../packages/game/src/vehicle/simulation.ts'),
-    import('../packages/game/src/vehicle/vehicle-entity.ts'),
-    import('../packages/game/src/vehicle/presets.ts'),
+    import('../packages/engine/src/audio/engine-audio.ts'),
+    import('../packages/engine/src/vehicle/simulation.ts'),
+    import('../packages/engine/src/vehicle/vehicle-entity.ts'),
+    import('../packages/engine/src/vehicle/presets.ts'),
   ]);
   const sim = new Simulation();
   sim.setPreset(vehiclePresets.porsche911997);

@@ -1,4 +1,4 @@
-import type { CoreOptionsPatch } from '@joy-ride/game/playground';
+import type { CoreOptionsPatch } from '@joy-ride/engine/playground';
 import {
   useEffect,
   useLayoutEffect,
@@ -12,7 +12,7 @@ import {
   type CanvasLevel,
   type CanvasWorldFrame,
   type CanvasWorldOptions,
-} from '@joy-ride/game';
+} from '@joy-ride/engine';
 
 export type CanvasDriveProps = CoreOptionsPatch & {
   level: CanvasLevel;

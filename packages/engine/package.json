@@ -1,8 +1,8 @@
 {
-  "name": "@joy-ride/game",
-  "version": "0.24.6",
+  "name": "@joy-ride/engine",
+  "version": "0.25.0",
   "type": "module",
-  "private": false,
+  "private": true,
   "dependencies": {
     "@types/culori": "^4.0.1",
     "culori": "^4.0.2",

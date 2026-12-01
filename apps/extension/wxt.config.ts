@@ -4,6 +4,12 @@ import tailwindcss from '@tailwindcss/vite';
 
 export default defineConfig({
   imports: false,
+  hooks: {
+    'config:resolved': ({ config }) => {
+      // WXT 0.21 still installs unimport when imports:false; disable its implicit transform too.
+      Object.assign(config.imports, { autoImport: false });
+    },
+  },
   manifest: ({ browser }) => ({
     name: 'Joy Ride',
     description: 'Drive a tiny car through the current page.',

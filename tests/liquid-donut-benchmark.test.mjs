@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { performance } from 'node:perf_hooks';
 import { test, vi } from 'vitest';
-import { GroundLiquids } from '../packages/game/src/rendering/fluid/ground-liquids.ts';
+import { GroundLiquids } from '../packages/engine/src/rendering/fluid/ground-liquids.ts';
 
 test('eight paint puddles under a four-tire donut with burnout spray stay within the CPU frame budget', () => {
   let seed = 42;

@@ -3,7 +3,7 @@ dist
 coverage
 pnpm-lock.yaml
 packages/ui/src/components/ui
-packages/game/src/vendor
+packages/engine/src/vendor
 apps/extension/.wxt
 apps/extension/.output
 apps/desktop/dist

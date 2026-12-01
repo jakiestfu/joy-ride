@@ -11,9 +11,9 @@ test('roof rocket regressions', async () => {
   });
   {
     const [{ RoofRocket }, { Simulation }, { vehiclePresets }] = await Promise.all([
-      import('../packages/game/src/rendering/weapons/roof-rocket.ts'),
-      import('../packages/game/src/vehicle/simulation.ts'),
-      import('../packages/game/src/vehicle/presets.ts'),
+      import('../packages/engine/src/rendering/weapons/roof-rocket.ts'),
+      import('../packages/engine/src/vehicle/simulation.ts'),
+      import('../packages/engine/src/vehicle/presets.ts'),
     ]);
     for (const preset of Object.values(vehiclePresets)) {
       const { xM, yM, sizeM } = preset.roofRocket;

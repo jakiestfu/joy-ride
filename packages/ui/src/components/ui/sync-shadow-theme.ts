@@ -1,4 +1,4 @@
-import { optionDefaults, type RuntimeOptions } from '@joy-ride/game/playground';
+import { optionDefaults, type RuntimeOptions } from '@joy-ride/engine/playground';
 export { shadowCss } from './shadow-css';
 
 function preferredDialogTheme(): 'light' | 'dark' {

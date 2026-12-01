@@ -12,14 +12,14 @@ test('brake and gas spin rear tires and throw every liquid behind the car', asyn
     { tireSmokeEmission },
     { liquidConfig },
   ] = await Promise.all([
-    import('../packages/game/src/input/keyboard.ts'),
-    import('../packages/game/src/vehicle/simulation.ts'),
-    import('../packages/game/src/vehicle/vehicle-entity.ts'),
-    import('../packages/game/src/rendering/fluid/ground-liquids.ts'),
-    import('../packages/game/src/rendering/vehicle/vehicle-tire-emission.ts'),
-    import('../packages/game/src/rendering/fluid/liquid-spray.ts'),
-    import('../packages/game/src/rendering/marks/tire-smoke.ts'),
-    import('../packages/game/src/physics/liquid/liquid-config.ts'),
+    import('../packages/engine/src/input/keyboard.ts'),
+    import('../packages/engine/src/vehicle/simulation.ts'),
+    import('../packages/engine/src/vehicle/vehicle-entity.ts'),
+    import('../packages/engine/src/rendering/fluid/ground-liquids.ts'),
+    import('../packages/engine/src/rendering/vehicle/vehicle-tire-emission.ts'),
+    import('../packages/engine/src/rendering/fluid/liquid-spray.ts'),
+    import('../packages/engine/src/rendering/marks/tire-smoke.ts'),
+    import('../packages/engine/src/physics/liquid/liquid-config.ts'),
   ]);
 
   assert.deepEqual(drivePedals(false, true), { throttle: -1, brake: 0 });

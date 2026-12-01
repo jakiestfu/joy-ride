@@ -5,9 +5,9 @@ test('vehicle configuration regressions', async () => {
   vi.stubGlobal('document', { hidden: true });
   try {
     const [{ GameWorld }, { Simulation }, { vehiclePresets }] = await Promise.all([
-      import('../packages/game/src/game/game-world.ts'),
-      import('../packages/game/src/vehicle/simulation.ts'),
-      import('../packages/game/src/vehicle/presets.ts'),
+      import('../packages/engine/src/game/game-world.ts'),
+      import('../packages/engine/src/vehicle/simulation.ts'),
+      import('../packages/engine/src/vehicle/presets.ts'),
     ]);
     const sounds = [];
     const masks = [];

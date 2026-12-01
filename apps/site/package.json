@@ -1,6 +1,6 @@
 {
   "name": "@joy-ride/site",
-  "version": "0.24.6",
+  "version": "0.25.0",
   "type": "module",
   "private": true,
   "dependencies": {
@@ -10,7 +10,7 @@
     "next": "16.4.6",
     "react": "19.3.1",
     "react-dom": "19.3.1",
-    "@joy-ride/game": "workspace:*",
+    "@joy-ride/engine": "workspace:*",
     "@joy-ride/browser": "workspace:*"
   },
   "scripts": {

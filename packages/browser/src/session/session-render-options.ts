@@ -1,4 +1,4 @@
-import { applyRenderingSettings, type Renderer } from '@joy-ride/game/rendering';
+import { applyRenderingSettings, type Renderer } from '@joy-ride/engine/rendering';
 import type { normalizeSessionOptions } from './session-options';
 type SessionOptions = ReturnType<typeof normalizeSessionOptions>;
 export function applySessionRenderOptions(

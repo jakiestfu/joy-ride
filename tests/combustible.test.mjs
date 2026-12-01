@@ -38,13 +38,13 @@ test('combustible regressions', async () => {
       { Renderer },
       { CombustionEffects },
     ] = await Promise.all([
-      import('../packages/game/src/physics/dom-collisions.ts'),
-      import('../packages/game/src/physics/combustion/combustible.ts'),
-      import('../packages/game/src/vehicle/presets.ts'),
-      import('../packages/game/src/vehicle/simulation.ts'),
-      import('../packages/game/src/vehicle/vehicle-entity.ts'),
-      import('../packages/game/src/rendering/renderer.ts'),
-      import('../packages/game/src/rendering/fire/combustion-effects.ts'),
+      import('../packages/engine/src/physics/dom-collisions.ts'),
+      import('../packages/engine/src/physics/combustion/combustible.ts'),
+      import('../packages/engine/src/vehicle/presets.ts'),
+      import('../packages/engine/src/vehicle/simulation.ts'),
+      import('../packages/engine/src/vehicle/vehicle-entity.ts'),
+      import('../packages/engine/src/rendering/renderer.ts'),
+      import('../packages/engine/src/rendering/fire/combustion-effects.ts'),
     ]);
     const preset = vehiclePresets.porsche911997;
     assert.equal(combustibleStage(100, 100), 'intact');

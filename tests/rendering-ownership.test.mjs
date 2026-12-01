@@ -9,10 +9,10 @@ test('rendering ownership regressions', async () => {
   try {
     const [{ RenderCamera }, { VehiclePainter }, { Simulation }, { vehiclePresets }] =
       await Promise.all([
-        import('../packages/game/src/rendering/scene/render-camera.ts'),
-        import('../packages/game/src/rendering/vehicle/vehicle-painter.ts'),
-        import('../packages/game/src/vehicle/simulation.ts'),
-        import('../packages/game/src/vehicle/presets.ts'),
+        import('../packages/engine/src/rendering/scene/render-camera.ts'),
+        import('../packages/engine/src/rendering/vehicle/vehicle-painter.ts'),
+        import('../packages/engine/src/vehicle/simulation.ts'),
+        import('../packages/engine/src/vehicle/presets.ts'),
       ]);
     let imageCreates = 0,
       canvasCreates = 0;

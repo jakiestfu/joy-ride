@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
-import { CanvasWorld } from '@joy-ride/game';
-import { defineLiquid, liquidKind, type LiquidKind } from '@joy-ride/game/physics';
-import type { GroundLiquids } from '@joy-ride/game/rendering';
+import { CanvasWorld } from '@joy-ride/engine';
+import { defineLiquid, liquidKind, type LiquidKind } from '@joy-ride/engine/physics';
+import type { GroundLiquids } from '@joy-ride/engine/rendering';
 
 if (new URLSearchParams(location.search).has('profile'))
   (window as typeof window & { __drivePerf?: Record<string, unknown> }).__drivePerf = {};

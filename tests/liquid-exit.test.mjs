@@ -13,12 +13,12 @@ test('liquid exit regressions', async () => {
       { liquidResidue },
       { drawLiquidTread },
     ] = await Promise.all([
-      import('../packages/game/src/rendering/marks/tire-paint.ts'),
-      import('../packages/game/src/rendering/vehicle/vehicle-liquid-contact.ts'),
-      import('../packages/game/src/vehicle/vehicle-entity.ts'),
-      import('../packages/game/src/vehicle/simulation.ts'),
-      import('../packages/game/src/physics/liquid/liquid-config.ts'),
-      import('../packages/game/src/rendering/fluid/liquid-tread.ts'),
+      import('../packages/engine/src/rendering/marks/tire-paint.ts'),
+      import('../packages/engine/src/rendering/vehicle/vehicle-liquid-contact.ts'),
+      import('../packages/engine/src/vehicle/vehicle-entity.ts'),
+      import('../packages/engine/src/vehicle/simulation.ts'),
+      import('../packages/engine/src/physics/liquid/liquid-config.ts'),
+      import('../packages/engine/src/rendering/fluid/liquid-tread.ts'),
     ]);
     for (const material of ['paint', 'oil', 'mud', 'concept-water', 'element', 'mixed-paint']) {
       for (const hz of [30, 60, 120]) {

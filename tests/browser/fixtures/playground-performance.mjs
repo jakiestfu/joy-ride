@@ -50,14 +50,14 @@ window.$RefreshSig$ = () => (type) => type;
 window.__vite_plugin_react_preamble_installed__ = true;
 if (profileMethods) {
   const modules = await Promise.all([
-    import('../../../packages/game/src/game/game-world.ts'),
-    import('../../../packages/game/src/physics/dom-collisions.ts'),
-    import('../../../packages/game/src/rendering/renderer.ts'),
-    import('../../../packages/game/src/playground/registry.ts'),
-    import('../../../packages/game/src/playground/zones.ts'),
+    import('../../../packages/engine/src/game/game-world.ts'),
+    import('../../../packages/engine/src/physics/dom-collisions.ts'),
+    import('../../../packages/engine/src/rendering/renderer.ts'),
+    import('../../../packages/engine/src/playground/registry.ts'),
+    import('../../../packages/engine/src/playground/zones.ts'),
     import('../../../packages/browser/src/page/page-playground.ts'),
-    import('../../../packages/game/src/rendering/fluid/ground-liquids.ts'),
-    import('../../../packages/game/src/rendering/fluid/liquid-shape-field.ts'),
+    import('../../../packages/engine/src/rendering/fluid/ground-liquids.ts'),
+    import('../../../packages/engine/src/rendering/fluid/liquid-shape-field.ts'),
   ]);
   const groups = [
     [modules[0].GameWorld, ['step', 'present']],

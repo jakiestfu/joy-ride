@@ -3,18 +3,18 @@ import { SessionController, type SessionScene } from './session-controller';
 import { createBrowserPointer } from '../browser-pointer';
 import { normalizeSessionOptions, resolveSessionUpdate } from './session-options';
 import { applySessionRenderOptions } from './session-render-options';
-import type { Renderer } from '@joy-ride/game/rendering';
-import { GameWorld, PresentedFrameRate } from '@joy-ride/game/engine';
+import type { Renderer } from '@joy-ride/engine/rendering';
+import { GameWorld, PresentedFrameRate } from '@joy-ride/engine/engine';
 
-import { EngineAudio } from '@joy-ride/game/audio';
+import { EngineAudio } from '@joy-ride/engine/audio';
 
-import { magnitude, Simulation, v, type Controls } from '@joy-ride/game/simulation';
-import { Odometer, vehicleReadout } from '@joy-ride/game/vehicles';
+import { magnitude, Simulation, v, type Controls } from '@joy-ride/engine/simulation';
+import { Odometer, vehicleReadout } from '@joy-ride/engine/vehicles';
 
-import { DomCollisions } from '@joy-ride/game/physics';
-import { PlaygroundRegistry } from '@joy-ride/game/playground';
+import { DomCollisions } from '@joy-ride/engine/physics';
+import { PlaygroundRegistry } from '@joy-ride/engine/playground';
 
-import { IntroDriver, IntroPath, introEntryPoint } from '@joy-ride/game/intro';
+import { IntroDriver, IntroPath, introEntryPoint } from '@joy-ride/engine/intro';
 
 import { PagePlayground } from '../page/page-playground';
 import { BrowserRuntime, BrowserResources, invokeHost } from '../browser-runtime';
@@ -25,7 +25,7 @@ import type {
 } from '../contracts';
 
 export type SessionRendering = Pick<
-  typeof import('@joy-ride/game/rendering'),
+  typeof import('@joy-ride/engine/rendering'),
   'Renderer' | 'installPageLayers'
 >;
 

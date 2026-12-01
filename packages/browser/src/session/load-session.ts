@@ -1,4 +1,4 @@
-import { installPageLayers, loadRenderer } from '@joy-ride/game/rendering';
+import { installPageLayers, loadRenderer } from '@joy-ride/engine/rendering';
 import type { BrowserSession } from './browser-session';
 
 /** Preserve runtime boundaries when another bundler consumes the npm distribution. */

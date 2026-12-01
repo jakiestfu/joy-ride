@@ -11,8 +11,8 @@ test('browser pointer regressions', async () => {
       await Promise.all([
         import('../packages/browser/src/browser-pointer.ts'),
         import('../packages/browser/src/browser-runtime.ts'),
-        import('../packages/game/src/vehicle/simulation.ts'),
-        import('../packages/game/src/rendering/vehicle/vehicle-painter.ts'),
+        import('../packages/engine/src/vehicle/simulation.ts'),
+        import('../packages/engine/src/rendering/vehicle/vehicle-painter.ts'),
       ]);
     class Target {
       listeners = new Map();

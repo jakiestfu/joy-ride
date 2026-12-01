@@ -2,11 +2,11 @@ import { test } from 'vitest';
 import assert from 'node:assert/strict';
 import { writeFile } from 'node:fs/promises';
 import { webgl } from './helpers/webgl.mjs';
-import { createGpuProgram } from '../packages/game/src/rendering/gpu/webgl-resources';
+import { createGpuProgram } from '../packages/engine/src/rendering/gpu/webgl-resources';
 test('browser toy performance regressions', async () => {
   {
     const { PageSurfaceTones } =
-      await import('../packages/game/src/rendering/scene/surface-tone.ts');
+      await import('../packages/engine/src/rendering/scene/surface-tone.ts');
     let hitTests = 0;
     let localDark = true;
     const samples = new PageSurfaceTones(() => {
@@ -38,7 +38,7 @@ test('browser toy performance regressions', async () => {
       false,
       'stationary local theme changes are seen within 80ms',
     );
-    const { WebGLFluid } = await import('../packages/game/src/rendering/webgl-fluid/solver.ts');
+    const { WebGLFluid } = await import('../packages/engine/src/rendering/webgl-fluid/solver.ts');
     const fluid = Object.create(WebGLFluid.prototype);
     let attributeLookups = 0,
       uniformLookups = 0,

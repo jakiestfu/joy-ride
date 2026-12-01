@@ -5,6 +5,7 @@ import { resolve } from 'node:path';
 const build = await rolldown({
   input: {
     index: resolve('src/index.tsx'),
+    react: resolve('src/react.tsx'),
     bookmarklet: resolve('src/startup/bookmarklet.ts'),
   },
   external: (id) =>

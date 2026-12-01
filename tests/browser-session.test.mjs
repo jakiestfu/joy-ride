@@ -178,8 +178,8 @@ test('browser session regressions', async () => {
   try {
     const [{ BrowserSession }, { EngineAudio }, { vehiclePresets }] = await Promise.all([
       import('../packages/browser/src/session/browser-session.ts'),
-      import('../packages/game/src/audio/engine-audio.ts'),
-      import('../packages/game/src/vehicle/presets.ts'),
+      import('../packages/engine/src/audio/engine-audio.ts'),
+      import('../packages/engine/src/vehicle/presets.ts'),
     ]);
     const sounds = new Map();
     const originalStart = EngineAudio.prototype.start;

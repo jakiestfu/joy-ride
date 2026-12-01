@@ -2,8 +2,8 @@ import type { SceneCapture } from '../tests/browser/fixtures/scene-capture';
 import type { PickupReview } from '../tests/browser/fixtures/pickup-shimmer';
 import type { ObjectiveReview } from '../tests/browser/fixtures/objectives';
 import type { BrowserSession } from '../packages/browser/src/session/browser-session';
-import type { GameWorld } from '../packages/game/src/game/game-world';
-import type { PickupPulse } from '../packages/game/src/vehicle/pickup-effect';
+import type { GameWorld } from '../packages/engine/src/game/game-world';
+import type { PickupPulse } from '../packages/engine/src/vehicle/pickup-effect';
 
 declare global {
   interface Window {

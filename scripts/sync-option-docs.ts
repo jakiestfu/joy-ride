@@ -1,4 +1,4 @@
-import type { OptionEntry, OptionCategory } from '../packages/game/src/options/catalog.ts';
+import type { OptionEntry, OptionCategory } from '../packages/engine/src/options/catalog.ts';
 import { format, resolveConfig } from 'prettier';
 import { readFile, writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
@@ -56,7 +56,7 @@ export function optionReference(entries: readonly OptionEntry[]) {
   return `### All options\n\nEvery shared setting is shown below with its default. Omit settings you do not need. Click a property name to jump to its reference. \`undefined\` leaves optional styling unset; \`hint: false\` keeps the hint off.\n\n\`\`\`js\n${code}\n\`\`\`\n\n${tables}`;
 }
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
-  const { coreOptionEntries } = await import('../packages/game/src/options/catalog.ts');
+  const { coreOptionEntries } = await import('../packages/engine/src/options/catalog.ts');
   const path = new URL('../packages/ui/src/documentation/api.md', import.meta.url);
   const source = await readFile(path, 'utf8');
   const generated = `<!-- options:start -->\n${optionReference(coreOptionEntries)}\n<!-- options:end -->`;

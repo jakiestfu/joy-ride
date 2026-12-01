@@ -11,8 +11,8 @@ test('fire transfers from burning ink to a fuel div and onward to nearby ink', a
     },
   );
   const [{ DomCollisions, CombustibleObject }, { flamethrowerDefaults }] = await Promise.all([
-    import('../packages/game/src/physics/dom-collisions.ts'),
-    import('../packages/game/src/vehicle/presets.ts'),
+    import('../packages/engine/src/physics/dom-collisions.ts'),
+    import('../packages/engine/src/vehicle/presets.ts'),
   ]);
   const piece = (x) => ({
     base: { x, y: 0, width: 12, height: 12 },
@@ -63,8 +63,8 @@ test('external fire reaches only nearby artwork', async () => {
     },
   );
   const [{ DomCollisions }, { flamethrowerDefaults }] = await Promise.all([
-    import('../packages/game/src/physics/dom-collisions.ts'),
-    import('../packages/game/src/vehicle/presets.ts'),
+    import('../packages/engine/src/physics/dom-collisions.ts'),
+    import('../packages/engine/src/vehicle/presets.ts'),
   ]);
   const piece = (x) => ({
     base: { x, y: 0, width: 12, height: 12 },
@@ -92,7 +92,7 @@ test('external fire reaches only nearby artwork', async () => {
 
 test('material interaction snapshots fire sources and checkpoints pending liquid heat', async () => {
   const { MaterialInteractions } =
-    await import('../packages/game/src/game/material-interactions.ts');
+    await import('../packages/engine/src/game/material-interactions.ts');
   const liquidIgnitions = [];
   const exposures = [];
   const sources = [
@@ -125,7 +125,7 @@ test('material interaction snapshots fire sources and checkpoints pending liquid
 
 test('built-in heat domains do not rebuild fire sources on every physics tick', async () => {
   const { MaterialInteractions } =
-    await import('../packages/game/src/game/material-interactions.ts');
+    await import('../packages/engine/src/game/material-interactions.ts');
   let sceneReads = 0;
   let liquidReads = 0;
   const interactions = new MaterialInteractions(
@@ -159,8 +159,8 @@ test('built-in heat domains do not rebuild fire sources on every physics tick', 
 
 test('canvas objects exchange heat with liquid and combined fuel uses one lifecycle', async () => {
   const [{ CanvasScene }, { MaterialInteractions }] = await Promise.all([
-    import('../packages/game/src/game/canvas/canvas-scene.ts'),
-    import('../packages/game/src/game/material-interactions.ts'),
+    import('../packages/engine/src/game/canvas/canvas-scene.ts'),
+    import('../packages/engine/src/game/material-interactions.ts'),
   ]);
   const rectangle = (id, x) => ({
     id,

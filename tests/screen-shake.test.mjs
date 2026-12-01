@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 test('screen shake regressions', async () => {
   {
     const { ScreenShake, crashShakeEvent, defaultScreenShakeProfiles } =
-      await import('../packages/game/src/rendering/scene/screen-shake.ts');
+      await import('../packages/engine/src/rendering/scene/screen-shake.ts');
     assert.equal(crashShakeEvent(0.7), null);
     assert.equal(crashShakeEvent(1), 'crashLow');
     assert.equal(crashShakeEvent(5), 'crashMedium');

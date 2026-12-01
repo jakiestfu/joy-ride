@@ -9,7 +9,7 @@ test('page layers regressions', async () => {
   );
   try {
     const { overlayLayers, overlayZIndex, installPageLayers } =
-      await import('../packages/game/src/rendering/scene/page-layers.ts');
+      await import('../packages/engine/src/rendering/scene/page-layers.ts');
     assert.ok(overlayLayers.world < overlayLayers.foreground);
     assert.ok(overlayLayers.foreground < overlayLayers.backdrop);
     assert.ok(overlayLayers.backdrop < overlayLayers.controls);

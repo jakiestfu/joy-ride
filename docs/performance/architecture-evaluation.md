@@ -47,7 +47,7 @@ E6, sharing one WebGL context through `transferToImageBitmap`, was not run. It o
 
 ## Built: fluid quality governor
 
-`FluidQualityGovernor` (`packages/game/src/rendering/fluid/fluid-quality-governor.ts`) lowers smoke, fire, and ghost quality below the configured level, one step at a time.
+`FluidQualityGovernor` (`packages/engine/src/rendering/fluid/fluid-quality-governor.ts`) lowers smoke, fire, and ghost quality below the configured level, one step at a time.
 
 - **When it steps down:** a fluid field is running, at least 8 frames within 2 s exceed 1.5 × a 60 Hz frame, and those frames' main-thread work stayed under 80% of the budget. Steady 30 FPS therefore counts; a 120 Hz display presenting at 60 FPS does not.
 - **When it steps up:** after 10 s without misses while fluids run. A step down within 5 s of a step up doubles the next wait, up to 120 s.

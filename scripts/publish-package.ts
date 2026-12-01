@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 
-function run(command: string, args: string[], capture = false): string {
+const run = (command: string, args: string[], capture = false): string => {
   const result = spawnSync(command, args, {
     cwd: root,
     encoding: 'utf8',
@@ -14,14 +14,26 @@ function run(command: string, args: string[], capture = false): string {
   if (result.error) throw result.error;
   if (result.status !== 0) {
     const detail = capture ? `\n${result.stderr.trim()}` : '';
-    throw new Error(
-      `${command} ${args.join(' ')} failed with exit code ${result.status}.${detail}`,
+    throw Object.assign(
+      new Error(`${command} ${args.join(' ')} failed with exit code ${result.status}.${detail}`),
+      { stdout: result.stdout, stderr: result.stderr },
     );
   }
   return result.stdout;
-}
+};
 
-export async function publishPackage(command = run) {
+const packageNotFound = (error: unknown): boolean => {
+  if (!error || typeof error !== 'object' || !('stdout' in error)) return false;
+  if (typeof error.stdout !== 'string') return false;
+  try {
+    const response = JSON.parse(error.stdout);
+    return response?.error?.code === 'E404';
+  } catch {
+    return false;
+  }
+};
+
+export const publishPackage = async (command = run) => {
   const {
     name,
     version,
@@ -35,12 +47,12 @@ export async function publishPackage(command = run) {
       command('npm', ['view', name, 'versions', '--json', '--prefer-online'], true),
     );
   } catch (error) {
-    throw new Error(
-      `Could not verify published versions for ${name}; nothing was built or published.`,
-      {
-        cause: error,
-      },
-    );
+    if (packageNotFound(error)) versions = [];
+    else
+      throw new Error(
+        `Could not verify published versions for ${name}; nothing was built or published.`,
+        { cause: error },
+      );
   }
   if (!Array.isArray(versions) || !versions.every((item) => typeof item === 'string')) {
     throw new Error(
@@ -57,7 +69,7 @@ export async function publishPackage(command = run) {
   command('pnpm', ['run', 'build:package']);
   command('pnpm', ['run', 'check:package']);
   command('npm', ['publish', './packages/embed/dist', '--access', 'public']);
-}
+};
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === resolve(process.argv[1])) {
   try {

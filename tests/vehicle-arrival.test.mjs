@@ -1,7 +1,7 @@
 import { test } from 'vitest';
 import assert from 'node:assert/strict';
-import { Simulation, magnitude, v } from '../packages/game/src/vehicle/simulation.ts';
-import { vehiclePresets } from '../packages/game/src/vehicle/presets.ts';
+import { Simulation, magnitude, v } from '../packages/engine/src/vehicle/simulation.ts';
+import { vehiclePresets } from '../packages/engine/src/vehicle/presets.ts';
 import {
   planVehicleArrival,
   VehicleArrival,

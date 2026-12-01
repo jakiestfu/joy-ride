@@ -11,13 +11,13 @@ test('state regressions', async () => {
       { Sparks },
       { VehicleEntity },
     ] = await Promise.all([
-      import('../packages/game/src/vehicle/simulation.ts'),
-      import('../packages/game/src/vehicle/odometer.ts'),
-      import('../packages/game/src/rendering/marks/tire-paint.ts'),
-      import('../packages/game/src/rendering/marks/skid-tiles.ts'),
-      import('../packages/game/src/rendering/marks/tire-mark-tiles.ts'),
-      import('../packages/game/src/rendering/weapons/sparks.ts'),
-      import('../packages/game/src/vehicle/vehicle-entity.ts'),
+      import('../packages/engine/src/vehicle/simulation.ts'),
+      import('../packages/engine/src/vehicle/odometer.ts'),
+      import('../packages/engine/src/rendering/marks/tire-paint.ts'),
+      import('../packages/engine/src/rendering/marks/skid-tiles.ts'),
+      import('../packages/engine/src/rendering/marks/tire-mark-tiles.ts'),
+      import('../packages/engine/src/rendering/weapons/sparks.ts'),
+      import('../packages/engine/src/vehicle/vehicle-entity.ts'),
     ]);
     const sim = new Simulation();
     sim.body.position = v(12, -7);

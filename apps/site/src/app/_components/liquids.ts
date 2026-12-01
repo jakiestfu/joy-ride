@@ -1,4 +1,4 @@
-import type { LiquidDefinitionOptions } from '@joy-ride/game/playground';
+import type { LiquidDefinitionOptions } from '@joy-ride/engine/playground';
 
 export const liquidChoices = ['oil', 'water', 'mud', 'paint'] as const;
 export type HomeLiquid = (typeof liquidChoices)[number];

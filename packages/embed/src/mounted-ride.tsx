@@ -1,4 +1,5 @@
 import { BrowserResources } from '@joy-ride/browser/lifecycle';
+import type { GameWorld } from '@joy-ride/engine/engine';
 import { driveHereArrival, markedInitialArrival } from '@joy-ride/browser';
 import { resolvePersistOptions } from '@joy-ride/browser';
 import {
@@ -7,13 +8,12 @@ import {
   PlaygroundRegistry,
   validatePlayerConfiguration,
   validatePortableEntry,
-} from '@joy-ride/game/playground';
-import { listVehiclePresets } from '@joy-ride/game/vehicles';
+} from '@joy-ride/engine/playground';
+import { listVehiclePresets } from '@joy-ride/engine/vehicles';
 import { JoyRide, VehicleHint, type JoyRideHandle } from '@joy-ride/ui/embed-core';
 import { shadowCss, syncShadowTheme } from '@joy-ride/ui/theme';
 import rawThemeCss from '@joy-ride/ui/theme.css?inline';
-import { createRef, lazy, Suspense } from 'react';
-import { createRoot, type Root } from 'react-dom/client';
+import { createRef, lazy, Suspense, type ReactNode } from 'react';
 import {
   mountOptionNames,
   validateMountHost,
@@ -34,7 +34,17 @@ const VehiclePopover = lazy(() =>
 );
 let active: RideController | undefined;
 export const getActive = () => active;
-export function mount(input: MountOptions | PlaygroundConfiguration = {}): RideController {
+type RidePresentation = { render: (children: ReactNode) => void; unmount: () => void };
+type CreatePresentation = (
+  target: HTMLElement | ShadowRoot,
+  onError: (error: unknown) => void,
+) => RidePresentation;
+
+/** The imperative API and native React component share one controller and presentation. */
+export const createMountedRide = (
+  input: MountOptions | PlaygroundConfiguration,
+  createPresentation: CreatePresentation,
+): RideController => {
   const mountedAt = performance.now();
   const parsed = 'format' in input ? parsePlaygroundConfiguration(input) : input;
   const {
@@ -77,12 +87,13 @@ export function mount(input: MountOptions | PlaygroundConfiguration = {}): RideC
         if (slot && slot.action === 'eject') registry.resolveLiquid(slot.liquid);
     }
     const driveRef = createRef<JoyRideHandle>();
-    let initialArrivalPending = true;
+    let arrivalWorld: GameWorld | undefined;
+    let arrivalAbort: AbortController | undefined;
+    resources.own(() => arrivalAbort?.abort());
     let hintActive = false;
     let hasInteracted = false;
     let stopFollowingArrival = () => {};
     resources.own(() => stopFollowingArrival());
-    let activateInitialVehicle = () => {};
     let render = () => {};
     const runtime = createEmbedRuntime({
       options,
@@ -109,9 +120,7 @@ export function mount(input: MountOptions | PlaygroundConfiguration = {}): RideC
     let stopThemeSync = shadow ? syncShadowTheme(host, themeMode) : () => {};
     resources.own(() => stopThemeSync());
     document.body.append(host);
-    const reactRoot: Root = createRoot(shadow ?? host, {
-      onUncaughtError: (error) => runtime.onReactError(error),
-    });
+    const reactRoot = createPresentation(shadow ?? host, runtime.onReactError);
     resources.own(() => reactRoot.unmount());
     render = () => {
       if (runtime.stopped) return;
@@ -130,14 +139,14 @@ export function mount(input: MountOptions | PlaygroundConfiguration = {}): RideC
             playground={registry}
             initialArrivalPending
             onReady={(world) => {
-              if (initialArrivalPending) {
-                activateInitialVehicle = () => {
-                  if (!initialArrivalPending) return;
-                  initialArrivalPending = false;
-                  world.sim.paused = false;
-                };
-              }
+              if (arrivalWorld === world || runtime.stopped) return;
+              arrivalWorld = world;
+              arrivalAbort?.abort();
+              arrivalAbort = new AbortController();
+              stopFollowingArrival();
+              hintActive = false;
               runtime.onReady();
+              void startInitialArrival(world, arrivalAbort.signal);
             }}
             overlay
             overlayRoot={shadow ?? undefined}
@@ -232,70 +241,60 @@ export function mount(input: MountOptions | PlaygroundConfiguration = {}): RideC
         </Suspense>,
       );
     };
-    runtime.connect();
-    active = controller;
-    render();
-    const arrivalAbort = new AbortController();
-    resources.own(() => arrivalAbort.abort());
-    void controller.ready
-      .then(async () => {
+    // React Strict Mode can replace a ready session after its entrance has started.
+    // Each world owns its entrance; stale sessions must not reveal or pause the replacement.
+    const startInitialArrival = async (world: GameWorld, signal: AbortSignal) => {
+      const isCancelled = () =>
+        runtime.stopped || signal.aborted || world !== driveRef.current?.getPlayground()?.world;
+      try {
         const target =
           typeof initialEntry?.target === 'string'
             ? document.querySelector(initialEntry.target)
             : initialEntry?.target;
         const settled =
           target instanceof Element
-            ? await waitForInitialArrivalTarget(target, () => runtime.stopped)
+            ? await waitForInitialArrivalTarget(target, isCancelled)
             : !!target;
-        if (runtime.stopped) return;
+        if (isCancelled()) return;
         const arrival = settled
           ? { ...initialEntry!, target: target! }
           : defaultInitialArrival(window);
-        const elapsed = await waitForInitialArrivalDelay(
-          arrival.delayMs ?? 0,
-          mountedAt,
-          arrivalAbort.signal,
-        );
-        if (runtime.stopped || !elapsed) return;
+        const elapsed = await waitForInitialArrivalDelay(arrival.delayMs ?? 0, mountedAt, signal);
+        if (isCancelled() || !elapsed) return;
+        const drive = driveRef.current;
+        if (!drive) return;
         const markerPoint =
           settled && target instanceof Element ? arrivalTargetPoint(target, arrival.stopAt) : null;
-        activateInitialVehicle();
-        const entrance = driveRef.current?.enterAt({ ...arrival, delayMs: 0 });
-        if (!entrance) {
-          driveRef.current?.getPlayground()?.world.renderer.setVehicleArrivalOpacity(1);
-          return;
+        world.sim.paused = false;
+        const result = await drive.enterAt({ ...arrival, delayMs: 0 });
+        if (isCancelled()) return;
+        if (result === 'completed') {
+          if (!hasInteracted && markerPoint && target instanceof Element)
+            stopFollowingArrival = followInitialArrivalTarget(
+              target,
+              arrival.stopAt,
+              markerPoint,
+              drive,
+              () => isCancelled() || hasInteracted,
+            );
+          hintActive = true;
+          render();
         }
-        void entrance
-          .then((result) => {
-            if (!runtime.stopped && result === 'completed') {
-              const drive = driveRef.current;
-              if (!hasInteracted && markerPoint && target instanceof Element && drive)
-                stopFollowingArrival = followInitialArrivalTarget(
-                  target,
-                  arrival.stopAt,
-                  markerPoint,
-                  drive,
-                  () => runtime.stopped || hasInteracted,
-                );
-              hintActive = true;
-              render();
-            }
-          })
-          .finally(() => {
-            if (runtime.stopped) return;
-            driveRef.current?.getPlayground()?.world.renderer.setVehicleArrivalOpacity(1);
-          });
-      })
-      .catch((error) => {
-        registry.report(error);
-        if (!runtime.stopped) {
-          activateInitialVehicle();
-          driveRef.current?.getPlayground()?.world.renderer.setVehicleArrivalOpacity(1);
+      } catch (error) {
+        if (!isCancelled()) registry.report(error);
+      } finally {
+        if (!isCancelled()) {
+          world.sim.paused = false;
+          world.renderer.setVehicleArrivalOpacity(1);
         }
-      });
+      }
+    };
+    runtime.connect();
+    active = controller;
+    render();
     return controller;
   } catch (error) {
     resources.dispose();
     throw error;
   }
-}
+};

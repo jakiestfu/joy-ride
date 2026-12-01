@@ -1,4 +1,4 @@
-import { visitorSettingsPatch } from '@joy-ride/game/playground';
+import { visitorSettingsPatch } from '@joy-ride/engine/playground';
 import {
   useEffect,
   useRef,
@@ -9,9 +9,9 @@ import {
   type HTMLAttributes,
 } from 'react';
 import { createPortal } from 'react-dom';
-import { resolveCoreOptions, dialogTabs, type DriveSettings } from '@joy-ride/game/playground';
-import { availableVehicleTools, numberedVehicleSlots } from '@joy-ride/game/vehicles';
-import { overlayZIndex } from '@joy-ride/game/rendering';
+import { resolveCoreOptions, dialogTabs, type DriveSettings } from '@joy-ride/engine/playground';
+import { availableVehicleTools, numberedVehicleSlots } from '@joy-ride/engine/vehicles';
+import { overlayZIndex } from '@joy-ride/engine/rendering';
 import {
   SpeakerHighIcon,
   SpeakerSlashIcon,

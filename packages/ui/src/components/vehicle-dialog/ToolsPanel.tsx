@@ -1,4 +1,4 @@
-import type { VehicleToolDefinition } from '@joy-ride/game/vehicles';
+import type { VehicleToolDefinition } from '@joy-ride/engine/vehicles';
 import { Kbd, KbdGroup } from '../ui/kbd';
 export function ToolsPanel({ tools }: { tools: readonly VehicleToolDefinition[] }) {
   return (

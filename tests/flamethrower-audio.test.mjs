@@ -1,7 +1,7 @@
 import { beforeEach, test } from 'vitest';
 import assert from 'node:assert/strict';
-import { FlamethrowerAudio } from '../packages/game/src/audio/flamethrower-audio.ts';
-import { soundBank } from '../packages/game/src/audio/sound-bank.ts';
+import { FlamethrowerAudio } from '../packages/engine/src/audio/flamethrower-audio.ts';
+import { soundBank } from '../packages/engine/src/audio/sound-bank.ts';
 import { installAudioFetch } from './helpers/audio-fetch.mjs';
 
 beforeEach(installAudioFetch);

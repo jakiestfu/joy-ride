@@ -3,9 +3,9 @@ import assert from 'node:assert/strict';
 test('boost visual regressions', async () => {
   {
     const [{ EngineAudio }, { Renderer }, { vehiclePresets }] = await Promise.all([
-      import('../packages/game/src/audio/engine-audio.ts'),
-      import('../packages/game/src/rendering/renderer.ts'),
-      import('../packages/game/src/vehicle/presets.ts'),
+      import('../packages/engine/src/audio/engine-audio.ts'),
+      import('../packages/engine/src/rendering/renderer.ts'),
+      import('../packages/engine/src/vehicle/presets.ts'),
     ]);
     const audio = new EngineAudio(vehiclePresets.porsche911997);
     audio.ready = true;

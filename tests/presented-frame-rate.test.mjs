@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'vitest';
-import { PresentedFrameRate } from '../packages/game/src/game/presented-frame-rate.ts';
+import { PresentedFrameRate } from '../packages/engine/src/game/presented-frame-rate.ts';
 
 const measure = (hz) => {
   const meter = new PresentedFrameRate();

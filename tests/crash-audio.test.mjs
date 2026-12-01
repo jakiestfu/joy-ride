@@ -7,17 +7,17 @@ beforeEach(installAudioFetch);
 test('crash audio regressions', async () => {
   {
     const { CrashAudio, crashClipFor, crashPlayback, crashClipUrls } =
-      await import('../packages/game/src/audio/crash-audio.ts');
+      await import('../packages/engine/src/audio/crash-audio.ts');
     const sizes = Object.fromEntries(
       Object.entries(crashClipUrls).map(([kind, uri]) => {
         assert.match(
           new URL(uri, 'http://localhost').pathname,
-          /^\/packages\/game\/src\/assets\/audio\/default\/.+\.mp3$/,
+          /^\/packages\/engine\/src\/assets\/audio\/default\/.+\.mp3$/,
         );
         const name = { low: 'soft', mid: 'medium', high: 'hard' }[kind];
         return [
           kind,
-          statSync(`packages/game/src/assets/audio/default/collision-${name}.mp3`).size,
+          statSync(`packages/engine/src/assets/audio/default/collision-${name}.mp3`).size,
         ];
       }),
     );
@@ -29,7 +29,7 @@ test('crash audio regressions', async () => {
         [
           '-hide_banner',
           '-i',
-          `packages/game/src/assets/audio/default/collision-${{ low: 'soft', mid: 'medium', high: 'hard' }[kind]}.mp3`,
+          `packages/engine/src/assets/audio/default/collision-${{ low: 'soft', mid: 'medium', high: 'hard' }[kind]}.mp3`,
           '-af',
           'volumedetect',
           '-f',

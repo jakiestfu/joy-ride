@@ -10,9 +10,9 @@ test('raster image paint breaks into visible pieces and can burn', async () => {
     { measureFragments, strikeFragment },
     { flamethrowerProfile, vehiclePresets },
   ] = await Promise.all([
-    import('../packages/game/src/physics/dom-collisions.ts'),
-    import('../packages/game/src/physics/artwork/artwork-fragments.ts'),
-    import('../packages/game/src/vehicle/presets.ts'),
+    import('../packages/engine/src/physics/dom-collisions.ts'),
+    import('../packages/engine/src/physics/artwork/artwork-fragments.ts'),
+    import('../packages/engine/src/vehicle/presets.ts'),
   ]);
   vi.stubGlobal('document', { createElement: () => createCanvas(1, 1) });
   vi.stubGlobal(

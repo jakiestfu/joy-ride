@@ -3,9 +3,9 @@ import assert from 'node:assert/strict';
 test('vehicle interactions regressions', async () => {
   {
     const [{ GameWorld }, { Simulation }, { applyVehicleLiquidContacts }] = await Promise.all([
-      import('../packages/game/src/game/game-world.ts'),
-      import('../packages/game/src/vehicle/simulation.ts'),
-      import('../packages/game/src/rendering/vehicle/vehicle-liquid-contact.ts'),
+      import('../packages/engine/src/game/game-world.ts'),
+      import('../packages/engine/src/vehicle/simulation.ts'),
+      import('../packages/engine/src/rendering/vehicle/vehicle-liquid-contact.ts'),
     ]);
     vi.stubGlobal(
       'MutationObserver',

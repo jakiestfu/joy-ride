@@ -3,7 +3,7 @@ import { test, vi } from 'vitest';
 import { webgl } from './helpers/webgl.mjs';
 
 test('pickup motes preserve independent colors, momentum, checkpoints, and round render paths', async () => {
-  const { Sparks } = await import('../packages/game/src/rendering/weapons/sparks.ts');
+  const { Sparks } = await import('../packages/engine/src/rendering/weapons/sparks.ts');
   const sparks = new Sparks(() => 0.5);
   const blue = [0.1, 0.55, 1];
   const violet = [0.7, 0.2, 1];
@@ -132,7 +132,7 @@ test('pickup motes preserve independent colors, momentum, checkpoints, and round
 });
 
 test('pickup GPU instances upload independent RGB alongside existing spark kinds', async () => {
-  const { WebGLSparks } = await import('../packages/game/src/rendering/weapons/webgl-sparks.ts');
+  const { WebGLSparks } = await import('../packages/engine/src/rendering/weapons/webgl-sparks.ts');
   const gl = Object.assign(
     webgl({
       attributes: [
@@ -200,7 +200,7 @@ test('pickup GPU instances upload independent RGB alongside existing spark kinds
 test('sparks regressions', async () => {
   {
     const { Sparks, sparkIntensity, sparkDeflection } =
-      await import('../packages/game/src/rendering/weapons/sparks.ts');
+      await import('../packages/engine/src/rendering/weapons/sparks.ts');
     const base = { point: { x: 100, y: 100 }, normal: { x: -1, y: 0 }, pixelsPerMeter: 30 };
     const direct = { ...base, velocity: { x: 360, y: 0 } };
     const soft = { ...base, velocity: { x: 30, y: 0 } };
@@ -366,7 +366,7 @@ test('sparks regressions', async () => {
 });
 
 test('pickup motes follow the entrance trajectory at a slower speed for any intercept angle', async () => {
-  const { Sparks } = await import('../packages/game/src/rendering/weapons/sparks.ts');
+  const { Sparks } = await import('../packages/engine/src/rendering/weapons/sparks.ts');
   for (const angle of [Math.PI, Math.PI / 2, -0.8, 2.3]) {
     let seed = 0;
     const sparks = new Sparks(() => (seed++ * 0.61803398875) % 1);

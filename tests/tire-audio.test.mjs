@@ -92,8 +92,8 @@ test('tire audio regressions', async () => {
   try {
     const [{ TireAudio, createTireLoop, sampleTireAudioContacts, tireLoopRegion }, { Simulation }] =
       await Promise.all([
-        import('../packages/game/src/audio/tire-audio.ts'),
-        import('../packages/game/src/vehicle/simulation.ts'),
+        import('../packages/engine/src/audio/tire-audio.ts'),
+        import('../packages/engine/src/vehicle/simulation.ts'),
       ]);
     // Check the circular construction at both common browser sample rates.
     for (const sampleRate of [44100, 48000]) {

@@ -15,23 +15,23 @@ import {
   validateVehiclePatch,
   type VehicleConfiguration,
   type VehiclePatch,
-} from '@joy-ride/game/playground';
+} from '@joy-ride/engine/playground';
 
 import { PageDebris, type PageDebrisTarget } from './page-debris';
 import type { PageTarget } from '../contracts';
-import type { DebrisOptions } from '@joy-ride/game/debris';
+import type { DebrisOptions } from '@joy-ride/engine/debris';
 import { PageObjects } from './page-objects';
 import { objectEventFromGame } from './object-events';
-import { Simulation, magnitude, type Vec2 } from '@joy-ride/game/simulation';
+import { Simulation, magnitude, type Vec2 } from '@joy-ride/engine/simulation';
 import {
   normalizeVehicleSlots,
   type VehicleEntity,
   type PickupEffectInput,
   type VehiclePreset,
   type VehicleSlots,
-} from '@joy-ride/game/vehicles';
-import { type GameEvent, type GameWorld, snapshotGameEvent } from '@joy-ride/game/engine';
-import type { LiquidColorInput } from '@joy-ride/game/physics';
+} from '@joy-ride/engine/vehicles';
+import { type GameEvent, type GameWorld, snapshotGameEvent } from '@joy-ride/engine/engine';
+import type { LiquidColorInput } from '@joy-ride/engine/physics';
 
 declare global {
   interface DocumentEventMap {
@@ -42,7 +42,7 @@ declare global {
   }
 }
 
-export type { VehicleConfiguration, VehiclePatch } from '@joy-ride/game/playground';
+export type { VehicleConfiguration, VehiclePatch } from '@joy-ride/engine/playground';
 export type VehicleSpawnOptions = VehicleConfiguration & { at?: PageTarget; angleDeg?: number };
 export type VehicleHandle = {
   readonly id: string;

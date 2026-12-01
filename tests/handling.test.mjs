@@ -19,9 +19,9 @@ test('handling regressions', async () => {
       { vehiclePresets },
       { wheelVisualSize, wheelOuterExtent },
     ] = await Promise.all([
-      import('../packages/game/src/vehicle/simulation.ts'),
-      import('../packages/game/src/vehicle/presets.ts'),
-      import('../packages/game/src/vehicle/wheel-visual.ts'),
+      import('../packages/engine/src/vehicle/simulation.ts'),
+      import('../packages/engine/src/vehicle/presets.ts'),
+      import('../packages/engine/src/vehicle/wheel-visual.ts'),
     ]);
     console.log(
       'Preset                          coast slip  powered slip  drift speed  wheel reveal',

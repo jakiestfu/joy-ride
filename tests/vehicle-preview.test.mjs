@@ -11,11 +11,11 @@ test('vehicle preview regressions', async () => {
       { vehiclePreviewInput },
       { VehiclePreviewAudioMotion },
     ] = await Promise.all([
-      import('../packages/game/src/vehicle/image-footprint.ts'),
-      import('../packages/game/src/vehicle/presets.ts'),
-      import('../packages/game/src/vehicle/catalog.ts'),
-      import('../packages/game/src/rendering/weapons/roof-rocket.ts'),
-      import('../packages/game/src/vehicle/simulation.ts'),
+      import('../packages/engine/src/vehicle/image-footprint.ts'),
+      import('../packages/engine/src/vehicle/presets.ts'),
+      import('../packages/engine/src/vehicle/catalog.ts'),
+      import('../packages/engine/src/rendering/weapons/roof-rocket.ts'),
+      import('../packages/engine/src/vehicle/simulation.ts'),
       import('../packages/ui/src/components/vehicle-preview/vehicle-preview-input.ts'),
       import('../packages/ui/src/components/vehicle-preview/vehicle-preview-audio.ts'),
     ]);

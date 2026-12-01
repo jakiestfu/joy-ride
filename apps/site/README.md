@@ -33,7 +33,7 @@ at `http://127.0.0.1:5173/`. This app uses the standard Next.js development serv
 Engine browser fixtures belong to `tests/browser/` and run independently on port
 5174 when testing commands need them; see the [testing guide](../../tests/README.md).
 
-The root command builds the game, browser, and UI libraries, then watches those
+The root command builds the engine, browser, and UI libraries, then watches those
 libraries alongside the standard Next.js dev process. Next consumes their compiled
 ESM exports; Vite-specific source asset handling stays in the library builds.
 Library edits rebuild automatically, and app edits use Next's normal hot reload.

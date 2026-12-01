@@ -12,11 +12,11 @@ test('public api types regressions', async () => {
     '@joy-ride/ui/components/VehiclePopover',
     '@joy-ride/ui/components/ui/button',
     '@joy-ride/ui/runtime/browser-runtime',
-    '@joy-ride/game/rendering/renderer',
-    '@joy-ride/game/rendering/render-camera',
-    '@joy-ride/game/rendering/webgl-fluid/solver',
-    '@joy-ride/game/vendor/engine-sim/engine-sim',
-    '@joy-ride/game/playground/schema',
+    '@joy-ride/engine/rendering/renderer',
+    '@joy-ride/engine/rendering/render-camera',
+    '@joy-ride/engine/rendering/webgl-fluid/solver',
+    '@joy-ride/engine/vendor/engine-sim/engine-sim',
+    '@joy-ride/engine/playground/schema',
     '@joy-ride/browser/browser-session',
     '@joy-ride/browser/browser-pointer',
     '@joy-ride/embed/contracts',
@@ -73,9 +73,9 @@ import { BrowserSession, type BrowserSessionOptions, type BrowserSessionUpdate }
 import { JoyRide as ReactJoyRide, type JoyRideProps } from '@joy-ride/ui';
 import { Button } from '@joy-ride/ui/controls';
 import { syncShadowTheme } from '@joy-ride/ui/theme';
-import { Debris } from '@joy-ride/game/debris';
+import { Debris } from '@joy-ride/engine/debris';
 import { fullEmbedCode, bookmarkletUrl } from '@joy-ride/embed/bookmarklet';
-import { type ObjectSpec, type PlayerConfiguration } from '@joy-ride/game';
+import { type ObjectSpec, type PlayerConfiguration } from '@joy-ride/engine';
 
 function expectType<T>(_value: T): void {}
 function objectiveTypes(ride: RideController) {

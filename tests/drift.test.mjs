@@ -6,8 +6,8 @@ test('drift regressions', async () => {
   };
   {
     const [{ Simulation, magnitude, v }, { vehiclePresets }] = await Promise.all([
-      import('../packages/game/src/vehicle/simulation.ts'),
-      import('../packages/game/src/vehicle/presets.ts'),
+      import('../packages/engine/src/vehicle/simulation.ts'),
+      import('../packages/engine/src/vehicle/presets.ts'),
     ]);
     const make = (preset, speed = 0) => {
       const sim = new Simulation();

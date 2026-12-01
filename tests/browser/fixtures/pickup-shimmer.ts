@@ -1,13 +1,13 @@
-import { VehicleMasks } from '../../../packages/game/src/physics/vehicle/vehicle-mask';
-import { pickupParticleOrigins } from '../../../packages/game/src/rendering/vehicle/pickup-particles';
-import { Sparks } from '../../../packages/game/src/rendering/weapons/sparks';
-import { VehiclePickupLayer } from '../../../packages/game/src/rendering/vehicle/vehicle-pickup-layer';
+import { VehicleMasks } from '../../../packages/engine/src/physics/vehicle/vehicle-mask';
+import { pickupParticleOrigins } from '../../../packages/engine/src/rendering/vehicle/pickup-particles';
+import { Sparks } from '../../../packages/engine/src/rendering/weapons/sparks';
+import { VehiclePickupLayer } from '../../../packages/engine/src/rendering/vehicle/vehicle-pickup-layer';
 import {
   VehiclePickupEffect,
   type PickupEffectInput,
-} from '../../../packages/game/src/vehicle/pickup-effect';
-import { vehiclePresets } from '../../../packages/game/src/vehicle/presets';
-import { vehicleImageFootprint } from '../../../packages/game/src/vehicle/image-footprint';
+} from '../../../packages/engine/src/vehicle/pickup-effect';
+import { vehiclePresets } from '../../../packages/engine/src/vehicle/presets';
+import { vehicleImageFootprint } from '../../../packages/engine/src/vehicle/image-footprint';
 
 const canvas = document.querySelector('canvas')!;
 const context = canvas.getContext('2d')!;

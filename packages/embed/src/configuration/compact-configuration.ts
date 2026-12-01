@@ -5,8 +5,8 @@ import {
   type PlaygroundConfiguration,
   type PlaygroundConfigurationInput,
   type VehicleDefinition,
-} from '@joy-ride/game/playground';
-import { defaultVehicleSlots, vehiclePresets } from '@joy-ride/game/vehicles';
+} from '@joy-ride/engine/playground';
+import { defaultVehicleSlots, vehiclePresets } from '@joy-ride/engine/vehicles';
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   !!value && typeof value === 'object' && !Array.isArray(value);

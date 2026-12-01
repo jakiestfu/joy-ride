@@ -4,7 +4,7 @@ import { test, vi } from 'vitest';
 test('SFW preset accepts overrides without repeating defaults', async () => {
   const { default: JoyRide } = await import('../packages/embed/src/index.tsx');
   const { defaultDriveSettings, updateRuntimeOptions } =
-    await import('../packages/game/src/public/playground.ts');
+    await import('../packages/engine/src/public/playground.ts');
   const overrides = {
     player: { vehicle: 'electric-gt' },
     game: { autoPaint: true },

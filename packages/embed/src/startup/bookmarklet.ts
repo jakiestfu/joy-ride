@@ -1,8 +1,8 @@
-import type { PlaygroundConfiguration } from '@joy-ride/game/playground';
+import type { PlaygroundConfiguration } from '@joy-ride/engine/playground';
 import { compactEmbedConfiguration } from '../configuration/compact-configuration';
 
-const embedUrl = 'https://unpkg.com/@joy-ride/joy-ride@latest/embed.js';
-const moduleUrl = 'https://unpkg.com/@joy-ride/joy-ride@latest/index.js';
+const embedUrl = 'https://unpkg.com/@joy-ride/game@latest/embed.js';
+const moduleUrl = 'https://unpkg.com/@joy-ride/game@latest/index.js';
 
 /** Resolve authored assets while generating code, before it runs on another host. */
 function transportConfiguration(configuration: PlaygroundConfiguration) {
@@ -73,30 +73,25 @@ const ride = JoyRide.mount(${codeOptions(configuration)});
 
 /** A bundled client-side entry point, when the host installs the npm package. */
 export const npmEmbedCode = (configuration: PlaygroundConfiguration): string => {
-  return `import JoyRide from '@joy-ride/joy-ride';
+  return `import { mount } from '@joy-ride/game';
 
-const ride = JoyRide.mount(${codeOptions(configuration)});
+const ride = mount(${codeOptions(configuration)});
 
 // Call ride.dispose() when the host view is removed.`;
 };
 
-/** A React client component whose effect owns the ride's lifetime. */
+/** The native React integration owns the ride's lifetime and uses the host React runtime. */
 export const reactEmbedCode = (configuration: PlaygroundConfiguration): string => {
   const options = codeOptions(configuration).replace(/\n/g, '\n    ');
   return `'use client';
 
-import { useEffect } from 'react';
-import JoyRide from '@joy-ride/joy-ride';
+import { JoyRide } from '@joy-ride/game/react';
 
-export const JoyRideExperience = () => {
-  useEffect(() => {
-    const ride = JoyRide.mount(${options});
-
-    return () => ride.dispose();
-  }, []);
-
-  return null;
-};
+export const JoyRideExperience = () => (
+  <JoyRide
+    initialOptions={${options}}
+  />
+);
 
 // Render <JoyRideExperience /> inside your page.`;
 };

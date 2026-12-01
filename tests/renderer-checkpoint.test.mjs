@@ -17,7 +17,7 @@ test('renderer checkpoint restores settings and queued effects without replacing
   try {
     vi.stubGlobal('window', { devicePixelRatio: 1, location: { search: '' } });
     vi.stubGlobal('document', { createElement: () => canvas() });
-    const { Renderer } = await import('../packages/game/src/rendering/renderer.ts');
+    const { Renderer } = await import('../packages/engine/src/rendering/renderer.ts');
     const renderer = new Renderer(canvas(), false, 'low', true);
     const reset = () => {};
     renderer.bindVehicle({

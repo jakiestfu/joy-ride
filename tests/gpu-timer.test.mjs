@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test, vi } from 'vitest';
-import { GpuTimer } from '../packages/game/src/rendering/webgl-fluid/gpu-timer.ts';
+import { GpuTimer } from '../packages/engine/src/rendering/webgl-fluid/gpu-timer.ts';
 
 test('GPU timer resolves queries asynchronously into the phase that submitted them', () => {
   const extension = { TIME_ELAPSED_EXT: 35007, GPU_DISJOINT_EXT: 36795 };

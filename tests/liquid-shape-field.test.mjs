@@ -1,13 +1,13 @@
 import { test, vi } from 'vitest';
 import assert from 'node:assert/strict';
 import { createCanvas } from '@napi-rs/canvas';
-import { LiquidShapeField } from '../packages/game/src/rendering/fluid/liquid-shape-field.ts';
-import { LiquidFire } from '../packages/game/src/rendering/fluid/liquid-fire.ts';
-import { GroundLiquids } from '../packages/game/src/rendering/fluid/ground-liquids.ts';
+import { LiquidShapeField } from '../packages/engine/src/rendering/fluid/liquid-shape-field.ts';
+import { LiquidFire } from '../packages/engine/src/rendering/fluid/liquid-fire.ts';
+import { GroundLiquids } from '../packages/engine/src/rendering/fluid/ground-liquids.ts';
 import {
   liquidAppearance,
   presentLiquidPixel,
-} from '../packages/game/src/rendering/fluid/liquid-material-presentation.ts';
+} from '../packages/engine/src/rendering/fluid/liquid-material-presentation.ts';
 
 test('ordinary authored paint keeps its exact CSS color while variants derive a finish', () => {
   const red = [224, 49, 57];

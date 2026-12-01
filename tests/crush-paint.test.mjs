@@ -29,11 +29,11 @@ test('crush paint regressions', async () => {
       { createCrushPaintBurst, advanceCrushPaintBurst },
       { maskBoxCoverage },
     ] = await Promise.all([
-      import('../packages/game/src/physics/dom-collisions.ts'),
-      import('../packages/game/src/vehicle/simulation.ts'),
-      import('../packages/game/src/playground/schema.ts'),
-      import('../packages/game/src/physics/paint/crush-paint.ts'),
-      import('../packages/game/src/physics/vehicle/vehicle-mask.ts'),
+      import('../packages/engine/src/physics/dom-collisions.ts'),
+      import('../packages/engine/src/vehicle/simulation.ts'),
+      import('../packages/engine/src/playground/schema.ts'),
+      import('../packages/engine/src/physics/paint/crush-paint.ts'),
+      import('../packages/engine/src/physics/vehicle/vehicle-mask.ts'),
     ]);
     const parsed = parsePlaygroundAttributes({
       attributes: [

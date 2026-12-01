@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { CaretLeftIcon, CaretRightIcon, SquaresFourIcon, CheckIcon } from '@phosphor-icons/react';
-import { vehicleStats, type VehicleToolDefinition } from '@joy-ride/game/vehicles';
+import { vehicleStats, type VehicleToolDefinition } from '@joy-ride/engine/vehicles';
 import { Button } from '../ui/button';
 import { Progress, ProgressLabel, ProgressValue } from '../ui/progress';
 import { VehiclePreview } from '../vehicle-preview/VehiclePreview';

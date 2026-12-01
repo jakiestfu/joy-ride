@@ -18,7 +18,7 @@ the reporter. Test only systems and data you own or have permission to use.
 
 ## Versions and scope
 
-Security maintenance focuses on the latest published `@joy-ride/joy-ride` release
+Security maintenance focuses on the latest published `@joy-ride/game` release
 and the current `main` branch. Older versions may require an upgrade rather than
 a backport.
 

@@ -1,8 +1,8 @@
 import { test } from 'vitest';
 import assert from 'node:assert/strict';
-import { PlaygroundHud, formatHudValue } from '../packages/game/src/playground/hud.ts';
-import type { PlaygroundRegistry } from '../packages/game/src/playground/registry.ts';
-import type { ObjectSpec } from '../packages/game/src/playground/schema.ts';
+import { PlaygroundHud, formatHudValue } from '../packages/engine/src/playground/hud.ts';
+import type { PlaygroundRegistry } from '../packages/engine/src/playground/registry.ts';
+import type { ObjectSpec } from '../packages/engine/src/playground/schema.ts';
 test('playground hud regressions', async () => {
   class TextNode {
     constructor(public data: string) {}

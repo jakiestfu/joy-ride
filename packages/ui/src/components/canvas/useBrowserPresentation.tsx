@@ -1,6 +1,6 @@
 import type { BrowserPresentation, BrowserSession } from '@joy-ride/browser';
-import { invokeHost } from '@joy-ride/game/engine';
-import { overlayZIndex } from '@joy-ride/game/rendering';
+import { invokeHost } from '@joy-ride/engine/engine';
+import { overlayZIndex } from '@joy-ride/engine/rendering';
 import { InfoIcon, SpeakerHighIcon, SpeakerSlashIcon, XIcon } from '@phosphor-icons/react';
 import { useEffect, useMemo, useRef, useState, type RefObject } from 'react';
 import { createPortal } from 'react-dom';

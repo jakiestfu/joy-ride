@@ -2,7 +2,7 @@ import { test } from 'vitest';
 import assert from 'node:assert/strict';
 test('electric sparks regressions', async () => {
   {
-    const { Sparks } = await import('../packages/game/src/rendering/weapons/sparks.ts');
+    const { Sparks } = await import('../packages/engine/src/rendering/weapons/sparks.ts');
     const origin = { x: 100, y: 100 },
       direction = { x: 1, y: 0 };
     const sparks = new Sparks(() => 0.5);

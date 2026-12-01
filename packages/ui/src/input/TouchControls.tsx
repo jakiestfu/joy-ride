@@ -6,9 +6,9 @@ import {
   type CSSProperties,
   type ReactNode,
 } from 'react';
-import type { Controls } from '@joy-ride/game/simulation';
-import { drivePedals } from '@joy-ride/game/input';
-import { overlayZIndex } from '@joy-ride/game/rendering';
+import type { Controls } from '@joy-ride/engine/simulation';
+import { drivePedals } from '@joy-ride/engine/input';
+import { overlayZIndex } from '@joy-ride/engine/rendering';
 import { Button } from '../components/ui/button';
 
 type TouchState = {

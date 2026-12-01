@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict';
 import { test } from 'vitest';
-import { rasterizeLiquidFootprint } from '../packages/game/src/rendering/fluid/liquid-footprint.ts';
-import { GroundLiquids } from '../packages/game/src/rendering/fluid/ground-liquids.ts';
-import { elementRadii } from '../packages/game/src/physics/dom-collisions/contact/element-shape.ts';
-import { elementShapeContains } from '../packages/game/src/rendering/scene/element-shape.ts';
+import { rasterizeLiquidFootprint } from '../packages/engine/src/rendering/fluid/liquid-footprint.ts';
+import { GroundLiquids } from '../packages/engine/src/rendering/fluid/ground-liquids.ts';
+import { elementRadii } from '../packages/engine/src/physics/dom-collisions/contact/element-shape.ts';
+import { elementShapeContains } from '../packages/engine/src/rendering/scene/element-shape.ts';
 
 test('a rounded authored footprint seeds one live liquid field and can be retired', () => {
   const shape = elementRadii(120, 80, ['24px', '24px', '24px', '24px']);

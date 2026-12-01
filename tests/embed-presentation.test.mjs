@@ -8,8 +8,8 @@ test('embed presentation keeps export and audio choices in sync', async () => {
     { vehiclePresets },
   ] = await Promise.all([
     import('../packages/embed/src/controller/presentation-state.ts'),
-    import('../packages/game/src/public/playground.ts'),
-    import('../packages/game/src/vehicle/presets.ts'),
+    import('../packages/engine/src/public/playground.ts'),
+    import('../packages/engine/src/vehicle/presets.ts'),
   ]);
   const options = {};
   const input = {

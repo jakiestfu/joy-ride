@@ -14,11 +14,11 @@ A browser toy for vehicular misconduct. Add one script and turn your page into a
 
 Joy Ride combines a fixed-step vehicle simulation, Canvas 2D rendering, and WebGL2 effects. It reads marked DOM elements as scenery and interactive objects, drawing destructible text and images on canvas. Smoke, fire, and pickup refraction run on the GPU.
 
-[![npm version](https://img.shields.io/npm/v/@joy-ride%2Fjoy-ride?logo=npm)](https://www.npmjs.com/package/@joy-ride/joy-ride)
-[![npm downloads](https://img.shields.io/npm/dm/@joy-ride%2Fjoy-ride)](https://www.npmjs.com/package/@joy-ride/joy-ride)
-[![TypeScript definitions](https://img.shields.io/npm/types/@joy-ride%2Fjoy-ride)](packages/ui/src/documentation/api.md#public-typescript-contracts)
+[![npm version](https://img.shields.io/npm/v/@joy-ride%2Fgame?logo=npm)](https://www.npmjs.com/package/@joy-ride/game)
+[![npm downloads](https://img.shields.io/npm/dm/@joy-ride%2Fgame)](https://www.npmjs.com/package/@joy-ride/game)
+[![TypeScript definitions](https://img.shields.io/npm/types/@joy-ride%2Fgame)](packages/ui/src/documentation/api.md#public-typescript-contracts)
 [![CI](https://img.shields.io/github/actions/workflow/status/jakiestfu/joy-ride/website-deployment.yml?branch=main&label=CI)](https://github.com/jakiestfu/joy-ride/actions/workflows/website-deployment.yml)
-[![Performance](https://img.shields.io/github/actions/workflow/status/jakiestfu/joy-ride/performance.yml?branch=main&label=performance)](https://github.com/jakiestfu/joy-ride/actions/workflows/performance.yml)
+[![Performance](https://github.com/jakiestfu/joy-ride/actions/workflows/performance.yml/badge.svg?branch=main&event=push)](https://github.com/jakiestfu/joy-ride/actions/workflows/performance.yml?query=branch%3Amain+event%3Apush)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE.md)
 
 ---
@@ -59,7 +59,7 @@ Joy Ride combines a fixed-step vehicle simulation, Canvas 2D rendering, and WebG
 
 <script
   type="module"
-  src="https://unpkg.com/@joy-ride/joy-ride@latest/embed.js"
+  src="https://unpkg.com/@joy-ride/game@latest/embed.js"
   data-jr-mount
 ></script>
 ```
@@ -69,24 +69,59 @@ The script starts automatically. Drive with **WASD** or the arrow keys, and clic
 ## Use JavaScript
 
 ```sh
-npm install @joy-ride/joy-ride
+npm install @joy-ride/game
 ```
 
-The npm package uses your app's React 19 and React DOM 19 through peer dependencies. Its browser session, renderer, and pause menu load through runtime imports so application bundlers can keep them in separate chunks. CDN scripts bundle their own React and work without an installed framework.
+The JavaScript entry bundles its own React and React DOM. It works in a plain
+JavaScript application without installing a framework and starts only when you
+call `mount()`.
 
 ```ts
-import JoyRide from '@joy-ride/joy-ride';
+import { mount } from '@joy-ride/game';
 
-const ride = JoyRide.mount({
+const ride = mount({
   game: { quality: 'high', vehicleDestructible: false },
   dialog: { showGameSettings: false },
 });
+
 await ride.ready;
+
+// Call ride.dispose() when the host view is removed.
 ```
 
-Game settings control visuals, sound, performance, and playground rules. Dialog settings control the embedded UI. Hiding Settings still allows vehicle switching and driving.
+Game settings control visuals, sound, performance, and playground rules. Dialog
+settings control the embedded UI. Mount on the client after page elements exist.
 
-Mount on the client after your page elements exist. Call `ride.dispose()` when the page or component is removed.
+## Use React
+
+Use the React entry in an application with React 19 and React DOM 19. It shares
+the application's React runtime and owns mounting and cleanup.
+
+```tsx
+'use client';
+
+import { JoyRide } from '@joy-ride/game/react';
+
+export const JoyRideExperience = () => (
+  <JoyRide
+    initialOptions={{
+      game: { quality: 'high', vehicleDestructible: false },
+      dialog: { showGameSettings: false },
+    }}
+  />
+);
+```
+
+The CDN, JavaScript, and React integrations use the same mount configuration and
+controller. Choose one integration per page. React's `settings` prop applies live
+`game` and `dialog` updates; `initialOptions` is read when the component mounts.
+Use a new React `key` to replace the authored setup. See the
+[React reference](packages/ui/src/documentation/api.md#react) for controller refs,
+readiness, and errors.
+
+Import `@joy-ride/game` for self-contained JavaScript or `@joy-ride/game/react`
+for a React application. React and React DOM are optional peers at the package
+level, so the root import does not require them.
 
 ## Make it yours
 
@@ -113,7 +148,7 @@ For transparent vehicle scene PNGs, run `pnpm screenshots`; its independent test
 
 The site uses Next.js App Router with a static export. Its [Open Graph image](apps/site/src/app/opengraph-image.tsx) uses `next/og` and the dark README scene, and is generated automatically during the site build. Run `pnpm sync:audio` after adding or removing audio files so both the Next.js site and Vite game bundles use the same asset manifest.
 
-For contributor details, see the [package map](docs/package-architecture.md), [testing guide](tests/README.md), [audio guide](packages/game/src/assets/audio/README.md), and [publishing guide](docs/npm-publishing.md).
+For contributor details, see the [package map](docs/package-architecture.md), [testing guide](tests/README.md), [audio guide](packages/engine/src/assets/audio/README.md), and [publishing guide](docs/npm-publishing.md).
 
 ## Contributing
 

@@ -1,21 +1,21 @@
-import type { GameCheckpoint, GameState, GameWorld, SlowMoOptions } from '@joy-ride/game/engine';
+import type { GameCheckpoint, GameState, GameWorld, SlowMoOptions } from '@joy-ride/engine/engine';
 import type {
   ScreenShakeProfileOverrides,
   TirePaintMark,
   VehicleLightingOptions,
   VehicleLightToggle,
-} from '@joy-ride/game/rendering';
-import type { EngineAudio } from '@joy-ride/game/audio';
+} from '@joy-ride/engine/rendering';
+import type { EngineAudio } from '@joy-ride/engine/audio';
 
-import type { Controls, Vec2, VehicleMode } from '@joy-ride/game/simulation';
-import type { DistanceReadout, VehicleEntity, VehiclePreset } from '@joy-ride/game/vehicles';
+import type { Controls, Vec2, VehicleMode } from '@joy-ride/engine/simulation';
+import type { DistanceReadout, VehicleEntity, VehiclePreset } from '@joy-ride/engine/vehicles';
 
 import type {
   ObjectPatch,
   CoreOptionsPatch,
   PlaygroundDefinitions,
   PlaygroundRegistry,
-} from '@joy-ride/game/playground';
+} from '@joy-ride/engine/playground';
 
 import type {
   LiquidColor,
@@ -23,7 +23,7 @@ import type {
   LiquidSource,
   LiquidColorInput,
   LiquidPourOptions,
-} from '@joy-ride/game/physics';
+} from '@joy-ride/engine/physics';
 import type { PagePlayground } from './page/page-playground';
 import type { sessionMountFields } from './session/session-option-policy';
 export type ElementSource = { readonly current: HTMLElement | null };

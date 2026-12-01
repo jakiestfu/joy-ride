@@ -13,16 +13,16 @@ test('liquid regressions', async () => {
       { VehicleEntity },
       { VehicleStatusEffects },
     ] = await Promise.all([
-      import('../packages/game/src/rendering/fluid/ground-liquids.ts'),
-      import('../packages/game/src/physics/zones/enter-zones.ts'),
-      import('../packages/game/src/vehicle/simulation.ts'),
-      import('../packages/game/src/rendering/marks/tire-paint.ts'),
-      import('../packages/game/src/physics/liquid/liquid-config.ts'),
-      import('../packages/game/src/physics/dom-collisions.ts'),
-      import('../packages/game/src/vehicle/odometer.ts'),
-      import('../packages/game/src/rendering/vehicle/vehicle-liquid-contact.ts'),
-      import('../packages/game/src/vehicle/vehicle-entity.ts'),
-      import('../packages/game/src/vehicle/status-effects.ts'),
+      import('../packages/engine/src/rendering/fluid/ground-liquids.ts'),
+      import('../packages/engine/src/physics/zones/enter-zones.ts'),
+      import('../packages/engine/src/vehicle/simulation.ts'),
+      import('../packages/engine/src/rendering/marks/tire-paint.ts'),
+      import('../packages/engine/src/physics/liquid/liquid-config.ts'),
+      import('../packages/engine/src/physics/dom-collisions.ts'),
+      import('../packages/engine/src/vehicle/odometer.ts'),
+      import('../packages/engine/src/rendering/vehicle/vehicle-liquid-contact.ts'),
+      import('../packages/engine/src/vehicle/vehicle-entity.ts'),
+      import('../packages/engine/src/vehicle/status-effects.ts'),
     ]);
     if (
       !(
@@ -67,7 +67,7 @@ test('liquid regressions', async () => {
         throw Error(`Liquid variant ${variant} lost washing or tire pickup`);
     }
     const { colorToPigment, pigmentToColor } =
-      await import('../packages/game/src/rendering/fluid/pigment-color.ts');
+      await import('../packages/engine/src/rendering/fluid/pigment-color.ts');
     for (const color of [
       [224, 49, 57],
       [237, 202, 54],
@@ -128,9 +128,9 @@ test('liquid regressions', async () => {
       throw Error('Paint source color or local mixed-pigment pickup was lost');
     // Tire transfer retains material optics and a distance-based tread phase.
     const { liquidResidue, liquidConceptMaterials } =
-      await import('../packages/game/src/physics/liquid/liquid-config.ts');
+      await import('../packages/engine/src/physics/liquid/liquid-config.ts');
     const { drawLiquidTread } =
-      await import('../packages/game/src/rendering/fluid/liquid-tread.ts');
+      await import('../packages/engine/src/rendering/fluid/liquid-tread.ts');
     for (const materialKind of Object.keys(liquidConceptMaterials)) {
       const residue = liquidResidue(materialKind);
       if (!Object.values(residue).every(Number.isFinite) || residue.pitchM <= 0)
@@ -208,7 +208,7 @@ test('liquid regressions', async () => {
       angledScreechThrow.y >= -0.5
     )
       throw Error('Burnout and lateral screech paint travelled in the wrong directions');
-    const { liquidSpray } = await import('../packages/game/src/rendering/fluid/liquid-spray.ts');
+    const { liquidSpray } = await import('../packages/engine/src/rendering/fluid/liquid-spray.ts');
     const spraySample = (thickness) => {
       let seed = 201;
       const random = () => {

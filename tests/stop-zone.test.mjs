@@ -7,7 +7,7 @@ import {
   emptyStopZoneState,
   stepStopZone,
   stopZoneContains,
-} from '../packages/game/src/physics/zones/stop-zones.ts';
+} from '../packages/engine/src/physics/zones/stop-zones.ts';
 test('stop zone regressions', async () => {
   const require = createRequire(new URL('../package.json', import.meta.url));
   const { DOMMatrix } = require('@napi-rs/canvas');

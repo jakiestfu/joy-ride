@@ -10,9 +10,9 @@ test('dom collision regressions', async () => {
       { maskContactPoint, maskDocumentBounds, maskOverlapsRect, maskSeparation, maskSupportPoint },
       { letterCollisionRect, hitLetter, advanceLetter, advanceLetterAgainstWalls },
     ] = await Promise.all([
-      import('../packages/game/src/physics/dom-collisions.ts'),
-      import('../packages/game/src/physics/vehicle/vehicle-mask.ts'),
-      import('../packages/game/src/physics/artwork/letter-motion.ts'),
+      import('../packages/engine/src/physics/dom-collisions.ts'),
+      import('../packages/engine/src/physics/vehicle/vehicle-mask.ts'),
+      import('../packages/engine/src/physics/artwork/letter-motion.ts'),
     ]);
     const car = {
       center: { x: 100, y: 100 },

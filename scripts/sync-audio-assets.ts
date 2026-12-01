@@ -1,7 +1,7 @@
 import { readdir, writeFile } from 'node:fs/promises';
 import { format } from 'prettier';
 
-const audio = new URL('../packages/game/src/assets/audio/', import.meta.url);
+const audio = new URL('../packages/engine/src/assets/audio/', import.meta.url);
 const files = (await readdir(audio, { recursive: true }))
   .filter((file) => file.endsWith('.mp3'))
   .sort();
@@ -18,6 +18,6 @@ const source = [
   '',
 ].join('\n');
 await writeFile(
-  new URL('../packages/game/src/audio/audio-files.ts', import.meta.url),
+  new URL('../packages/engine/src/audio/audio-files.ts', import.meta.url),
   await format(source, { parser: 'typescript', singleQuote: true, printWidth: 100 }),
 );

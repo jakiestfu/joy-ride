@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState, type HTMLAttributes } from 'react';
-import { overlayZIndex } from '@joy-ride/game/rendering';
-import { isEditableTarget } from '@joy-ride/game/input';
+import { overlayZIndex } from '@joy-ride/engine/rendering';
+import { isEditableTarget } from '@joy-ride/engine/input';
 import { syncShadowTheme } from '../ui/sync-shadow-theme';
 import type { DialogThemeMode } from '../ui/sync-shadow-theme';
 import { placeVehicleModal } from './placement';

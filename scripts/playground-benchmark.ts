@@ -205,7 +205,7 @@ Object.assign(globalThis, {
 });
 const option = (name: string, fallback: string) =>
   process.argv.find((arg) => arg.startsWith(`--${name}=`))?.slice(name.length + 3) ?? fallback;
-const source = resolve('packages/game/src');
+const source = resolve('packages/engine/src');
 const output = option('output', '');
 const label = option('label', 'working-tree');
 const checkBudgets = process.argv.includes('--check');

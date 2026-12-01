@@ -13,9 +13,9 @@ test('surface camera regressions', async () => {
       { PageScene },
       { RenderCamera },
     ] = await Promise.all([
-      import('../packages/game/src/rendering/scene/camera-regions.ts'),
-      import('../packages/game/src/rendering/scene/page-scene.ts'),
-      import('../packages/game/src/rendering/scene/render-camera.ts'),
+      import('../packages/engine/src/rendering/scene/camera-regions.ts'),
+      import('../packages/engine/src/rendering/scene/page-scene.ts'),
+      import('../packages/engine/src/rendering/scene/render-camera.ts'),
     ]);
     const broad = {
       element: { contains: (other) => other === small.element },

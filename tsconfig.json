@@ -20,7 +20,7 @@
     "vitest*.config.ts",
     "apps/site/next.config.ts",
     "apps/vehicle-editor/vite.config.ts",
-    "packages/game/vite.config.ts",
+    "packages/engine/vite.config.ts",
     "packages/browser/vite.config.ts",
     "packages/ui/vite.config.ts"
   ]

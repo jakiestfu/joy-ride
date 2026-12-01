@@ -1,6 +1,6 @@
 {
   "name": "@joy-ride/vehicle-editor",
-  "version": "0.24.6",
+  "version": "0.25.0",
   "type": "module",
   "private": true,
   "scripts": {
@@ -9,7 +9,7 @@
   },
   "dependencies": {
     "@joy-ride/ui": "workspace:*",
-    "@joy-ride/game": "workspace:*",
+    "@joy-ride/engine": "workspace:*",
     "@phosphor-icons/react": "^2.1.10",
     "react": "19.3.1",
     "react-dom": "19.3.1"

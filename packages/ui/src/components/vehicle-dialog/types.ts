@@ -1,9 +1,9 @@
 import type { ComponentType, HTMLAttributes } from 'react';
-import type { DialogTab, CoreOptionsPatch } from '@joy-ride/game/playground';
+import type { DialogTab, CoreOptionsPatch } from '@joy-ride/engine/playground';
 
-import type { VehiclePreset } from '@joy-ride/game/vehicles';
-import type { VehicleSlots } from '@joy-ride/game/vehicles';
-import type { DriveSettings } from '@joy-ride/game/playground';
+import type { VehiclePreset } from '@joy-ride/engine/vehicles';
+import type { VehicleSlots } from '@joy-ride/engine/vehicles';
+import type { DriveSettings } from '@joy-ride/engine/playground';
 import type { EmbedConfiguration } from '../embed/EmbedSettings';
 import type { SceneObjectInspector } from '@joy-ride/browser';
 import type { DialogThemeMode } from '../ui/sync-shadow-theme';

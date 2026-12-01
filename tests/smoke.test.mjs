@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 test('smoke regressions', async () => {
   try {
     const { burnSmokeTail, burnSmokeTailSeconds } =
-      await import('../packages/game/src/rendering/webgl-fluid/burn-smoke-tail.ts');
+      await import('../packages/engine/src/rendering/webgl-fluid/burn-smoke-tail.ts');
     assert.equal(burnSmokeTail(0).opacity, 1);
     assert.equal(burnSmokeTail(burnSmokeTailSeconds).opacity, 0);
     assert.ok(burnSmokeTail(2.5).opacity > burnSmokeTail(2.8).opacity);
@@ -11,9 +11,9 @@ test('smoke regressions', async () => {
     assert.ok(burnSmokeTail(2.8).dissipation > burnSmokeTail(0).dissipation);
     const [{ Renderer }, { VolumetricEffects }, { ghostFluidConfig, ghostShapePoints }] =
       await Promise.all([
-        import('../packages/game/src/rendering/renderer.ts'),
-        import('../packages/game/src/rendering/fluid/volumetric-effects.ts'),
-        import('../packages/game/src/rendering/fluid/ghost-fluid.ts'),
+        import('../packages/engine/src/rendering/renderer.ts'),
+        import('../packages/engine/src/rendering/fluid/volumetric-effects.ts'),
+        import('../packages/engine/src/rendering/fluid/ghost-fluid.ts'),
       ]);
     const ghostMask = {
       lengthM: 4.8,
@@ -101,7 +101,7 @@ test('smoke regressions', async () => {
     }
     const layerUpdates = [];
     const { FluidQualityGovernor } =
-      await import('../packages/game/src/rendering/fluid/fluid-quality-governor.ts');
+      await import('../packages/engine/src/rendering/fluid/fluid-quality-governor.ts');
     const rendererQuality = Object.assign(Object.create(Renderer.prototype), {
       quality: 'medium',
       fluidGovernor: new FluidQualityGovernor(),
@@ -180,7 +180,8 @@ test('smoke regressions', async () => {
         },
       }),
     });
-    const { FluidEffects } = await import('../packages/game/src/rendering/fluid/fluid-effects.ts');
+    const { FluidEffects } =
+      await import('../packages/engine/src/rendering/fluid/fluid-effects.ts');
     const smokeErrors = [];
     const smokeError = console.error;
     console.error = (...args) => smokeErrors.push(args);
@@ -218,7 +219,7 @@ test('smoke regressions', async () => {
     });
     assert.equal(canvas2dRequests, 0, 'smoke operations must not create a CPU fallback');
     const { createFireFluid, WebGLFluid } =
-      await import('../packages/game/src/rendering/webgl-fluid/solver.ts');
+      await import('../packages/engine/src/rendering/webgl-fluid/solver.ts');
     // Uniform camera pullback should preserve fluid state and the physical output bitmap.
     // This exercises resize itself; touching GL here would indicate an unnecessary allocation.
     for (const [quality, simulationSide, dyeSide] of [
@@ -300,7 +301,7 @@ test('smoke regressions', async () => {
       /WebGL2|floating point/,
       'the shared fire solver must require WebGL2 rather than a CPU fallback',
     );
-    const { TireFire } = await import('../packages/game/src/rendering/fire/tire-fire.ts');
+    const { TireFire } = await import('../packages/engine/src/rendering/fire/tire-fire.ts');
     const tireFire = new TireFire();
     tireFire.ignite({ x: 40, y: 80 }, { x: 170, y: 80 }, 18, 2, 8);
     assert.ok(tireFire.count > 0, 'the tire path stores ignition points for the shared field');

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { performance } from 'node:perf_hooks';
 import { test, vi } from 'vitest';
-import { GroundLiquids } from '../packages/game/src/rendering/fluid/ground-liquids.ts';
+import { GroundLiquids } from '../packages/engine/src/rendering/fluid/ground-liquids.ts';
 
 test('three deposited oil patches burning together fit the liquid CPU frame budget', () => {
   vi.stubGlobal('window', { devicePixelRatio: 2 });

@@ -6,7 +6,7 @@ test('svg viewport regressions', async () => {
   const { createCanvas, Path2D } = require('@napi-rs/canvas');
   {
     const { measureFragments } =
-      await import('../packages/game/src/physics/artwork/artwork-fragments.ts');
+      await import('../packages/engine/src/physics/artwork/artwork-fragments.ts');
     vi.stubGlobal('document', { createElement: () => createCanvas(1, 1) });
     vi.stubGlobal(
       'MutationObserver',

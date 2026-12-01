@@ -1,4 +1,4 @@
-import { Renderer, installPageLayers } from '@joy-ride/game/rendering';
+import { Renderer, installPageLayers } from '@joy-ride/engine/rendering';
 import type { BrowserSessionOptions, BrowserPresentation } from '../contracts';
 import { BrowserSessionCore } from './browser-session-core';
 

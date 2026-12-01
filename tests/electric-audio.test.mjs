@@ -2,8 +2,8 @@ import { test } from 'vitest';
 test('electric audio regressions', async () => {
   {
     const [{ electricSoundLevels }, { vehiclePresets }] = await Promise.all([
-      import('../packages/game/src/audio/electric-audio.ts'),
-      import('../packages/game/src/vehicle/presets.ts'),
+      import('../packages/engine/src/audio/electric-audio.ts'),
+      import('../packages/engine/src/vehicle/presets.ts'),
     ]);
     const range = vehiclePresets.electricGt.sound.electric;
     const level = (kmh, throttle = 1) => electricSoundLevels(kmh / 3.6, throttle, range);

@@ -13,16 +13,16 @@ import {
   SpeakerHighIcon,
   CircleNotchIcon,
 } from '@phosphor-icons/react';
-import { Renderer } from '@joy-ride/game/rendering';
-import { EngineAudio } from '@joy-ride/game/audio';
-import { Simulation, magnitude } from '@joy-ride/game/simulation';
+import { Renderer } from '@joy-ride/engine/rendering';
+import { EngineAudio } from '@joy-ride/engine/audio';
+import { Simulation, magnitude } from '@joy-ride/engine/simulation';
 import {
   machineGunProfile,
   VehicleEntity,
   vehicleLightMounts,
   type VehiclePreset,
   type VehicleTool,
-} from '@joy-ride/game/vehicles';
+} from '@joy-ride/engine/vehicles';
 
 import { Button } from '../ui/button';
 import { Tabs, TabsList, TabsTrigger } from '../ui/tabs';

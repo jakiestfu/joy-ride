@@ -1,6 +1,6 @@
 # Game package
 
-`@joy-ride/game` owns the simulation and effects. The public entry points are the files in `src/public/`; callers should import those package exports instead of internal source paths.
+`@joy-ride/engine` owns the simulation and effects. The public entry points are the files in `src/public/`; callers should import those package exports instead of internal source paths.
 
 - `src/game/`: fixed-step world coordination, scene contracts, and the canvas host in `canvas/`.
 - `src/physics/`: physical and page interaction rules grouped by artwork, collision, combustion, liquid, paint, vehicle, and zones. `dom-collisions/` adapts those rules to live DOM elements.

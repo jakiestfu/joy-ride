@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest';
-import { VehiclePickupEffect } from '../packages/game/src/vehicle/pickup-effect';
-import { pickupParticleOrigins } from '../packages/game/src/rendering/vehicle/pickup-particles';
+import { VehiclePickupEffect } from '../packages/engine/src/vehicle/pickup-effect';
+import { pickupParticleOrigins } from '../packages/engine/src/rendering/vehicle/pickup-particles';
 
 const body = { lengthM: 4.5, widthM: 2 };
 function pulse() {

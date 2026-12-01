@@ -7,7 +7,7 @@ import {
   updateRuntimeOptions,
   type RuntimeOptionsPatch,
   type OptionCategory,
-} from '@joy-ride/game/playground';
+} from '@joy-ride/engine/playground';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '../ui/accordion';
 import { Button } from '../ui/button';
 import { Card, CardAction, CardDescription, CardHeader, CardTitle } from '../ui/card';

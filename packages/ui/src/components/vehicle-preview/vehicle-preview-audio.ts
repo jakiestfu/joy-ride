@@ -1,5 +1,5 @@
-import { Simulation, magnitude } from '@joy-ride/game/simulation';
-import type { VehiclePreset } from '@joy-ride/game/vehicles';
+import { Simulation, magnitude } from '@joy-ride/engine/simulation';
+import type { VehiclePreset } from '@joy-ride/engine/vehicles';
 import { vehiclePreviewInput } from './vehicle-preview-input';
 
 /** Audio keeps its inertia while the visual preview can stop independently. */

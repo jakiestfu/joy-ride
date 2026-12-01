@@ -1,12 +1,12 @@
 import assert from 'node:assert/strict';
 import { test, vi } from 'vitest';
-import { validatePlaygroundTarget } from '../packages/game/src/playground/registry.ts';
+import { validatePlaygroundTarget } from '../packages/engine/src/playground/registry.ts';
 import {
   measureElementBox,
   elementContains,
-} from '../packages/game/src/physics/dom-collisions/contact/element-shape.ts';
-import { elementTirePaint } from '../packages/game/src/physics/dom-collisions/presentation/paint.ts';
-import { DomLiquidBacking } from '../packages/game/src/physics/dom-collisions/liquid/liquid-backing.ts';
+} from '../packages/engine/src/physics/dom-collisions/contact/element-shape.ts';
+import { elementTirePaint } from '../packages/engine/src/physics/dom-collisions/presentation/paint.ts';
+import { DomLiquidBacking } from '../packages/engine/src/physics/dom-collisions/liquid/liquid-backing.ts';
 
 test('SVG shape fills seed and hide the same paint field as HTML elements', () => {
   class SvgShape {

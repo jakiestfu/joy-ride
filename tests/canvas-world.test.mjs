@@ -16,18 +16,18 @@ test('canvas world regressions', async () => {
       { GameWorld },
       { vehiclePresets },
     ] = await Promise.all([
-      import('../packages/game/src/game/canvas/canvas-scene.ts'),
-      import('../packages/game/src/game/canvas/canvas-level.ts'),
-      import('../packages/game/src/game/scene-geometry.ts'),
-      import('../packages/game/src/physics/collision/convex-contact.ts'),
-      import('../packages/game/src/vehicle/simulation.ts'),
-      import('../packages/game/src/rendering/renderer.ts'),
-      import('../packages/game/src/rendering/render-surface.ts'),
-      import('../packages/game/src/rendering/scene/render-camera.ts'),
-      import('../packages/game/src/rendering/fluid/volumetric-effects.ts'),
-      import('../packages/game/src/game/game-events.ts'),
-      import('../packages/game/src/game/game-world.ts'),
-      import('../packages/game/src/vehicle/presets.ts'),
+      import('../packages/engine/src/game/canvas/canvas-scene.ts'),
+      import('../packages/engine/src/game/canvas/canvas-level.ts'),
+      import('../packages/engine/src/game/scene-geometry.ts'),
+      import('../packages/engine/src/physics/collision/convex-contact.ts'),
+      import('../packages/engine/src/vehicle/simulation.ts'),
+      import('../packages/engine/src/rendering/renderer.ts'),
+      import('../packages/engine/src/rendering/render-surface.ts'),
+      import('../packages/engine/src/rendering/scene/render-camera.ts'),
+      import('../packages/engine/src/rendering/fluid/volumetric-effects.ts'),
+      import('../packages/engine/src/game/game-events.ts'),
+      import('../packages/engine/src/game/game-world.ts'),
+      import('../packages/engine/src/vehicle/presets.ts'),
     ]);
     const rectangle = (id, x, y, health) => ({
       id,
@@ -251,7 +251,7 @@ test('canvas world regressions', async () => {
     );
     assert.equal(sweepConvex({ x: -5, y: 3 }, { x: 5, y: 3 }, 0.5, half(0, 0, 1)), null);
     const { dampCameraAngle } =
-      await import('../packages/game/src/rendering/scene/vehicle-camera.ts');
+      await import('../packages/engine/src/rendering/scene/vehicle-camera.ts');
     const start = Math.PI - 0.04,
       target = -Math.PI + 0.04;
     const first = dampCameraAngle(start, target, 1 / 60, 0.25);
@@ -266,7 +266,7 @@ test('canvas world regressions', async () => {
     assert.ok(Math.abs(sixty - oneTwenty) < 1e-10, 'Heading damping is independent of frame rate');
     assert.equal(dampCameraAngle(0, 1, 0.016, 0), 1, 'Zero smoothing opts into immediate follow');
     const { vehicleCameraAnchor, vehicleCameraExtent } =
-      await import('../packages/game/src/rendering/scene/vehicle-camera.ts');
+      await import('../packages/engine/src/rendering/scene/vehicle-camera.ts');
     // The real renderer's public coordinate conversions remain invertible under rotation.
     for (const scale of [0.2, 0.48, 1.5])
       for (const frame of [null, { x: 0, y: 0, width: 390, height: 280 }]) {
@@ -323,7 +323,7 @@ test('canvas world regressions', async () => {
           }
         }
       }
-    const { CanvasWorld } = await import('../packages/game/src/game/canvas/canvas-world.ts');
+    const { CanvasWorld } = await import('../packages/engine/src/game/canvas/canvas-world.ts');
     const preferenceCalls = [];
     const host = Object.assign(Object.create(CanvasWorld.prototype), {
       options: { cameraLock: true, viewScale: 0.36 },
@@ -564,7 +564,7 @@ test('canvas world regressions', async () => {
     assert.equal(game.totalPoints, scene.totalPoints);
     game.dispose();
     const { TireMarkTiles } =
-      await import('../packages/game/src/rendering/marks/tire-mark-tiles.ts');
+      await import('../packages/engine/src/rendering/marks/tire-mark-tiles.ts');
     const tiles = new TireMarkTiles();
     tiles.seed(
       [

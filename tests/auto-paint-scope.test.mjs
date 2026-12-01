@@ -130,7 +130,7 @@ test('auto paint scope regressions', async () => {
   };
   {
     const { AutoPaint, autoPaintClass } =
-      await import('../packages/game/src/physics/paint/auto-paint.ts');
+      await import('../packages/engine/src/physics/paint/auto-paint.ts');
     let changes = 0;
     const paint = new AutoPaint(() => changes++, undefined, scope);
     flush();

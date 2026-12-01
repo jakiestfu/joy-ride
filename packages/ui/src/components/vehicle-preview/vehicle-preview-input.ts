@@ -1,4 +1,4 @@
-import type { Controls } from '@joy-ride/game/simulation';
+import type { Controls } from '@joy-ride/engine/simulation';
 
 /** A parked night preview holds the brake to illuminate the editable rear lamps. */
 export function vehiclePreviewInput(moving: boolean, dark: boolean): Controls {
