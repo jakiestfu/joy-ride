@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useLayoutEffect, useRef, useState } from 'react';
 import { CaretLeftIcon, CaretRightIcon, SquaresFourIcon, CheckIcon } from '@phosphor-icons/react';
 import {
   vehicleCategories,
@@ -22,6 +22,15 @@ export function VehiclePanel({
   showVehicleNames: boolean;
 }) {
   const [showAll, setShowAll] = useState(false);
+  const selectedCard = useRef<HTMLButtonElement>(null);
+  useLayoutEffect(() => {
+    if (!showAll || !selectedCard.current) return;
+    const scroller = selectedCard.current.closest<HTMLElement>('.joy-pause-panels');
+    if (!scroller) return;
+    const card = selectedCard.current.getBoundingClientRect();
+    const viewport = scroller.getBoundingClientRect();
+    scroller.scrollTop += card.top + card.height / 2 - (viewport.top + viewport.height / 2);
+  }, [showAll, preset.id]);
   const selectedIndex = Math.max(
     0,
     presets.findIndex((item) => item.id === preset.id),
@@ -88,6 +97,7 @@ export function VehiclePanel({
                     return (
                       <button
                         key={vehicle.id}
+                        ref={selected ? selectedCard : undefined}
                         type="button"
                         aria-pressed={selected}
                         aria-label={`Select ${showVehicleNames ? vehicle.name : `vehicle ${presets.indexOf(vehicle) + 1}`}`}

@@ -54,7 +54,11 @@ export { vehicleStats } from '../vehicle/stats';
 export type { VehicleStat } from '../vehicle/stats';
 export { Odometer, emptyDistanceReadout } from '../vehicle/odometer';
 export type { DistanceReadout, DistanceDpiMode } from '../vehicle/odometer';
-export { vehicleImageFootprint, vehicleFromSpriteAlpha } from '../vehicle/image-footprint';
+export {
+  vehicleImageFootprint,
+  vehicleFromSpriteAlpha,
+  vehicleSpriteMetrics,
+} from '../vehicle/image-footprint';
 export { VehicleStatusEffects, vehicleStatusEffects } from '../vehicle/status-effects';
 export {
   lightningDefaults,
@@ -66,3 +70,6 @@ export type { LightningProfile } from '../vehicle/lightning';
 export type { StatusEffectDefinition, VehicleModifier } from '../vehicle/status-effects';
 
 export type { PickupEffectInput } from '../vehicle/pickup-effect';
+
+export { vehicleExhaustMounts } from '../vehicle/exhaust-mounts';
+export type { VehicleExhaustMount } from '../vehicle/exhaust-mounts';

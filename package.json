@@ -143,7 +143,8 @@
     "prepack": "node -e \"throw new Error('Use npm pack ./packages/embed/dist or pnpm run publish:package.')\"",
     "sync:audio": "node scripts/sync-audio-assets.ts",
     "dev:fixtures": "node scripts/browser-fixtures.ts",
-    "build:libraries": "pnpm --filter @joy-ride/engine build && pnpm --filter @joy-ride/browser build && pnpm --filter @joy-ride/ui build"
+    "build:libraries": "pnpm --filter @joy-ride/engine build && pnpm --filter @joy-ride/browser build && pnpm --filter @joy-ride/ui build",
+    "generate:sfx": "node scripts/generate-sfx.ts"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

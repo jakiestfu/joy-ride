@@ -1,0 +1,14 @@
+{
+  "provider": "Stability AI",
+  "model": "stable-audio-3",
+  "generationId": "b128bd2f3ba9d7abbcf8821882dcc6bf45dce1e3a0b26931cda2012bcccc63ce",
+  "generatedAt": "2026-12-02T22:19:28.416Z",
+  "prompt": "Vehicle tire screech",
+  "durationSeconds": 1,
+  "requestedSeed": 0,
+  "seed": null,
+  "file": "tire.mp3",
+  "sha256": "8378d98595c816b0a55a216c4b6e9cddffd741444bae8b9310989df517c8a473",
+  "terms": "https://stability.ai/terms-of-service",
+  "usagePolicy": "https://kb.stability.ai/knowledge-base/stable-audio-commerical-and-usage-licensing"
+}

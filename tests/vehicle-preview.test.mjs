@@ -85,12 +85,17 @@ test('vehicle preview regressions', async () => {
     };
     const src = 'data:image/png;base64,AAAA';
     const large = vehicleFromSpriteAlpha(original, src, 1200, 600, pixels(120, 80, 960, 400));
-    const small = vehicleFromSpriteAlpha(original, src, 1200, 600, pixels(360, 180, 480, 200));
-    assert.equal(large.geometry.lengthM, 4);
-    assert.equal(small.geometry.lengthM, 2);
-    assert.equal(small.geometry.widthM, large.geometry.widthM / 2);
+    const long = vehicleFromSpriteAlpha(original, src, 1200, 600, pixels(360, 180, 480, 150));
+    assert.equal(large.geometry.widthM, original.geometry.widthM);
+    assert.equal(long.geometry.widthM, original.geometry.widthM);
+    assert.equal(long.geometry.trackWidthM, original.geometry.trackWidthM);
+    assert.equal(long.geometry.tireLengthM, original.geometry.tireLengthM);
+    assert.equal(long.geometry.tireWidthM, original.geometry.tireWidthM);
+    assert.ok(Math.abs(large.geometry.lengthM - original.geometry.widthM * (960 / 400)) < 1e-10);
+    assert.ok(Math.abs(long.geometry.lengthM - original.geometry.widthM * (480 / 150)) < 1e-10);
+    assert.ok(long.geometry.lengthM > large.geometry.lengthM);
     assert.deepEqual(large.image.crop, { x: 0.1, y: 80 / 600, width: 0.8, height: 400 / 600 });
-    for (const next of [large, small]) {
+    for (const next of [large, long]) {
       const roundTrip = parseVehiclePreset(JSON.parse(JSON.stringify(next)));
       const footprint = vehicleImageFootprint(roundTrip, 1200, 600);
       assert.ok(Math.abs(footprint.lengthM - next.geometry.lengthM) < 1e-10);
@@ -122,8 +127,8 @@ test('vehicle preview regressions', async () => {
       /empty/,
     );
     assert.throws(
-      () => vehicleFromSpriteAlpha(original, src, 1200, 600, pixels(10, 10, 10, 10)),
-      /too small/,
+      () => vehicleFromSpriteAlpha(original, src, 1200, 600, pixels(10, 10, 10, 40)),
+      /too short/,
     );
     const sim = new Simulation();
     assert.equal(

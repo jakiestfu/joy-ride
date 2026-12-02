@@ -1,10 +1,12 @@
 import { test, vi } from 'vitest';
 import assert from 'node:assert/strict';
 test('every built-in vehicle has a distinct playable engine profile and category', async () => {
-  const [{ vehiclePresets, vehicleCategories }, { ENGINE_PROFILES }] = await Promise.all([
-    import('../packages/engine/src/vehicle/presets.ts'),
-    import('../packages/engine/src/vendor/engine-sim/profiles.js'),
-  ]);
+  const [{ vehiclePresets, vehicleCategories }, { ENGINE_PROFILES }, { vehicleImageFootprint }] =
+    await Promise.all([
+      import('../packages/engine/src/vehicle/presets.ts'),
+      import('../packages/engine/src/vendor/engine-sim/profiles.js'),
+      import('../packages/engine/src/vehicle/image-footprint.ts'),
+    ]);
   const vehicles = Object.values(vehiclePresets);
   assert.equal(vehicles.length, 16);
   assert.equal(new Set(vehicles.map((vehicle) => vehicle.id)).size, vehicles.length);
@@ -13,6 +15,21 @@ test('every built-in vehicle has a distinct playable engine profile and category
     assert(vehicle.sound.engineId in ENGINE_PROFILES, `${vehicle.name}: unknown engine profile`);
     assert(vehicleCategories.includes(vehicle.category), `${vehicle.name}: unknown category`);
     assert(vehicle.image?.src, `${vehicle.name}: missing sprite`);
+    const crop = vehicle.image.crop;
+    assert(crop, `${vehicle.name}: missing visible-content crop`);
+    assert(crop.x >= 0 && crop.y >= 0 && crop.width > 0 && crop.height > 0);
+    assert(crop.x + crop.width <= 1 && crop.y + crop.height <= 1);
+    const footprint = vehicleImageFootprint(vehicle, 887, 444);
+    const scale = vehicle.image.scale ?? 1;
+    assert.ok(
+      Math.abs(footprint.widthM * vehicle.image.bodyWidthRatio - vehicle.geometry.widthM * scale) <
+        1e-10,
+    );
+    assert.ok(
+      Math.abs(
+        footprint.lengthM / footprint.source.width - footprint.widthM / footprint.source.height,
+      ) < 1e-10,
+    );
   }
 });
 

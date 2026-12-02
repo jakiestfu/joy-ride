@@ -9,8 +9,9 @@ test('architecture regressions', async () => {
   const root = fileURLToPath(new URL('../', import.meta.url));
   const allowed = workspaceDependencies;
   const packages = new Map();
-  for (const name of await readdir(path.join(root, 'packages'))) {
-    const directory = path.join(root, 'packages', name);
+  for (const entry of await readdir(path.join(root, 'packages'), { withFileTypes: true })) {
+    if (!entry.isDirectory()) continue;
+    const directory = path.join(root, 'packages', entry.name);
     const manifest = JSON.parse(await readFile(path.join(directory, 'package.json'), 'utf8'));
     packages.set(manifest.name, { directory, manifest });
   }

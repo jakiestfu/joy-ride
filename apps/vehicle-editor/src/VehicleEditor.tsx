@@ -26,6 +26,7 @@ import {
   serviceBrakeDeceleration,
   vehicleFromSpriteAlpha,
   vehicleLightMounts,
+  vehicleExhaustMounts,
   type VehiclePreset,
   type VehicleTool,
   vehicleTools,
@@ -133,20 +134,12 @@ async function vehicleImage(file: File, preset: VehiclePreset): Promise<VehicleP
     image.src = url;
     await image.decode();
     const canvas = document.createElement('canvas');
-    canvas.width = 1200;
-    canvas.height = 600;
+    const scale = Math.min(1, 1600 / Math.max(image.naturalWidth, image.naturalHeight));
+    canvas.width = Math.max(1, Math.round(image.naturalWidth * scale));
+    canvas.height = Math.max(1, Math.round(image.naturalHeight * scale));
     const context = canvas.getContext('2d');
     if (!context) throw Error('Could not process this image.');
-    const scale = Math.min(canvas.width / image.naturalWidth, canvas.height / image.naturalHeight);
-    const width = image.naturalWidth * scale,
-      height = image.naturalHeight * scale;
-    context.drawImage(
-      image,
-      (canvas.width - width) / 2,
-      (canvas.height - height) / 2,
-      width,
-      height,
-    );
+    context.drawImage(image, 0, 0, canvas.width, canvas.height);
     const data = canvas.toDataURL('image/webp', 0.86);
     if (data.length > 2_500_000) throw Error('This image is too large for browser storage.');
     return vehicleFromSpriteAlpha(
@@ -200,7 +193,12 @@ export function VehicleEditor({
     createNew ? copyVehiclePreset(preset) : structuredClone(preset),
   );
   const [tool, setTool] = useState<Tool | null>(null);
+  const [exhaustIndex, setExhaustIndex] = useState(0);
   const [hoveredTool, setHoveredTool] = useState<Tool | null>(null);
+  const selectedExhaustIndex = Math.min(
+    exhaustIndex,
+    Math.max(0, vehicleExhaustMounts(draft).length - 1),
+  );
   useEffect(() => {
     if ((tool === 'roof' && !showRockets) || (tool === 'door' && !showGuns && !showFlames))
       setTool(null);
@@ -235,6 +233,14 @@ export function VehicleEditor({
         geometry.wheelbaseM =
           (geometry.frontAxleXM ?? geometry.wheelbaseM / 2) -
           (geometry.rearAxleXM ?? -geometry.wheelbaseM / 2);
+      } else if (tool === 'exhaust') {
+        const outlets = vehicleExhaustMounts(next);
+        if (!outlets.length) outlets.push({ xM: -halfLength, yM: 0 });
+        outlets[Math.min(exhaustIndex, outlets.length - 1)] = {
+          xM: clamp(xM, -halfLength - 0.25, halfLength + 0.25),
+          yM: clamp(yM, -geometry.widthM / 2 - 0.25, geometry.widthM / 2 + 0.25),
+        };
+        next.exhaust.outlets = outlets;
       } else if (tool === 'headlights' || tool === 'taillights')
         next.lights = {
           ...vehicleLightMounts(next),
@@ -347,6 +353,7 @@ export function VehicleEditor({
     roof: 'Rocket hatch',
     headlights: 'Headlights',
     taillights: 'Taillights',
+    exhaust: 'Exhaust outlets',
   };
   return (
     <div className="flex min-h-0 flex-1 flex-col text-sm">
@@ -356,6 +363,7 @@ export function VehicleEditor({
             <VehiclePreview
               preset={draft}
               point={hoveredTool ?? tool}
+              exhaustIndex={selectedExhaustIndex}
               onPlace={tool ? place : undefined}
               availableTools={availableTools}
             />
@@ -372,10 +380,20 @@ export function VehicleEditor({
                 <AccordionContent className="grid gap-3">
                   <p className="text-xs text-muted-foreground">
                     Select a part, then click its position on the car. Paired points mirror
-                    automatically.
+                    automatically. Exhaust outlets are placed individually.
                   </p>
                   <div className="flex flex-wrap gap-2" onMouseLeave={() => setHoveredTool(null)}>
-                    {(['front', 'rear', 'headlights', 'taillights', 'door', 'roof'] as const)
+                    {(
+                      [
+                        'front',
+                        'rear',
+                        'headlights',
+                        'taillights',
+                        'exhaust',
+                        'door',
+                        'roof',
+                      ] as const
+                    )
                       .filter(
                         (name) =>
                           (name !== 'roof' || showRockets) &&
@@ -415,7 +433,10 @@ export function VehicleEditor({
                     Exhaust placement
                     <NativeSelect
                       value={draft.exhaust.layout}
-                      onChange={(event) => set('exhaust.layout', event.target.value)}
+                      onChange={(event) => {
+                        set('exhaust', { layout: event.target.value });
+                        setExhaustIndex(0);
+                      }}
                     >
                       <NativeSelectOption value="left">Left</NativeSelectOption>
                       <NativeSelectOption value="right">Right</NativeSelectOption>
@@ -423,6 +444,53 @@ export function VehicleEditor({
                       <NativeSelectOption value="left-right">Left and right</NativeSelectOption>
                     </NativeSelect>
                   </label>
+                  {tool === 'exhaust' && (
+                    <div className="grid gap-2">
+                      <div className="flex flex-wrap gap-2">
+                        {vehicleExhaustMounts(draft).map((_, index) => (
+                          <Button
+                            key={index}
+                            size="sm"
+                            variant={selectedExhaustIndex === index ? 'secondary' : 'outline'}
+                            aria-pressed={selectedExhaustIndex === index}
+                            onClick={() => setExhaustIndex(index)}
+                          >
+                            Outlet {index + 1}
+                          </Button>
+                        ))}
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          disabled={vehicleExhaustMounts(draft).length >= 8}
+                          onClick={() => {
+                            const outlets = vehicleExhaustMounts(draft);
+                            outlets.push({ xM: -draft.geometry.lengthM / 2, yM: 0 });
+                            set('exhaust.outlets', outlets);
+                            setExhaustIndex(outlets.length - 1);
+                          }}
+                        >
+                          Add outlet
+                        </Button>
+                        <Button
+                          size="sm"
+                          variant="ghost"
+                          disabled={!vehicleExhaustMounts(draft).length}
+                          onClick={() => {
+                            const outlets = vehicleExhaustMounts(draft);
+                            outlets.splice(Math.min(exhaustIndex, outlets.length - 1), 1);
+                            set('exhaust.outlets', outlets);
+                            setExhaustIndex(Math.max(0, outlets.length - 1));
+                          }}
+                        >
+                          Remove outlet
+                        </Button>
+                      </div>
+                      <p className="text-xs text-muted-foreground">
+                        Select an outlet, then click its exact position. Changing the layout resets
+                        custom positions.
+                      </p>
+                    </div>
+                  )}
                 </AccordionContent>
               </AccordionItem>
             </Accordion>

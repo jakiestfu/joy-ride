@@ -138,9 +138,25 @@ export function parseVehiclePreset(value: unknown): VehiclePreset {
       !finite(geometry.frontTrackWidthM, 0.3, geometry.widthM)) ||
     (geometry.rearTrackWidthM !== undefined &&
       !finite(geometry.rearTrackWidthM, 0.3, geometry.widthM)) ||
-    (car.image?.scale !== undefined && !finite(car.image.scale, 0.5, 1.5))
+    (car.image?.scale !== undefined && !finite(car.image.scale, 0.5, 1.5)) ||
+    (car.image?.bodyWidthRatio !== undefined &&
+      (!finite(car.image.bodyWidthRatio, 0, 1) || car.image.bodyWidthRatio === 0))
   )
     throw Error('Invalid vehicle tuning.');
+  const outlets = car.exhaust.outlets;
+  if (
+    outlets !== undefined &&
+    (!Array.isArray(outlets) ||
+      outlets.length > 8 ||
+      outlets.some(
+        (mount) =>
+          !mount ||
+          typeof mount !== 'object' ||
+          !finite(mount.xM, -geometry.lengthM / 2 - 0.25, geometry.lengthM / 2 + 0.25) ||
+          !finite(mount.yM, -geometry.widthM / 2 - 0.25, geometry.widthM / 2 + 0.25),
+      ))
+  )
+    throw Error('Invalid vehicle exhaust points.');
   const crop = car.image?.crop;
   if (car.lightning !== undefined) {
     if (!car.lightning || typeof car.lightning !== 'object' || Array.isArray(car.lightning))

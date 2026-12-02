@@ -36,3 +36,8 @@ truth; the retired synthesis models and render scripts are no longer maintained.
 [CC0](https://creativecommons.org/publicdomain/zero/1.0/). The original WAV is
 48 kHz, mono, 24-bit. Playback loops 0.981–1.4505 seconds of it with a 40 ms
 circular crossfade, DC removal, and correlation-based level compensation.
+
+Generate new takes with `pnpm run generate:sfx "prompt" path/to/effect.mp3`.
+See [Generate sound effects](../../../README.md#generate-sound-effects) for API
+setup, audio-set registration, provenance, and the distinction between generated
+assets and explicitly CC0 sources.

@@ -16,20 +16,16 @@ import {
 import { Renderer } from '@joy-ride/engine/rendering';
 import { EngineAudio } from '@joy-ride/engine/audio';
 import { Simulation, magnitude } from '@joy-ride/engine/simulation';
-import {
-  machineGunProfile,
-  VehicleEntity,
-  vehicleLightMounts,
-  type VehiclePreset,
-  type VehicleTool,
-} from '@joy-ride/engine/vehicles';
+import { VehicleEntity, type VehiclePreset, type VehicleTool } from '@joy-ride/engine/vehicles';
 
 import { Button } from '../ui/button';
 import { Tabs, TabsList, TabsTrigger } from '../ui/tabs';
 import { vehiclePreviewInput } from './vehicle-preview-input';
+import { vehiclePreviewScale } from './vehicle-preview-framing';
 import { VehiclePreviewAudioMotion } from './vehicle-preview-audio';
 
-export type VehiclePoint = 'front' | 'rear' | 'door' | 'roof' | 'headlights' | 'taillights';
+import { vehiclePreviewPoints, type VehiclePoint } from './vehicle-preview-points';
+export type { VehiclePoint } from './vehicle-preview-points';
 type PreviewState = 'idle' | 'boosting' | 'firing' | 'rocket';
 const previewStates: { value: PreviewState; label: string; tool?: VehicleTool }[] = [
   { value: 'idle', label: 'Idle' },
@@ -42,6 +38,7 @@ const previewStates: { value: PreviewState; label: string; tool?: VehicleTool }[
 export function VehiclePreview({
   preset,
   point = null,
+  exhaustIndex = 0,
   onPlace,
   availableTools,
   masterVolume = 1,
@@ -49,6 +46,7 @@ export function VehiclePreview({
 }: {
   preset: VehiclePreset;
   point?: VehiclePoint | null;
+  exhaustIndex?: number;
   onPlace?: (x: number, y: number) => void;
   availableTools: readonly VehicleTool[];
   masterVolume?: number;
@@ -87,8 +85,16 @@ export function VehiclePreview({
   const previewVolume = masterVolume > 0 ? masterVolume : 0.65;
   const states = previewStates.filter(({ tool }) => !tool || availableTools.includes(tool));
   const activeState = states.some(({ value }) => value === state) ? state : 'idle';
-  const live = useRef({ preset, point, dark, state, held, masterVolume });
-  live.current = { preset, point, dark, state: activeState, held, masterVolume: previewVolume };
+  const live = useRef({ preset, point, exhaustIndex, dark, state, held, masterVolume });
+  live.current = {
+    preset,
+    point,
+    exhaustIndex,
+    dark,
+    state: activeState,
+    held,
+    masterVolume: previewVolume,
+  };
   const stop = () => {
     setHeld(null);
     runtime.current?.sound?.setHorn(false);
@@ -159,10 +165,7 @@ export function VehiclePreview({
         burst = 0;
       }
       renderer.setSurfaceTone(current.dark ? 'dark' : 'light');
-      const scale = Math.min(
-        canvas.clientWidth / (28 * Math.max(6.8, current.preset.geometry.lengthM + 2.4)),
-        canvas.clientHeight / (28 * Math.max(4.8, current.preset.geometry.widthM + 2.6)),
-      );
+      const scale = vehiclePreviewScale(current.preset, canvas.clientWidth, canvas.clientHeight);
       renderer.setCanvasWorldScale(scale, 4);
       renderer.advanceEffects(vehicle, dt, { driven: false });
       const imageState = renderer.vehicleImageLoadState(current.preset);
@@ -181,25 +184,6 @@ export function VehiclePreview({
       }
       if (current.point) {
         const context = canvas.getContext('2d')!;
-        const g = current.preset.geometry,
-          lights = vehicleLightMounts(current.preset);
-        let x: number, y: number;
-        const name = current.point;
-        if (name === 'front' || name === 'rear') {
-          x =
-            name === 'front'
-              ? (g.frontAxleXM ?? g.wheelbaseM / 2)
-              : (g.rearAxleXM ?? -g.wheelbaseM / 2);
-          y =
-            (name === 'front'
-              ? (g.frontTrackWidthM ?? g.trackWidthM)
-              : (g.rearTrackWidthM ?? g.trackWidthM)) / 2;
-        } else if (name === 'headlights' || name === 'taillights')
-          ({ xM: x, yM: y } = lights[name]);
-        else if (name === 'door') {
-          x = machineGunProfile(current.preset).xM;
-          y = g.widthM * 0.43;
-        } else ({ xM: x, yM: y } = current.preset.roofRocket);
         context.save();
         context.setTransform(
           canvas.width / canvas.clientWidth,
@@ -209,19 +193,21 @@ export function VehiclePreview({
           0,
           0,
         );
-        for (const side of name === 'roof' ? [1] : [-1, 1]) {
-          const p = renderer.viewportFromDocument(
-            renderer.documentPoint(sim.body.world({ x, y: y * side })),
-          );
+        for (const { x, y, selected } of vehiclePreviewPoints(
+          current.preset,
+          current.point,
+          current.exhaustIndex,
+        )) {
+          const p = renderer.viewportFromDocument(renderer.documentPoint(sim.body.world({ x, y })));
           context.beginPath();
-          context.arc(p.x, p.y, 7, 0, Math.PI * 2);
-          context.fillStyle = '#fff';
+          context.arc(p.x, p.y, selected ? 7 : 4, 0, Math.PI * 2);
+          context.fillStyle = selected ? '#fff' : '#9ca3af';
           context.fill();
           context.strokeStyle = '#18181b';
           context.lineWidth = 2;
           context.stroke();
           context.beginPath();
-          context.arc(p.x, p.y, 12, 0, Math.PI * 2);
+          context.arc(p.x, p.y, selected ? 12 : 8, 0, Math.PI * 2);
           context.strokeStyle = current.dark ? '#fff9' : '#18181b88';
           context.lineWidth = 1;
           context.stroke();
@@ -349,7 +335,9 @@ export function VehiclePreview({
             const body = runtime.current.vehicle.sim.body;
             const x = p.x - body.position.x,
               y = p.y - body.position.y;
-            if (Math.abs(x) <= g.lengthM / 2 && Math.abs(y) <= g.widthM / 2) onPlace(x, y);
+            const margin = point === 'exhaust' ? 0.25 : 0;
+            if (Math.abs(x) <= g.lengthM / 2 + margin && Math.abs(y) <= g.widthM / 2 + margin)
+              onPlace(x, y);
           }}
         />
         {imageLoading && (

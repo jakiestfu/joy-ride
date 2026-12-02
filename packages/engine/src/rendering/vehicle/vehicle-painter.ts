@@ -11,6 +11,7 @@ import {
   type Simulation,
 } from '../../vehicle/simulation';
 import { vehicleLightMounts } from '../../vehicle/presets';
+import { vehicleExhaustMounts } from '../../vehicle/exhaust-mounts';
 import { wheelVisualSize } from '../../vehicle/wheel-visual';
 import type { VehicleEntity } from '../../vehicle/vehicle-entity';
 import type { VehicleDamage } from '../../physics/vehicle/vehicle-damage';
@@ -676,22 +677,7 @@ export class VehiclePainter {
   }
 
   exhaustOutlets(sim: Simulation): Vec2[] {
-    const preset = sim.car.preset;
-    const image = this.imageFor(preset);
-    const length = image
-      ? vehicleImageFootprint(preset, image.naturalWidth, image.naturalHeight).lengthM
-      : preset.geometry.lengthM;
-    const layout = preset.exhaust.layout;
-    const spread = preset.geometry.widthM * 0.3;
-    const outlets =
-      layout === 'left-right'
-        ? [-spread, spread]
-        : layout === 'left'
-          ? [-spread]
-          : layout === 'right'
-            ? [spread]
-            : [0];
-    return outlets.map((y) => v(-length / 2 - 0.025, y));
+    return vehicleExhaustMounts(sim.car.preset).map(({ xM, yM }) => v(xM, yM));
   }
 
   exhaust(c: CanvasRenderingContext2D, sim: Simulation) {
