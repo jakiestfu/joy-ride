@@ -188,7 +188,7 @@ test('page playground regressions', async () => {
     assert(participants.has('registry'));
     assert(participants.has('zones'));
     assert.throws(
-      () => scene.spawnVehicle({ vehicle: 'electric-gt', driver: 'player' }),
+      () => scene.spawnVehicle({ vehicle: 'mazda-mx5-nd-2019', driver: 'player' }),
       /does not support driver/,
     );
     assert.equal(entities.size, 1, 'failed player spawn leaves the world untouched');
@@ -197,7 +197,7 @@ test('page playground regressions', async () => {
       changedVehicle = event.detail.vehicle;
     };
     root.addEventListener('joyride:vehicle:change', observeChange);
-    const car = scene.spawnVehicle({ vehicle: 'electric-gt', at: { xPx: 280, yPx: 140 } });
+    const car = scene.spawnVehicle({ vehicle: 'mazda-mx5-nd-2019', at: { xPx: 280, yPx: 140 } });
     assert.equal('driver' in car.state, false, 'parked vehicles expose no driver mode');
     assert.equal(changedVehicle.id, car.id, 'vehicle changes identify the stable entity');
     assert.deepEqual(
@@ -365,7 +365,7 @@ test('page playground regressions', async () => {
     const authored = new PlaygroundRegistry(root, {
       liquids: { ink: { base: 'paint', color: '#5271ff' } },
       vehicles: {
-        artist: { base: 'electric-gt', slots: { 1: { action: 'eject', liquid: 'ink' } } },
+        artist: { base: 'mazda-mx5-nd-2019', slots: { 1: { action: 'eject', liquid: 'ink' } } },
       },
     });
     const secondScene = new PagePlayground(authored, world);
@@ -394,7 +394,7 @@ test('page playground regressions', async () => {
     const savedParticipants = new Map(
       [...participants].map(([name, participant]) => [name, participant.captureState()]),
     );
-    player.update({ vehicle: 'electric-gt' });
+    player.update({ vehicle: 'mazda-mx5-nd-2019' });
     entities.get('player').restoreState(savedPlayer);
     for (const [name, state] of savedParticipants) participants.get(name).restoreState(state);
     assert.equal(player.state.vehicle, 'artist', 'checkpoints restore authored vehicle identity');
@@ -415,8 +415,11 @@ test('page playground regressions', async () => {
       vehiclePresets.porsche911997,
       'a later appearance patch cannot resurrect a stale recipe',
     );
-    player.update({ vehicle: 'electric-gt', slots: { 1: { action: 'eject', liquid: 'mud' } } });
-    player.update({ vehicle: 'electric-gt' });
+    player.update({
+      vehicle: 'mazda-mx5-nd-2019',
+      slots: { 1: { action: 'eject', liquid: 'mud' } },
+    });
+    player.update({ vehicle: 'mazda-mx5-nd-2019' });
     assert.equal(
       player.state.slots[1].liquid,
       'oil',

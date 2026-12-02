@@ -10,7 +10,7 @@ import {
 const artwork: ObjectSpec = { breakable: { health: 80 }, burnable: { burnSeconds: 12 } };
 const fuel: ObjectSpec = { combustible: { health: 100 }, crushable: true };
 const vehicle: VehicleConfiguration = {
-  vehicle: 'electric-gt',
+  vehicle: 'mazda-mx5-nd-2019',
   slots: { 1: { action: 'eject', liquid: 'mud' } },
 };
 const hud: ObjectSpec = { hud: { field: 'speed', unit: 'kmh' } };
@@ -22,11 +22,11 @@ const crushFragments: ObjectSpec = { crushable: true, breakable: {} };
 // @ts-expect-error A drive-over crushable cannot be a blocking wall.
 const crushWall: ObjectSpec = { crushable: true, solid: true };
 // @ts-expect-error Vehicle and liquid instance families are exclusive.
-const vehicleLiquid: ObjectSpec = { vehicle: 'electric-gt', liquid: 'oil' };
+const vehicleLiquid: ObjectSpec = { vehicle: 'mazda-mx5-nd-2019', liquid: 'oil' };
 // @ts-expect-error Vehicle lifecycle is not ordinary breakable-artwork lifecycle.
-const breakableVehicle: ObjectSpec = { vehicle: 'electric-gt', breakable: true };
+const breakableVehicle: ObjectSpec = { vehicle: 'mazda-mx5-nd-2019', breakable: true };
 const rocketLiquid: VehicleConfiguration = {
-  vehicle: 'electric-gt',
+  vehicle: 'mazda-mx5-nd-2019',
   // @ts-expect-error A rocket cannot take an emitter material.
   slots: { 4: { action: 'rocket', liquid: 'oil' } },
 };
@@ -42,7 +42,7 @@ const vehiclePatch: VehiclePatch = { slots: { 1: { amount: 2 } } };
 // @ts-expect-error Selecting a new emitter action requires its material.
 const incompleteAction: VehiclePatch = { slots: { 1: { action: 'eject' } } };
 // @ts-expect-error Vehicles do not carry page presentation capabilities.
-const vehicleTexture: VehicleConfiguration = { vehicle: 'electric-gt', surface: 'grid' };
+const vehicleTexture: VehicleConfiguration = { vehicle: 'mazda-mx5-nd-2019', surface: 'grid' };
 const partialHud: ObjectPatch = { hud: { precision: 1 } };
 // @ts-expect-error Decorative textures were removed.
 const noTexture: ObjectPatch = { surface: false };

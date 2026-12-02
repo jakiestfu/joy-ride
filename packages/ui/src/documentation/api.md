@@ -373,7 +373,7 @@ const kit = JoyRide.define({
   liquids: { ink: { base: 'paint', color: '#5271ff' } },
   vehicles: {
     artist: {
-      base: 'electric-gt',
+      base: 'mazda-mx5-nd-2019',
       slots: { 1: { action: 'eject', liquid: 'ink' } },
     },
   },
@@ -390,7 +390,7 @@ const parkedCar = ride.spawnVehicle({
 
 `VehicleSpawnOptions` extends `VehicleConfiguration` with `at?: PageTarget` and `angleDeg?: number`. `PageTarget` is an Element, CSS selector, or `{ xPx, yPx }` point in document CSS pixels. The same target shape is used by `ride.pour` and `ride.enterAt`. `vehicle` is a built-in or named recipe. `id?` supplies a unique ID. Spawned vehicles are parked; the mounted player remains the only drivable car. Initial `mount.player` only accepts `vehicle`, `appearance`, and `slots`.
 
-Built-in vehicle IDs: `porsche-911-997`, `ford-mustang-gt-2024`, `bmw-m4-2024`, `jeep-wrangler-2026`, `subaru-wrx-2024`, `audi-rs3-2024`, `lamborghini-huracan-evo-2023`, and `electric-gt`. Use `JoyRide.listVehicleOptions()` to discover the available picker IDs and labels. In the Vehicle tab, the grid button immediately before **Next** shows all vehicles. Selecting one returns to its preview; `dialog.showVehicleNames` controls labels in both views.
+Built-in vehicles are grouped as **Classics** (`porsche-911-997`, `toyota-supra-a80-1993`, `mazda-rx7-fd-1999`), **Sports cars** (`ford-mustang-gt-2024`, `bmw-m4-2024`, `subaru-wrx-2024`, `audi-rs3-2024`, `toyota-gr-corolla-2026`, `mazda-mx5-nd-2019`, `nissan-gtr-r35-2007`), **Trucks & off-road** (`jeep-wrangler-2026`, `ram-2500-cummins-2026`), and **Supercars** (`lamborghini-huracan-evo-2023`, `mclaren-720s-2017`, `chevrolet-corvette-c8-z06-2023`, `ferrari-812-superfast-2017`). Use `JoyRide.listVehicleOptions()` to discover picker IDs, labels, and categories. The Vehicle tab's grid button groups the selection by category; `dialog.showVehicleNames` controls labels in both views. Custom presets may set `category`; when omitted, they appear under Sports cars.
 
 ### Vehicle handles and snapshots
 
@@ -1095,7 +1095,7 @@ JoyRide.mount({
 const ride = JoyRide.mount(
   JoyRide.getMountPreset('sfw', {
     game: { autoPaint: true },
-    player: { vehicle: 'electric-gt' },
+    player: { vehicle: 'mazda-mx5-nd-2019' },
   }),
 );
 ```
@@ -1268,7 +1268,7 @@ The default module export and `window.JoyRide` expose the same object.
 const kit = JoyRide.define({
   objects: { wood: { breakable: { health: 80 }, burnable: { burnSeconds: 12 } } },
   liquids: { ink: { base: 'paint', color: '#5271ff', thickness: 0.8 } },
-  vehicles: { artist: { base: 'electric-gt', name: 'The artist' } },
+  vehicles: { artist: { base: 'mazda-mx5-nd-2019', name: 'The artist' } },
   objectives: { delivery: { steps: ['collect', 'deliver'], order: 'ordered' } },
 });
 ```

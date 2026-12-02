@@ -48,33 +48,6 @@ test('procedural combustion engine starts with a 300 ms volume ramp', async () =
   assert.deepEqual(gain.calls.at(-1), ['target', 0, 2, 0.05]);
 });
 
-test('synthetic electric voice fades in and cancels its fade when silenced', async () => {
-  const [{ ElectricVehicleAudio }, { vehiclePresets }] = await Promise.all([
-    import('../packages/engine/src/audio/electric-audio.ts'),
-    import('../packages/engine/src/vehicle/presets.ts'),
-  ]);
-  const gain = parameter();
-  const neutral = () => ({ setTargetAtTime() {} });
-  const electric = Object.assign(Object.create(ElectricVehicleAudio.prototype), {
-    context: { currentTime: 2 },
-    range: vehiclePresets.electricGt.sound.electric,
-    output: { gain },
-    warning: { gain: neutral() },
-    motor: { gain: neutral() },
-    motorFundamental: { frequency: neutral() },
-    motorHarmonic: { frequency: neutral() },
-    airFilter: { frequency: neutral() },
-    voices: [],
-    disposed: false,
-    enabled: false,
-  });
-  electric.update(0, 0, true);
-  assert.deepEqual(gain.calls.at(-1), ['ramp', 1, 2.3]);
-  electric.silence();
-  assert.deepEqual(gain.calls.at(-3), ['cancel', 2]);
-  assert.deepEqual(gain.calls.at(-1), ['target', 0, 2, 0.045]);
-});
-
 test('unmuting a running vehicle fades the shared output over 300 ms', async () => {
   const { EngineAudio } = await import('../packages/engine/src/audio/engine-audio.ts');
   const gain = parameter();

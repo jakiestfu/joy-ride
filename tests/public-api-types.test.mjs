@@ -94,7 +94,7 @@ const timber: ObjectSpec = { breakable: true, burnable: { burnSeconds: 12 } };
 const fuel: ObjectSpec = { combustible: true, crushable: { scale: 0.2 } };
 const readout: ObjectSpec = { hud: { field: 'speed', unit: 'kmh', precision: 1 } };
 const paint: ObjectSpec = { liquid: { kind: 'paint', color: '#5271ff' }, trigger: 'pickup' };
-const player: PlayerConfiguration = { vehicle: 'electric-gt', slots: { 1: { action: 'eject', liquid: 'mud' }, 2: { action: 'rocket' } } };
+const player: PlayerConfiguration = { vehicle: 'mazda-mx5-nd-2019', slots: { 1: { action: 'eject', liquid: 'mud' }, 2: { action: 'rocket' } } };
 // @ts-expect-error Fuel cannot also fragment.
 const fragmentedFuel: ObjectSpec = { combustible: true, breakable: true };
 const ordinaryBurningFuel: ObjectSpec = { combustible: true, burnable: true };
@@ -113,11 +113,11 @@ const paintedHud: ObjectSpec = { hud: { field: 'fps' }, liquid: { kind: 'paint' 
 // @ts-expect-error Speed units belong only to the speed readout.
 const fpsUnits: ObjectSpec = { hud: { field: 'fps', unit: 'mph' } };
 // @ts-expect-error Vehicles have a separate lifetime and configuration.
-const htmlVehicle: ObjectSpec = { vehicle: 'electric-gt' };
+const htmlVehicle: ObjectSpec = { vehicle: 'mazda-mx5-nd-2019' };
 // @ts-expect-error Only liquid emitters accept liquid assignments.
-const liquidRocket: PlayerConfiguration = { vehicle: 'electric-gt', slots: { 1: { action: 'rocket', liquid: 'mud' } } };
+const liquidRocket: PlayerConfiguration = { vehicle: 'mazda-mx5-nd-2019', slots: { 1: { action: 'rocket', liquid: 'mud' } } };
 // @ts-expect-error Emitters require a liquid.
-const emptyEmitter: PlayerConfiguration = { vehicle: 'electric-gt', slots: { 1: { action: 'eject' } } };
+const emptyEmitter: PlayerConfiguration = { vehicle: 'mazda-mx5-nd-2019', slots: { 1: { action: 'eject' } } };
 
 const initial: BrowserSessionOptions = { overlay: true, initialMode: 'car', definitions: {}, initialPuddles: [] };
 // @ts-expect-error Resource identity is readonly after authoring.
@@ -191,7 +191,7 @@ declare module '@joy-ride/embed' {
 }
 declare const ride: RideController;
 ride.pour('water', { at: pageTarget });
-ride.spawnVehicle({ vehicle: 'electric-gt', at: pageTarget });
+ride.spawnVehicle({ vehicle: 'mazda-mx5-nd-2019', at: pageTarget });
 const arrivalOptions: PlayerEntryOptions = { target: { xPx: 200, yPx: 300 }, delayMs: 1000, approach: { angleRad: 0, distancePx: 180, fadeFraction: 0.5 } };
 expectType<Promise<PlayerEntryResult>>(ride.enterAt(arrivalOptions));
 const litter = ride.debris('.track', { anchor: 'top-right', amount: 35, kinds: ['paper', 'leaf'], wind: { x: 7, y: -2 } });

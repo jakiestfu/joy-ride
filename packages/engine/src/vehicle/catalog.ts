@@ -1,4 +1,4 @@
-import { vehiclePresets, type VehiclePreset } from './presets';
+import { vehicleCategories, vehiclePresets, type VehiclePreset } from './presets';
 
 const storageKey = 'joy-ride:vehicles:v1';
 const builtIns: VehiclePreset[] = Object.values(vehiclePresets);
@@ -27,7 +27,11 @@ export function listVehiclePresets(): VehiclePreset[] {
   return [
     ...builtIns.map((preset) => saved.find((item) => item.id === preset.id) ?? preset),
     ...saved.filter((preset) => isCustomVehicle(preset.id)),
-  ];
+  ].sort(
+    (a, b) =>
+      vehicleCategories.indexOf(a.category ?? 'Sports cars') -
+      vehicleCategories.indexOf(b.category ?? 'Sports cars'),
+  );
 }
 
 export function getVehiclePreset(id: string): VehiclePreset | undefined {
@@ -69,6 +73,7 @@ export function parseVehiclePreset(value: unknown): VehiclePreset {
     !car.name.trim() ||
     car.name.length > 100 ||
     typeof car.description !== 'string' ||
+    (car.category !== undefined && !vehicleCategories.includes(car.category)) ||
     !geometry ||
     !car.roofRocket ||
     !car.sound ||
@@ -226,12 +231,13 @@ export function deleteVehiclePreset(id: string): void {
 
 /** Compact data for menus and pickers. */
 export function listVehicleOptions() {
-  return listVehiclePresets().map(({ id, name, make, model, year, image }) => ({
+  return listVehiclePresets().map(({ id, name, make, model, year, category, image }) => ({
     id,
     name,
     make,
     model,
     year,
+    category: category ?? 'Sports cars',
     image: image?.src,
   }));
 }

@@ -51,10 +51,10 @@ export const ENGINE_PROFILES = {
   },
 
   i3: {
-    label: 'Inline-3 1.0',
+    label: 'Inline-3 turbo 1.6',
     cylinders: 3, firingOrder: [1, 2, 3], banks: [[1, 2, 3]],
-    idleRpm: 850, redlineRpm: 6500, peakTorque: 200, peakTorqueRpm: 2200,
-    gears: 5,
+    idleRpm: 850, redlineRpm: 7000, peakTorque: 400, peakTorqueRpm: 3250,
+    gears: 6,
     engineInertia: 0.16, gasTempFactor: 1.30,
     pulse: { attack: 34, decay: 5.5, hardness: 0.62, jitter: 1.6 },
     exhaust: { bank: 1.45, collector: 1.10, reflection: 0.55, damping: 0.42, muffler: [0.32, 0.21, 0.14] },
@@ -75,7 +75,7 @@ export const ENGINE_PROFILES = {
     // OVERLAP. That overlap is the "braap" \u2014 it is why a rotary sounds
     // continuous where a piston engine sounds like separate events.
     cylinders: 4, firingOrder: [1, 2, 3, 4], banks: [[1, 2, 3, 4]],
-    idleRpm: 900, redlineRpm: 9000, peakTorque: 220, peakTorqueRpm: 5500,
+    idleRpm: 900, redlineRpm: 8000, peakTorque: 314, peakTorqueRpm: 5000,
     gears: 5,
     engineInertia: 0.14, gasTempFactor: 1.40,   // famously hot exhaust
     pulse: { attack: 18, decay: 3.0, hardness: 0.70, jitter: 1.2 },
@@ -87,7 +87,7 @@ export const ENGINE_PROFILES = {
   i4: {
     label: 'Inline-4 2.0',
     cylinders: 4, firingOrder: [1, 3, 4, 2], banks: [[1, 2, 3, 4]],
-    idleRpm: 800, redlineRpm: 7200, peakTorque: 240, peakTorqueRpm: 3900,
+    idleRpm: 800, redlineRpm: 7500, peakTorque: 205, peakTorqueRpm: 4000,
     gears: 6,
     engineInertia: 0.19, gasTempFactor: 1.28,
     pulse: { attack: 38, decay: 6.2, hardness: 0.66, jitter: 1.1 },
@@ -134,10 +134,22 @@ export const ENGINE_PROFILES = {
     voice: 0.98,
   },
 
+  i6tt: {
+    label: 'Inline-6 twin-turbo 3.0',
+    cylinders: 6, firingOrder: [1, 5, 3, 6, 2, 4], banks: [[1, 2, 3, 4, 5, 6]],
+    idleRpm: 750, redlineRpm: 6800, peakTorque: 431, peakTorqueRpm: 4000,
+    gears: 6,
+    engineInertia: 0.29, gasTempFactor: 1.22,
+    pulse: { attack: 29, decay: 5.0, hardness: 0.59, jitter: 0.7 },
+    exhaust: { bank: 1.48, collector: 1.32, reflection: 0.52, damping: 0.5, muffler: [0.34, 0.22, 0.15] },
+    intake: { helmholtz: 100, q: 5.9, level: 0.32 },
+    voice: 0.98,
+  },
+
   i6diesel: {
     label: 'Inline-6 diesel 6.7',
     cylinders: 6, firingOrder: [1, 5, 3, 6, 2, 4], banks: [[1, 2, 3, 4, 5, 6]],
-    idleRpm: 640, redlineRpm: 4600, peakTorque: 950, peakTorqueRpm: 1900,
+    idleRpm: 640, redlineRpm: 4600, peakTorque: 1458, peakTorqueRpm: 1800,
     gears: 8,
     engineInertia: 0.62,          // heavy iron, and it is why it lugs
     gasTempFactor: 1.16,          // diesel exhaust is much cooler than petrol
@@ -167,8 +179,8 @@ export const ENGINE_PROFILES = {
   v6tt: {
     label: 'V6 3.8 twin-turbo build',
     cylinders: 6, firingOrder: [1, 4, 2, 5, 3, 6], banks: [[1, 2, 3], [4, 5, 6]],
-    idleRpm: 750, redlineRpm: 7100, peakTorque: 640, peakTorqueRpm: 3600,
-    gears: 7,
+    idleRpm: 750, redlineRpm: 7100, peakTorque: 588, peakTorqueRpm: 3600,
+    gears: 6,
     engineInertia: 0.29,
     // A turbine sits in the exhaust stream and takes energy out of it, so the
     // gas leaving the turbo is markedly cooler than a naturally aspirated
@@ -218,8 +230,8 @@ export const ENGINE_PROFILES = {
     // turbines damp the pipes hard and cool the gas, so it arrives as a deep
     // muffled thud rather than a bark. Same firing order, completely different
     // voice, and none of that is hand-tuned: it falls out of the pipe data.
-    idleRpm: 660, redlineRpm: 6800, peakTorque: 800, peakTorqueRpm: 3000,
-    gears: 8,
+    idleRpm: 660, redlineRpm: 7500, peakTorque: 770, peakTorqueRpm: 5500,
+    gears: 7,
     engineInertia: 0.42, gasTempFactor: 1.21,
     pulse: { attack: 24, decay: 4.2, hardness: 0.54, jitter: 2.4 },
     exhaust: { bank: 1.10, collector: 1.55, reflection: 0.58, damping: 0.55, muffler: [0.42, 0.28, 0.18] },
@@ -228,13 +240,13 @@ export const ENGINE_PROFILES = {
   },
 
   v8flat: {
-    label: 'V8 flat-plane 4.5',
+    label: 'V8 flat-plane 5.5',
     cylinders: 8, firingOrder: [1, 5, 3, 7, 4, 8, 2, 6],
     banks: [[1, 2, 3, 4], [5, 6, 7, 8]],
     // Banks alternate perfectly → each bank fires every 180° → no half-orders,
     // no burble, just a flat high-order scream.
-    idleRpm: 900, redlineRpm: 9000, peakTorque: 460, peakTorqueRpm: 6000,
-    gears: 7,
+    idleRpm: 900, redlineRpm: 8600, peakTorque: 623, peakTorqueRpm: 6300,
+    gears: 8,
     engineInertia: 0.25, gasTempFactor: 1.33,
     pulse: { attack: 52, decay: 8.4, hardness: 0.82, jitter: 0.6 },
     exhaust: { bank: 0.78, collector: 0.62, reflection: 0.44, damping: 0.26, muffler: [0.18, 0.12, 0.08] },
@@ -259,8 +271,8 @@ export const ENGINE_PROFILES = {
     label: 'V12 6.5',
     cylinders: 12, firingOrder: [1, 7, 5, 11, 3, 9, 6, 12, 2, 8, 4, 10],
     banks: [[1, 2, 3, 4, 5, 6], [7, 8, 9, 10, 11, 12]],
-    idleRpm: 850, redlineRpm: 8500, peakTorque: 690, peakTorqueRpm: 5800,
-    gears: 8,
+    idleRpm: 850, redlineRpm: 8500, peakTorque: 718, peakTorqueRpm: 7000,
+    gears: 7,
     engineInertia: 0.36, gasTempFactor: 1.31,
     pulse: { attack: 46, decay: 7.4, hardness: 0.78, jitter: 0.5 },
     exhaust: { bank: 0.90, collector: 0.70, reflection: 0.47, damping: 0.28, muffler: [0.20, 0.14, 0.09] },

@@ -55,18 +55,18 @@ test('playground schema regressions', async () => {
     { trigger: 'pickup', pickupEffectColor: 'blue' },
     { trigger: 'pickup', pickupEffectColor: [0, Infinity, 1] },
     { breakable: { health: 0 } },
-    { vehicle: 'electric-gt', liquid: 'oil' },
+    { vehicle: 'mazda-mx5-nd-2019', liquid: 'oil' },
     { liquid: 'oil', breakable: true },
-    { vehicle: 'electric-gt', slots: { 1: { action: 'eject' } } },
-    { vehicle: 'electric-gt', slots: { 1: { action: 'rocket', liquid: 'oil' } } },
-    { vehicle: 'electric-gt', slots: { 10: { action: 'eject', liquid: 'oil' } } },
+    { vehicle: 'mazda-mx5-nd-2019', slots: { 1: { action: 'eject' } } },
+    { vehicle: 'mazda-mx5-nd-2019', slots: { 1: { action: 'rocket', liquid: 'oil' } } },
+    { vehicle: 'mazda-mx5-nd-2019', slots: { 10: { action: 'eject', liquid: 'oil' } } },
     { liquid: { kind: 'paint', color: '#abc' } },
     { paint: true },
     { trigger: { when: 'stop', dwellSeconds: -1 } },
     { hud: { field: 'fps', unit: 'kmh' } },
     { hud: { field: 'speed', precision: 1.5 } },
     { unknown: true },
-    { vehicle: 'electric-gt' },
+    { vehicle: 'mazda-mx5-nd-2019' },
     { hud: { field: 'speed' }, breakable: true },
     { hud: { field: 'health' }, burnable: {} },
     { hud: { field: 'points' }, pushable: true },
@@ -77,18 +77,18 @@ test('playground schema regressions', async () => {
   ])
     invalid(object);
   const car = {
-    vehicle: 'electric-gt',
+    vehicle: 'mazda-mx5-nd-2019',
     appearance: 'auto',
     slots: { 1: { action: 'eject', liquid: 'mud', rate: 6 } },
   };
   assert.deepEqual(validateVehicleConfiguration(car), car);
   for (const input of [
-    { vehicle: 'electric-gt', breakable: true },
-    { vehicle: 'electric-gt', surface: 'grid' },
-    { vehicle: 'electric-gt', hud: { field: 'speed' } },
-    { vehicle: 'electric-gt', trigger: true },
-    { vehicle: 'electric-gt', slots: { 1: { action: 'eject' } } },
-    { vehicle: 'electric-gt', slots: { 1: { action: 'rocket', liquid: 'oil' } } },
+    { vehicle: 'mazda-mx5-nd-2019', breakable: true },
+    { vehicle: 'mazda-mx5-nd-2019', surface: 'grid' },
+    { vehicle: 'mazda-mx5-nd-2019', hud: { field: 'speed' } },
+    { vehicle: 'mazda-mx5-nd-2019', trigger: true },
+    { vehicle: 'mazda-mx5-nd-2019', slots: { 1: { action: 'eject' } } },
+    { vehicle: 'mazda-mx5-nd-2019', slots: { 1: { action: 'rocket', liquid: 'oil' } } },
   ])
     assert.throws(() => validateVehicleConfiguration(input), PlaygroundConfigurationError);
   const patch = validateVehiclePatch({ slots: { 1: { amount: 2 } } });
@@ -164,7 +164,7 @@ test('playground schema regressions', async () => {
   );
   assert.equal(
     parsePlaygroundAttributes(
-      attrs({ 'data-jr-vehicle': 'electric-gt', 'data-jr-slots-1-liquid': 'mud' }),
+      attrs({ 'data-jr-vehicle': 'mazda-mx5-nd-2019', 'data-jr-slots-1-liquid': 'mud' }),
     ),
     null,
     'vehicle and slot configuration are JS-only',
@@ -222,7 +222,10 @@ test('playground schema regressions', async () => {
   const catalogInput = {
     liquids: { ink: { base: 'paint', color: '#5271ff' as const } },
     vehicles: {
-      artist: { base: 'electric-gt', slots: { 1: { action: 'eject' as const, liquid: 'ink' } } },
+      artist: {
+        base: 'mazda-mx5-nd-2019',
+        slots: { 1: { action: 'eject' as const, liquid: 'ink' } },
+      },
     },
     objects: { wood: { breakable: true, burnable: true } },
     routes: { deliveries: { order: 'ordered' as const, stops: ['collect', 'deliver'] } },

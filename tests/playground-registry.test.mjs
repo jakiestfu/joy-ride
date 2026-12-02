@@ -96,7 +96,7 @@ test('playground registry regressions', async () => {
         second: { base: 'ink', thickness: 0.6 },
       },
       vehicles: {
-        artist: { base: 'electric-gt', slots: { 1: { action: 'eject', liquid: 'ink' } } },
+        artist: { base: 'mazda-mx5-nd-2019', slots: { 1: { action: 'eject', liquid: 'ink' } } },
       },
       objects: { wood: { breakable: { health: 80 }, burnable: { burnSeconds: 12 } } },
     });

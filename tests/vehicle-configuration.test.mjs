@@ -1,5 +1,21 @@
 import { test, vi } from 'vitest';
 import assert from 'node:assert/strict';
+test('every built-in vehicle has a distinct playable engine profile and category', async () => {
+  const [{ vehiclePresets, vehicleCategories }, { ENGINE_PROFILES }] = await Promise.all([
+    import('../packages/engine/src/vehicle/presets.ts'),
+    import('../packages/engine/src/vendor/engine-sim/profiles.js'),
+  ]);
+  const vehicles = Object.values(vehiclePresets);
+  assert.equal(vehicles.length, 16);
+  assert.equal(new Set(vehicles.map((vehicle) => vehicle.id)).size, vehicles.length);
+  assert.equal(new Set(vehicles.map((vehicle) => vehicle.sound.engineId)).size, vehicles.length);
+  for (const vehicle of vehicles) {
+    assert(vehicle.sound.engineId in ENGINE_PROFILES, `${vehicle.name}: unknown engine profile`);
+    assert(vehicleCategories.includes(vehicle.category), `${vehicle.name}: unknown category`);
+    assert(vehicle.image?.src, `${vehicle.name}: missing sprite`);
+  }
+});
+
 test('vehicle configuration regressions', async () => {
   const previousDocument = globalThis.document;
   vi.stubGlobal('document', { hidden: true });
@@ -47,19 +63,18 @@ test('vehicle configuration regressions', async () => {
       angle: sim.body.angle,
     });
     const world = new GameWorld(sim, renderer, {}, () => sound, false, geometry);
-    const electric = Object.values(vehiclePresets).find((preset) => preset.id === 'electric-gt');
-    assert(electric);
+    const supra = vehiclePresets.toyotaSupraA80;
     assert.equal(
       world.configureVehicle('player', {
-        preset: electric,
+        preset: supra,
         appearance: 'dark',
         slots: { 1: { action: 'eject', liquid: 'mud' } },
       }),
       true,
     );
-    assert.equal(world.playerVehicle.sim.car.preset, electric);
-    assert.equal(sounds.at(-1), electric.id, 'the same command projects the selected sound preset');
-    assert.equal(masks.at(-1), electric.id, 'the same command prepares matching collision artwork');
+    assert.equal(world.playerVehicle.sim.car.preset, supra);
+    assert.equal(sounds.at(-1), supra.id, 'the same command projects the selected sound preset');
+    assert.equal(masks.at(-1), supra.id, 'the same command prepares matching collision artwork');
     assert.equal(resetDamage, 1, 'changing the preset resets presentation damage once');
     assert.equal(world.playerVehicle.appearance, 'dark');
     assert.equal(world.playerVehicle.slots[1].liquid, 'mud');
@@ -105,7 +120,7 @@ test('vehicle configuration regressions', async () => {
         }),
       /preparation/,
     );
-    assert.equal(sim.car.preset, electric, 'failed preparation cannot replace the live car');
+    assert.equal(sim.car.preset, supra, 'failed preparation cannot replace the live car');
     preparationFailure = false;
     world.configureVehicle('player', { appearance: 'light' });
     assert.equal(sounds.length, 1, 'appearance-only edits do not restart sound');

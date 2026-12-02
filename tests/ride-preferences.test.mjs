@@ -18,19 +18,19 @@ test('stored preferences validate their shape and tolerate unavailable storage',
   assert.deepEqual(resolvePersistOptions({ audio: false }), { vehicle: true, audio: false });
   assert.throws(() => resolvePersistOptions({ vehicle: 'false' }), /persist.vehicle/);
   assert.throws(() => resolvePersistOptions({ unknown: true }), /Unknown persist field/);
-  saveVehiclePreference('electric-gt', storage);
+  saveVehiclePreference('mazda-mx5-nd-2019', storage);
   saveAudioPreference({ masterVolume: 0.35, lastAudibleVolume: 0.35 }, storage);
   assert.deepEqual(readRidePreferences(storage), {
-    vehicle: 'electric-gt',
+    vehicle: 'mazda-mx5-nd-2019',
     audio: { masterVolume: 0.35, lastAudibleVolume: 0.35 },
   });
   values.set(preferenceStorageKey, '{broken');
   assert.deepEqual(readRidePreferences(storage), {});
   values.set(
     preferenceStorageKey,
-    '{"vehicle":"electric-gt","audio":{"masterVolume":2,"lastAudibleVolume":1}}',
+    '{"vehicle":"mazda-mx5-nd-2019","audio":{"masterVolume":2,"lastAudibleVolume":1}}',
   );
-  assert.deepEqual(readRidePreferences(storage), { vehicle: 'electric-gt' });
+  assert.deepEqual(readRidePreferences(storage), { vehicle: 'mazda-mx5-nd-2019' });
   assert.deepEqual(
     readRidePreferences({
       getItem: () => {
@@ -54,7 +54,7 @@ test('embed restores preferences before its first render and respects disabled f
   };
   vi.stubGlobal('localStorage', storage);
   try {
-    preferences.saveVehiclePreference('electric-gt');
+    preferences.saveVehiclePreference('mazda-mx5-nd-2019');
     preferences.saveAudioPreference({ masterVolume: 0, lastAudibleVolume: 0.35 });
     const build = (persist) => {
       const updates = [];
@@ -79,10 +79,10 @@ test('embed restores preferences before its first render and respects disabled f
       return { runtime, resources, updates };
     };
     const restored = build(undefined);
-    assert.equal(restored.runtime.presentation().preset.id, 'electric-gt');
+    assert.equal(restored.runtime.presentation().preset.id, 'mazda-mx5-nd-2019');
     assert.equal(restored.runtime.controller.settings.game.masterVolume, 0);
     restored.runtime.onReady();
-    assert.deepEqual(restored.updates.at(-1), { vehicle: 'electric-gt' });
+    assert.deepEqual(restored.updates.at(-1), { vehicle: 'mazda-mx5-nd-2019' });
     restored.runtime.toggleMute();
     assert.equal(restored.runtime.controller.settings.game.masterVolume, 0.35);
     assert.equal(preferences.readRidePreferences().audio.masterVolume, 0.35);

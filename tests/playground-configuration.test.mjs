@@ -13,7 +13,7 @@ test('playground configuration regressions', async () => {
       definitions: {
         liquids: { ink: { base: 'paint', color: '#5271ff' } },
         vehicles: {
-          artist: { base: 'electric-gt', slots: { 1: { action: 'eject', liquid: 'ink' } } },
+          artist: { base: 'mazda-mx5-nd-2019', slots: { 1: { action: 'eject', liquid: 'ink' } } },
         },
       },
       player: { vehicle: 'artist', appearance: 'dark' },
@@ -52,7 +52,10 @@ test('playground configuration regressions', async () => {
       'partial runtime options retain preset values',
     );
     assert.throws(
-      () => createPlaygroundConfiguration({ player: { vehicle: 'electric-gt', driver: 'follow' } }),
+      () =>
+        createPlaygroundConfiguration({
+          player: { vehicle: 'mazda-mx5-nd-2019', driver: 'follow' },
+        }),
       /unknown option/,
       'player configuration cannot smuggle driver fields',
     );

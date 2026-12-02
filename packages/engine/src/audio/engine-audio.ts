@@ -4,7 +4,6 @@ import type { VehiclePreset } from '../vehicle/presets';
 import type { Controls } from '../vehicle/simulation';
 import { TireAudio, type TireAudioContact } from './tire-audio';
 import { EngineShutdownAudio } from './engine-shutdown';
-import { ElectricVehicleAudio } from './electric-audio';
 import { HornAudio } from './horn-audio';
 import { CrashAudio } from './crash-audio';
 import { FlamethrowerAudio } from './flamethrower-audio';
@@ -23,7 +22,6 @@ export class EngineAudio {
   private engine: EngineSim | null = null;
   private tires: TireAudio | null = null;
   private shutdown: EngineShutdownAudio | null = null;
-  private electric: ElectricVehicleAudio | null = null;
   private horn: HornAudio | null = null;
   private crashes: CrashAudio | null = null;
   private flamethrower: FlamethrowerAudio | null = null;
@@ -92,7 +90,7 @@ export class EngineAudio {
     if (!this.ready || !this.engine) return [];
     const now = this.engine.ctx.currentTime;
     const pops = this.engine.takePops();
-    if (this.preset.sound.electric || !this.active) return [];
+    if (!this.active) return [];
     return pops
       .filter((pop: { time: number; amp: number }) => now - pop.time < 0.25)
       .map((pop: { time: number; amp: number }) => Math.max(0, Math.min(1, pop.amp)));
@@ -145,7 +143,7 @@ export class EngineAudio {
   async start() {
     if (this.engine || this.disposed || this.stopping) return;
     try {
-      const initialEngineAudible = !this.preset.sound.electric && this.active && this.idleSound;
+      const initialEngineAudible = this.active && this.idleSound;
       const engine = new EngineSim(null, {
         engine: this.preset.sound.engineId,
         vehicle: this.preset.sound.vehicleId,
@@ -197,13 +195,7 @@ export class EngineAudio {
         { followLevel: true },
       );
       this.horn.setPressed(this.hornPressed && this.active);
-      if (this.preset.sound.electric) {
-        this.electric = new ElectricVehicleAudio(
-          engine.ctx,
-          this.preset.sound.electric,
-          this.output,
-        );
-      } else this.shutdown = new EngineShutdownAudio(engine.ctx, this.output);
+      this.shutdown = new EngineShutdownAudio(engine.ctx, this.output);
       if (engine.ctx.state === 'suspended') await engine.ctx.resume();
       if (this.disposed || this.stopping) return;
       this.engineStartPromise = engine.start();
@@ -220,8 +212,6 @@ export class EngineAudio {
       if (this.disposed) return;
       this.shutdown?.dispose();
       this.shutdown = null;
-      this.electric?.dispose();
-      this.electric = null;
       this.tires?.dispose();
       this.tires = null;
       this.horn?.dispose();
@@ -391,26 +381,13 @@ export class EngineAudio {
 
   private applyPreset(initialStart = false) {
     if (!this.engine || this.disposed) return;
-    if (this.preset.sound.electric) {
-      this.shutdown?.dispose();
-      this.shutdown = null;
-      this.electric ??= new ElectricVehicleAudio(
-        this.engine.ctx,
-        this.preset.sound.electric,
-        this.output ?? this.engine.ctx.destination,
-      );
-      this.electric.setRange(this.preset.sound.electric);
-    } else {
-      this.electric?.dispose();
-      this.electric = null;
-      this.shutdown ??= new EngineShutdownAudio(
-        this.engine.ctx,
-        this.output ?? this.engine.ctx.destination,
-      );
-      this.engine.setEngineType(this.preset.sound.engineId);
-      this.engine.setVehicle(this.preset.sound.vehicleId);
-      this.engine.setTurbo(this.preset.sound.turbo ?? false);
-    }
+    this.shutdown ??= new EngineShutdownAudio(
+      this.engine.ctx,
+      this.output ?? this.engine.ctx.destination,
+    );
+    this.engine.setEngineType(this.preset.sound.engineId);
+    this.engine.setVehicle(this.preset.sound.vehicleId);
+    this.engine.setTurbo(this.preset.sound.turbo ?? false);
     if (!initialStart) this.engineAudible = null;
     this.syncEngineVolume();
   }
@@ -422,11 +399,7 @@ export class EngineAudio {
 
   private syncEngineVolume() {
     if (!this.ready || !this.engine) return;
-    const audible =
-      !this.preset.sound.electric &&
-      this.active &&
-      !this.stopping &&
-      (this.idleSound || this.driving);
+    const audible = this.active && !this.stopping && (this.idleSound || this.driving);
     if (audible === this.engineAudible) return;
     const fadeIn = audible && this.engineAudible !== true;
     this.engineAudible = audible;
@@ -439,7 +412,6 @@ export class EngineAudio {
     this.syncEngineVolume();
     if (!active) {
       this.tires?.silence();
-      this.electric?.silence();
       this.horn?.silence();
       this.crashes?.silence();
       this.flamethrower?.silence();
@@ -487,11 +459,6 @@ export class EngineAudio {
     this.engine.setThrottle(Math.abs(controls.throttle));
     this.engine.setBrake(controls.action ? 0.85 : 0);
     this.engine.update(seconds);
-    this.electric?.update(
-      speedMps,
-      controls.throttle,
-      this.active && !this.stopping && (this.idleSound || this.driving),
-    );
     this.tires?.update(
       seconds,
       this.active
@@ -521,7 +488,6 @@ export class EngineAudio {
     this.stopping = true;
     this.ready = false;
     this.tires?.silence();
-    this.electric?.silence();
     this.hornPressed = false;
     this.horn?.silence();
     this.crashes?.silence();
@@ -539,7 +505,7 @@ export class EngineAudio {
     this.attractor?.silence();
     this.engine?.setThrottle(0);
     this.engine?.stop();
-    const tailSeconds = this.preset.sound.electric ? 0 : (this.shutdown?.stop(this.preset) ?? 0);
+    const tailSeconds = this.shutdown?.stop(this.preset) ?? 0;
     this.stopTimer = window.setTimeout(
       () => {
         this.stopTimer = null;
@@ -562,8 +528,6 @@ export class EngineAudio {
     this.stopTimer = null;
     this.shutdown?.dispose();
     this.shutdown = null;
-    this.electric?.dispose();
-    this.electric = null;
     this.tires?.dispose();
     this.tires = null;
     this.horn?.dispose();

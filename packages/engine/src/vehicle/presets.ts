@@ -5,7 +5,15 @@ import jeepWranglerImage from '../assets/vehicles/jeep-wrangler-top.webp?no-inli
 import subaruWrxImage from '../assets/vehicles/subaru-wrx-top.webp?no-inline';
 import audiRs3Image from '../assets/vehicles/audi-rs3-top.webp?no-inline';
 import lamborghiniHuracanImage from '../assets/vehicles/lamborghini-huracan-evo-top.webp?no-inline';
-import electricGtImage from '../assets/vehicles/electric-gt-top.webp?no-inline';
+import supraA80Image from '../assets/vehicles/toyota-supra-a80-top.webp?no-inline';
+import rx7FdImage from '../assets/vehicles/mazda-rx7-fd-top.webp?no-inline';
+import grCorollaImage from '../assets/vehicles/toyota-gr-corolla-top.webp?no-inline';
+import mx5NdImage from '../assets/vehicles/mazda-mx5-nd-top.webp?no-inline';
+import ram2500Image from '../assets/vehicles/ram-2500-top.webp?no-inline';
+import gtrR35Image from '../assets/vehicles/nissan-gtr-r35-top.webp?no-inline';
+import mclaren720sImage from '../assets/vehicles/mclaren-720s-top.webp?no-inline';
+import corvetteZ06Image from '../assets/vehicles/chevrolet-corvette-c8-z06-top.webp?no-inline';
+import ferrari812Image from '../assets/vehicles/ferrari-812-superfast-top.webp?no-inline';
 import type { LightningProfile } from './lightning';
 
 export type VehicleGeometry = {
@@ -153,6 +161,13 @@ export type HornProfile = {
 };
 
 export type ExhaustLayout = 'left' | 'right' | 'center' | 'left-right';
+export const vehicleCategories = [
+  'Classics',
+  'Sports cars',
+  'Trucks & off-road',
+  'Supercars',
+] as const;
+export type VehicleCategory = (typeof vehicleCategories)[number];
 /** One lamp in a mirrored pair. Body-local metres: +X nose, +Y left. */
 export type VehicleLightMount = { xM: number; yM: number };
 export type VehicleLightMounts = { headlights: VehicleLightMount; taillights: VehicleLightMount };
@@ -177,6 +192,7 @@ export type VehiclePreset = {
   id: string;
   name: string;
   description: string;
+  category?: VehicleCategory;
   make?: string;
   model?: string;
   year?: string;
@@ -202,15 +218,6 @@ export type VehiclePreset = {
     engineLabel: string;
     turbo?: boolean;
     horn: HornProfile;
-    /** Synthetic low-speed pedestrian tone; the combustion voice is muted. */
-    electric?: {
-      /** Low-speed pedestrian tone. */
-      fadeStartMps: number;
-      fadeEndMps: number;
-      /** Driving motor whine. */
-      motorFadeStartMps: number;
-      motorFadeEndMps: number;
-    };
   };
   /** Canvas fallback when no top-down image is supplied. */
   visual?: { color: string; shape: 'coupe' | 'sedan' | 'suv' | 'supercar' };
@@ -267,10 +274,11 @@ export function serviceBrakeDeceleration(preset: VehiclePreset) {
   return preset.serviceBrakeDecelerationMps2 ?? defaultServiceBrakeDecelerationMps2;
 }
 
-export const vehiclePresets = {
+const originalVehiclePresets = {
   porsche911997: {
     id: 'porsche-911-997',
     name: 'Porsche 911 (997)',
+    category: 'Classics',
     description:
       'A quick, responsive rear-engine 911 with a naturally aspirated flat-six sound profile.',
     make: 'Porsche',
@@ -327,6 +335,7 @@ export const vehiclePresets = {
   fordMustangGt: {
     id: 'ford-mustang-gt-2024',
     name: 'Ford Mustang GT',
+    category: 'Sports cars',
     description: 'A burbling V8 muscle car with strong acceleration and a willing rear axle.',
     make: 'Ford',
     model: 'Mustang GT',
@@ -380,6 +389,7 @@ export const vehiclePresets = {
   bmwM4: {
     id: 'bmw-m4-2024',
     name: 'BMW M4',
+    category: 'Sports cars',
     description:
       'A quick turbo straight-six coupe that rotates cleanly and rewards precise countersteer.',
     make: 'BMW',
@@ -436,6 +446,7 @@ export const vehiclePresets = {
   jeepWrangler: {
     id: 'jeep-wrangler-2026',
     name: 'Jeep Wrangler',
+    category: 'Trucks & off-road',
     description: 'A tall, heavy four-door SUV with deliberate steering and a wide, steady slide.',
     make: 'Jeep',
     model: 'Wrangler',
@@ -490,6 +501,7 @@ export const vehiclePresets = {
   subaruWrx: {
     id: 'subaru-wrx-2024',
     name: 'Subaru WRX',
+    category: 'Sports cars',
     description: 'A compact turbo boxer sedan with brisk turn-in and a playful handbrake slide.',
     make: 'Subaru',
     model: 'WRX',
@@ -545,6 +557,7 @@ export const vehiclePresets = {
   audiRs3: {
     id: 'audi-rs3-2024',
     name: 'Audi RS 3',
+    category: 'Sports cars',
     description:
       'A sharp five-cylinder sport sedan with punchy acceleration and fast grip recovery.',
     make: 'Audi',
@@ -600,6 +613,7 @@ export const vehiclePresets = {
   lamborghiniHuracanEvo: {
     id: 'lamborghini-huracan-evo-2023',
     name: 'Lamborghini Huracán EVO',
+    category: 'Supercars',
     description:
       'A low V10 supercar with fierce acceleration, quick response, and a high-revving voice.',
     make: 'Lamborghini',
@@ -653,66 +667,296 @@ export const vehiclePresets = {
       wheelEdgeHalfWidthM: { front: 0.792, rear: 0.847 },
     },
   },
-  electricGt: {
-    id: 'electric-gt',
-    name: 'Joy Ride Electric GT',
-    description:
-      'An original electric fastback with instant response and a soft, choir-like low-speed warning tone.',
-    make: 'Joy Ride',
-    model: 'Electric GT',
-    year: '2026',
-    massKg: 1850,
-    frontWeightFraction: 0.5,
+} as const satisfies Record<string, VehiclePreset>;
+
+export const vehiclePresets = {
+  ...originalVehiclePresets,
+  toyotaSupraA80: {
+    ...originalVehiclePresets.bmwM4,
+    id: 'toyota-supra-a80-1993',
+    name: 'Toyota Supra A80 Twin Turbo',
+    description: '2JZ twin turbos and rear-drive balance.',
+    category: 'Classics',
+    make: 'Toyota',
+    model: 'Supra RZ',
+    year: '1993',
+    massKg: 1490,
+    frontWeightFraction: 0.53,
+    exhaust: { layout: 'right' },
+    visual: { color: '#bfc3c8', shape: 'coupe' },
     sound: {
-      engineId: 'i4',
+      engineId: 'i6tt',
       vehicleId: 'sports',
-      engineLabel: 'Procedural electric motor + choir-like warning tone',
-      electric: {
-        fadeStartMps: 20 / 3.6,
-        fadeEndMps: 30 / 3.6,
-        motorFadeStartMps: 120 / 3.6,
-        motorFadeEndMps: 180 / 3.6,
-      },
-      horn: { lowHz: 420, highHz: 500, tone: 'electronic', level: 0.8 },
+      engineLabel: 'Simulated 2JZ-GTE inline-six · 3.0 L',
+      turbo: true,
+      horn: { lowHz: 350, highHz: 430, tone: 'disc', level: 0.9 },
     },
-    visual: { color: '#dce9ed', shape: 'sedan' },
     geometry: {
-      lengthM: 4.75,
-      widthM: 1.9,
-      wheelbaseM: 2.88,
-      trackWidthM: 1.59,
+      lengthM: 4.52,
+      widthM: 1.81,
+      wheelbaseM: 2.55,
+      trackWidthM: 1.52,
       tireLengthM: 0.7,
       tireWidthM: 0.29,
     },
+    lights: { headlights: { xM: 1.83, yM: 0.62 }, taillights: { xM: -1.89, yM: 0.64 } },
+    engineForceN: 22000,
+    image: { src: supraA80Image },
+  },
+  mazdaRx7Fd: {
+    ...originalVehiclePresets.porsche911997,
+    id: 'mazda-rx7-fd-1999',
+    name: 'Mazda RX-7 FD Type R',
+    description: 'A light, sharp twin-turbo rotary coupe.',
+    category: 'Classics',
+    make: 'Mazda',
+    model: 'RX-7 FD Type R',
+    year: '1999',
+    massKg: 1270,
+    frontWeightFraction: 0.5,
+    exhaust: { layout: 'right' },
+    visual: { color: '#b8202b', shape: 'coupe' },
+    sound: {
+      engineId: 'rotary2',
+      vehicleId: 'sports',
+      engineLabel: 'Simulated 13B-REW twin-rotor · 1.3 L',
+      turbo: true,
+      horn: { lowHz: 360, highHz: 440, tone: 'disc', level: 0.86 },
+    },
+    geometry: {
+      lengthM: 4.29,
+      widthM: 1.76,
+      wheelbaseM: 2.43,
+      trackWidthM: 1.48,
+      tireLengthM: 0.67,
+      tireWidthM: 0.28,
+    },
+    lights: { headlights: { xM: 1.74, yM: 0.58 }, taillights: { xM: -1.81, yM: 0.61 } },
+    engineForceN: 18800,
+    image: { src: rx7FdImage },
+  },
+  toyotaGrCorolla: {
+    ...originalVehiclePresets.subaruWrx,
+    id: 'toyota-gr-corolla-2026',
+    name: 'Toyota GR Corolla',
+    description: 'A turbo three with all-wheel-drive grip.',
+    category: 'Sports cars',
+    make: 'Toyota',
+    model: 'GR Corolla',
+    year: '2026',
+    massKg: 1475,
+    frontWeightFraction: 0.59,
+    exhaust: { layout: 'left-right' },
+    visual: { color: '#eceeef', shape: 'sedan' },
+    sound: {
+      engineId: 'i3',
+      vehicleId: 'hatch',
+      engineLabel: 'Simulated turbo inline-three · 1.6 L',
+      turbo: true,
+      horn: { lowHz: 375, highHz: 455, tone: 'disc', level: 0.87 },
+    },
+    geometry: {
+      lengthM: 4.41,
+      widthM: 1.85,
+      wheelbaseM: 2.64,
+      trackWidthM: 1.58,
+      tireLengthM: 0.67,
+      tireWidthM: 0.28,
+    },
+    lights: { headlights: { xM: 1.75, yM: 0.62 }, taillights: { xM: -1.78, yM: 0.63 } },
+    engineForceN: 18700,
+    image: { src: grCorollaImage },
+  },
+  mazdaMx5Nd: {
+    ...originalVehiclePresets.porsche911997,
+    id: 'mazda-mx5-nd-2019',
+    name: 'Mazda MX-5 ND',
+    description: 'A light roadster with a free-revving four.',
+    category: 'Sports cars',
+    make: 'Mazda',
+    model: 'MX-5 ND 2.0',
+    year: '2019',
+    massKg: 1080,
+    frontWeightFraction: 0.52,
+    exhaust: { layout: 'left' },
+    visual: { color: '#b71125', shape: 'coupe' },
+    sound: {
+      engineId: 'i4',
+      vehicleId: 'sports',
+      engineLabel: 'Simulated inline-four · 2.0 L',
+      horn: { lowHz: 365, highHz: 445, tone: 'disc', level: 0.84 },
+    },
+    geometry: {
+      lengthM: 3.92,
+      widthM: 1.74,
+      wheelbaseM: 2.31,
+      trackWidthM: 1.47,
+      tireLengthM: 0.63,
+      tireWidthM: 0.26,
+    },
+    lights: { headlights: { xM: 1.55, yM: 0.57 }, taillights: { xM: -1.58, yM: 0.59 } },
+    engineForceN: 15500,
+    image: { src: mx5NdImage },
+  },
+  ram2500: {
+    ...originalVehiclePresets.jeepWrangler,
+    id: 'ram-2500-cummins-2026',
+    name: 'Ram 2500 Cummins',
+    description: 'A heavy-duty diesel with huge low-end torque.',
+    category: 'Trucks & off-road',
+    make: 'Ram',
+    model: '2500 Cummins',
+    year: '2026',
+    massKg: 3400,
+    frontWeightFraction: 0.57,
+    exhaust: { layout: 'right' },
+    visual: { color: '#1e4173', shape: 'suv' },
+    sound: {
+      engineId: 'i6diesel',
+      vehicleId: 'truck',
+      engineLabel: 'Simulated turbo diesel inline-six · 6.7 L',
+      turbo: true,
+      horn: { lowHz: 290, highHz: 370, tone: 'trumpet', level: 1 },
+    },
+    geometry: {
+      lengthM: 6.03,
+      widthM: 2.02,
+      wheelbaseM: 3.78,
+      trackWidthM: 1.69,
+      tireLengthM: 0.87,
+      tireWidthM: 0.34,
+    },
+    lights: { headlights: { xM: 2.47, yM: 0.7 }, taillights: { xM: -2.55, yM: 0.73 } },
+    engineForceN: 26000,
+    rollingResistance: 92,
+    corneringAccelerationMps2: 24,
+    image: { src: ram2500Image },
+  },
+  nissanGtrR35: {
+    ...originalVehiclePresets.bmwM4,
+    id: 'nissan-gtr-r35-2007',
+    name: 'Nissan GT-R R35',
+    description: 'A twin-turbo V6 with tenacious all-wheel grip.',
+    category: 'Sports cars',
+    make: 'Nissan',
+    model: 'GT-R R35',
+    year: '2007',
+    massKg: 1740,
+    frontWeightFraction: 0.54,
+    exhaust: { layout: 'left-right' },
+    visual: { color: '#dde0e2', shape: 'coupe' },
+    sound: {
+      engineId: 'v6tt',
+      vehicleId: 'sports',
+      engineLabel: 'Simulated VR38 twin-turbo V6 · 3.8 L',
+      turbo: true,
+      horn: { lowHz: 340, highHz: 420, tone: 'disc', level: 0.9 },
+    },
+    geometry: {
+      lengthM: 4.66,
+      widthM: 1.9,
+      wheelbaseM: 2.78,
+      trackWidthM: 1.6,
+      tireLengthM: 0.72,
+      tireWidthM: 0.3,
+    },
+    lights: { headlights: { xM: 1.87, yM: 0.65 }, taillights: { xM: -1.92, yM: 0.66 } },
+    engineForceN: 24900,
+    image: { src: gtrR35Image },
+  },
+  mclaren720s: {
+    ...originalVehiclePresets.lamborghiniHuracanEvo,
+    id: 'mclaren-720s-2017',
+    name: 'McLaren 720S',
+    description: 'A light mid-engine supercar with a turbo V8.',
+    category: 'Supercars',
+    make: 'McLaren',
+    model: '720S',
+    year: '2017',
+    massKg: 1419,
+    frontWeightFraction: 0.42,
     exhaust: { layout: 'center' },
-    lights: { headlights: { xM: 1.964, yM: 0.665 }, taillights: { xM: -2.008, yM: 0.705 } },
-    roofRocket: { xM: -0.12, yM: 0, sizeM: 0.8, panelColor: '#b9cbd1' },
-    engineForceN: 23000,
-    reversePowerRatio: 0.68,
-    rollingResistance: 42,
-    coastDecelerationMps2: 4.8,
-    handbrakeDecelerationMps2: 10.5,
-    lateralResistance: 1940,
-    corneringAccelerationMps2: 37,
-    maxSteerAngleRad: 0.63,
-    handbrakeStrength: 0.69,
-    drift: { entrySpeedMps: 4.4, slipAngleRad: 0.3 },
-    launch: {
-      minRpm: 0,
-      boostMps: 0,
-      boostedBoostMps: 1.4,
-      assistDurationSeconds: 0.65,
-      burnoutRampSeconds: 0.95,
-      chargedSpinSeconds: 1.3,
-      fireLifetimeSeconds: 4.6,
+    visual: { color: '#e9790a', shape: 'supercar' },
+    sound: {
+      engineId: 'v8tt',
+      vehicleId: 'supercar',
+      engineLabel: 'Simulated twin-turbo V8 · 4.0 L',
+      turbo: true,
+      horn: { lowHz: 390, highHz: 480, tone: 'trumpet', level: 0.9 },
     },
-    driveBoost: { gainMps: 4.5, durationSeconds: 2.6 },
-    image: {
-      src: electricGtImage,
-      crop: { x: 31 / 1774, y: 50 / 887, width: 1713 / 1774, height: 773 / 887 },
-      scale: 1.06,
-      wheelEdgeHalfWidthM: { front: 0.86, rear: 0.858 },
+    geometry: {
+      lengthM: 4.54,
+      widthM: 1.93,
+      wheelbaseM: 2.67,
+      trackWidthM: 1.55,
+      tireLengthM: 0.7,
+      tireWidthM: 0.3,
     },
+    lights: { headlights: { xM: 1.85, yM: 0.62 }, taillights: { xM: -1.91, yM: 0.68 } },
+    engineForceN: 26000,
+    image: { src: mclaren720sImage },
+  },
+  chevroletCorvetteC8Z06: {
+    ...originalVehiclePresets.lamborghiniHuracanEvo,
+    id: 'chevrolet-corvette-c8-z06-2023',
+    name: 'Corvette C8 Z06',
+    description: 'A wide mid-engine chassis and a flat-plane V8.',
+    category: 'Supercars',
+    make: 'Chevrolet',
+    model: 'Corvette C8 Z06',
+    year: '2023',
+    massKg: 1665,
+    frontWeightFraction: 0.4,
+    exhaust: { layout: 'center' },
+    visual: { color: '#346db0', shape: 'supercar' },
+    sound: {
+      engineId: 'v8flat',
+      vehicleId: 'supercar',
+      engineLabel: 'Simulated LT6 flat-plane V8 · 5.5 L',
+      horn: { lowHz: 385, highHz: 475, tone: 'trumpet', level: 0.94 },
+    },
+    geometry: {
+      lengthM: 4.69,
+      widthM: 2.03,
+      wheelbaseM: 2.72,
+      trackWidthM: 1.64,
+      tireLengthM: 0.74,
+      tireWidthM: 0.32,
+    },
+    lights: { headlights: { xM: 1.91, yM: 0.7 }, taillights: { xM: -1.95, yM: 0.72 } },
+    engineForceN: 29600,
+    image: { src: corvetteZ06Image },
+  },
+  ferrari812Superfast: {
+    ...originalVehiclePresets.lamborghiniHuracanEvo,
+    id: 'ferrari-812-superfast-2017',
+    name: 'Ferrari 812 Superfast',
+    description: 'A long-hood V12 grand tourer.',
+    category: 'Supercars',
+    make: 'Ferrari',
+    model: '812 Superfast',
+    year: '2017',
+    massKg: 1630,
+    frontWeightFraction: 0.47,
+    exhaust: { layout: 'left-right' },
+    visual: { color: '#c70d20', shape: 'supercar' },
+    sound: {
+      engineId: 'v12',
+      vehicleId: 'supercar',
+      engineLabel: 'Simulated V12 · 6.5 L',
+      horn: { lowHz: 400, highHz: 500, tone: 'trumpet', level: 0.93 },
+    },
+    geometry: {
+      lengthM: 4.66,
+      widthM: 1.97,
+      wheelbaseM: 2.72,
+      trackWidthM: 1.6,
+      tireLengthM: 0.73,
+      tireWidthM: 0.31,
+    },
+    lights: { headlights: { xM: 1.89, yM: 0.68 }, taillights: { xM: -1.92, yM: 0.7 } },
+    engineForceN: 30500,
+    image: { src: ferrari812Image },
   },
 } as const satisfies Record<string, VehiclePreset>;
 

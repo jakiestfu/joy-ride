@@ -100,6 +100,7 @@ export function definePlayground(
           'base',
           'name',
           'description',
+          'category',
           'make',
           'model',
           'year',

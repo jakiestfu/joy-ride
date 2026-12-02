@@ -1517,7 +1517,7 @@ export class Renderer {
       }
       otherWheelOffset += wheels.length;
     }
-    if (vehicle.isGhost || sim.car.preset.sound.electric) this.exhaustBursts = [];
+    if (vehicle.isGhost) this.exhaustBursts = [];
     for (const burst of this.exhaustBursts) {
       burst.age += dt;
       const exhaustIntensity = burst.intensity * Math.max(0, 1 - burst.age / burst.lifetime);

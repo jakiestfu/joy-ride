@@ -154,7 +154,7 @@ export function VehiclePreview({
       sim.lastInput = { ...controls, machineGun: current.state === 'firing' };
       vehicle.weapons.rocket.previewOpen = current.state === 'rocket';
       burst += dt;
-      if (current.state === 'boosting' && !current.preset.sound.electric && burst >= 0.08) {
+      if (current.state === 'boosting' && burst >= 0.08) {
         renderer.queueExhaustPops([0.95]);
         burst = 0;
       }

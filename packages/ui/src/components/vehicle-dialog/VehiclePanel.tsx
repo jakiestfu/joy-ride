@@ -1,6 +1,10 @@
 import { useState } from 'react';
 import { CaretLeftIcon, CaretRightIcon, SquaresFourIcon, CheckIcon } from '@phosphor-icons/react';
-import { vehicleStats, type VehicleToolDefinition } from '@joy-ride/engine/vehicles';
+import {
+  vehicleCategories,
+  vehicleStats,
+  type VehicleToolDefinition,
+} from '@joy-ride/engine/vehicles';
 import { Button } from '../ui/button';
 import { Progress, ProgressLabel, ProgressValue } from '../ui/progress';
 import { VehiclePreview } from '../vehicle-preview/VehiclePreview';
@@ -67,44 +71,61 @@ export function VehiclePanel({
         </div>
       </div>
       {showAll ? (
-        <div aria-label="All vehicles" className="grid grid-cols-2 gap-3 min-[601px]:grid-cols-4">
-          {presets.map((vehicle, index) => {
-            const selected = vehicle.id === preset.id;
+        <div aria-label="All vehicles" className="space-y-5">
+          {vehicleCategories.map((category) => {
+            const group = presets.filter(
+              (vehicle) => (vehicle.category ?? 'Sports cars') === category,
+            );
+            if (!group.length) return null;
             return (
-              <button
-                key={vehicle.id}
-                type="button"
-                aria-pressed={selected}
-                aria-label={`Select ${showVehicleNames ? vehicle.name : `vehicle ${index + 1}`}`}
-                onClick={() => {
-                  onSelectPreset(vehicle);
-                  setShowAll(false);
-                }}
-                className={`relative flex min-w-0 flex-col items-center rounded-xl border p-2 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring ${selected ? 'border-primary bg-primary/10 ring-1 ring-primary' : 'border-border bg-muted/20 hover:bg-muted/60'}`}
-              >
-                {selected && (
-                  <CheckIcon
-                    aria-label="Selected"
-                    className="absolute top-2 right-2 size-4 text-primary"
-                  />
-                )}
-                <div className="flex h-36 w-full items-center justify-center overflow-hidden">
-                  {vehicle.image ? (
-                    <img
-                      src={vehicle.image.src}
-                      alt=""
-                      className="w-32 max-w-none rotate-90 object-contain"
-                    />
-                  ) : (
-                    <span className="text-xs text-muted-foreground">Vehicle {index + 1}</span>
-                  )}
+              <section key={category} aria-label={category}>
+                <h3 className="mb-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                  {category} <span className="font-normal">({group.length})</span>
+                </h3>
+                <div className="grid grid-cols-2 gap-3 min-[601px]:grid-cols-4">
+                  {group.map((vehicle) => {
+                    const selected = vehicle.id === preset.id;
+                    return (
+                      <button
+                        key={vehicle.id}
+                        type="button"
+                        aria-pressed={selected}
+                        aria-label={`Select ${showVehicleNames ? vehicle.name : `vehicle ${presets.indexOf(vehicle) + 1}`}`}
+                        onClick={() => {
+                          onSelectPreset(vehicle);
+                          setShowAll(false);
+                        }}
+                        className={`relative flex min-w-0 flex-col items-center rounded-xl border p-2 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring ${selected ? 'border-primary bg-primary/10 ring-1 ring-primary' : 'border-border bg-muted/20 hover:bg-muted/60'}`}
+                      >
+                        {selected && (
+                          <CheckIcon
+                            aria-label="Selected"
+                            className="absolute top-2 right-2 size-4 text-primary"
+                          />
+                        )}
+                        <div className="flex h-36 w-full items-center justify-center overflow-hidden">
+                          {vehicle.image ? (
+                            <img
+                              src={vehicle.image.src}
+                              alt=""
+                              className="w-32 max-w-none rotate-90 object-contain"
+                            />
+                          ) : (
+                            <span className="text-xs text-muted-foreground">
+                              Vehicle {presets.indexOf(vehicle) + 1}
+                            </span>
+                          )}
+                        </div>
+                        {showVehicleNames && (
+                          <span className="min-h-8 w-full text-center text-[11px] leading-4">
+                            {vehicle.name}
+                          </span>
+                        )}
+                      </button>
+                    );
+                  })}
                 </div>
-                {showVehicleNames && (
-                  <span className="min-h-8 w-full text-center text-[11px] leading-4">
-                    {vehicle.name}
-                  </span>
-                )}
-              </button>
+              </section>
             );
           })}
         </div>

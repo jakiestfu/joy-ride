@@ -230,7 +230,7 @@ test('invalid live settings reach onError while the current ride remains usable'
 
 test('React applies SFW defaults at mount while explicit initial options win', async () => {
   const initialOptions = Object.freeze({
-    player: Object.freeze({ vehicle: 'electric-gt' }),
+    player: Object.freeze({ vehicle: 'mazda-mx5-nd-2019' }),
     game: Object.freeze({ autoPaint: true }),
     dialog: Object.freeze({ showLogo: true }),
   });
@@ -259,14 +259,14 @@ test('React applies SFW defaults at mount while explicit initial options win', a
 
 test('a preset preserves saved playground configuration and its explicit settings', async () => {
   const initialOptions = createPlaygroundConfiguration({
-    player: { vehicle: 'electric-gt' },
+    player: { vehicle: 'mazda-mx5-nd-2019' },
     game: { autoPaint: true, masterVolume: 0 },
   });
   await act(() => root.render(createElement(JoyRide, { preset: 'sfw', initialOptions })));
   expect(mounts[0].options).toMatchObject({
     format: initialOptions.format,
     version: initialOptions.version,
-    player: { vehicle: 'electric-gt' },
+    player: { vehicle: 'mazda-mx5-nd-2019' },
     game: { autoPaint: true, masterVolume: 0 },
   });
   expect(mounts[0].options.game).toEqual(initialOptions.game);

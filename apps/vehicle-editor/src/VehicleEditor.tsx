@@ -99,12 +99,6 @@ const fields: Record<'handling' | 'power' | 'weapons' | 'sound', NumericField[]>
     field('sound.horn.level', 'Horn level', 0, 2),
   ],
 };
-const electricFields = [
-  field('sound.electric.fadeStartMps', 'Warning fade start · m/s', 0, 100),
-  field('sound.electric.fadeEndMps', 'Warning fade end · m/s', 0, 100),
-  field('sound.electric.motorFadeStartMps', 'Motor fade start · m/s', 0, 200),
-  field('sound.electric.motorFadeEndMps', 'Motor fade end · m/s', 0, 200),
-];
 
 function valueAt(object: VehiclePreset, path: string): unknown {
   if (path.startsWith('lights.')) object = { ...object, lights: vehicleLightMounts(object) };
@@ -309,7 +303,7 @@ export function VehicleEditor({
   };
   const numericFields = (group: keyof typeof fields) => (
     <div className="grid grid-cols-2 gap-2">
-      {[...fields[group], ...(group === 'sound' && draft.sound.electric ? electricFields : [])]
+      {fields[group]
         .filter(({ path }) => {
           if (path.startsWith('roofRocket.') || path.startsWith('rockets.')) return showRockets;
           if (path.startsWith('machineGuns.'))

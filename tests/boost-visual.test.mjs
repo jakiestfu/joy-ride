@@ -23,9 +23,6 @@ test('boost visual regressions', async () => {
     };
     assert.deepEqual(audio.takeExhaustPops(), [0.7], 'only recent drivetrain pops create flames');
     assert.equal(drained, 1);
-    audio.preset = vehiclePresets.electricGt;
-    assert.deepEqual(audio.takeExhaustPops(), [], 'electric vehicles do not emit exhaust fire');
-    assert.equal(drained, 2, 'electric pop reports are still drained');
     const renderer = Object.create(Renderer.prototype);
     renderer.exhaustBursts = [];
     renderer.queueExhaustPops([0.05, 0.5, 1]);

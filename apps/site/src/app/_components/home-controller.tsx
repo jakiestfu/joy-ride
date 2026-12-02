@@ -2,7 +2,6 @@
 
 import { useEffect, useRef, useState, type ComponentProps } from 'react';
 import dynamic from 'next/dynamic';
-import { VehicleHint } from '@joy-ride/ui/vehicle-hint';
 import type { JoyRideHandle } from '@joy-ride/ui/embed-core';
 import { type CarAnchor, type SceneObjectInspector } from '@joy-ride/browser';
 import {
@@ -13,13 +12,6 @@ import {
 import type { VehiclePopoverTab } from '@joy-ride/ui';
 import { listVehiclePresets, type VehiclePreset, vehiclePresets } from '@joy-ride/engine/vehicles';
 
-import {
-  asyncEmbedCode,
-  bookmarkletUrl,
-  fullEmbedCode,
-  npmEmbedCode,
-  reactEmbedCode,
-} from '@joy-ride/embed/bookmarklet';
 import {
   createPlaygroundConfiguration,
   defaultDriveSettings,
@@ -48,8 +40,12 @@ const JoyRide = dynamic(
   },
   { ssr: false },
 );
-const VehiclePopover = dynamic(
-  () => import('@joy-ride/ui/vehicle-popover').then((module) => module.VehiclePopover),
+const HomeConfigurationDialog = dynamic(
+  () => import('./home-configuration-dialog').then((module) => module.HomeConfigurationDialog),
+  { ssr: false },
+);
+const VehicleHint = dynamic(
+  () => import('@joy-ride/ui/vehicle-hint').then((module) => module.VehicleHint),
   { ssr: false },
 );
 
@@ -342,7 +338,7 @@ export const HomePage = () => {
             }}
           />
         )}
-        {driveEnabled && (
+        {driveEnabled && showHint && (
           <VehicleHint
             hint={
               settings.hint === false ? false : { ...settings.hint, text: 'Click to configure' }
@@ -352,7 +348,7 @@ export const HomePage = () => {
           />
         )}
         {driveEnabled && popoverAnchor && (
-          <VehiclePopover
+          <HomeConfigurationDialog
             objects={sceneObjects}
             onDriveToObject={(target) => {
               const origin = driveRef.current?.getPose() ?? null;
@@ -366,15 +362,9 @@ export const HomePage = () => {
             slots={driveRef.current?.getPlayground()?.player?.state.slots}
             presets={presets}
             initialTab={popoverTab}
-            embed={{
-              bookmarklet: bookmarkletUrl(configuration),
-              html: fullEmbedCode(configuration),
-              async: asyncEmbedCode(configuration),
-              npm: npmEmbedCode(configuration),
-              react: reactEmbedCode(configuration),
-              configuration: embedOptions,
-              onConfigure: setMountOptions,
-            }}
+            configuration={configuration}
+            embedOptions={embedOptions}
+            onConfigure={setMountOptions}
             options={settings}
             onSelectPreset={(next) => selectVehicle(next.id)}
             onChange={changeSettings}

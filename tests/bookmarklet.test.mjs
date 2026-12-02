@@ -12,7 +12,7 @@ test('bookmarklet regressions', async () => {
       definitions: {
         liquids: { ink: { base: 'paint', color: '#5271ff' } },
         vehicles: {
-          artist: { base: 'electric-gt', slots: { 1: { action: 'eject', liquid: 'ink' } } },
+          artist: { base: 'mazda-mx5-nd-2019', slots: { 1: { action: 'eject', liquid: 'ink' } } },
         },
       },
       player: { vehicle: 'artist', appearance: 'dark' },
@@ -156,8 +156,8 @@ test('bookmarklet regressions', async () => {
             base: 'porsche-911-997',
             image: { src: '/joy-ride/assets/porsche.webp', scale: 1.1 },
           },
-          custom: { base: 'electric-gt', image: { src: './custom.webp' } },
-          inline: { base: 'electric-gt', image: { src: 'data:image/png;base64,AAAA' } },
+          custom: { base: 'mazda-mx5-nd-2019', image: { src: './custom.webp' } },
+          inline: { base: 'mazda-mx5-nd-2019', image: { src: 'data:image/png;base64,AAAA' } },
         },
       },
       player: { vehicle: 'stock' },

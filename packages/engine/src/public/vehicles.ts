@@ -5,9 +5,11 @@ export {
   serviceBrakeDeceleration,
   vehicleLightMounts,
   machineGunProfile,
+  vehicleCategories,
 } from '../vehicle/presets';
 export type {
   VehiclePreset,
+  VehicleCategory,
   VehicleGeometry,
   RoofRocketMount,
   HornProfile,

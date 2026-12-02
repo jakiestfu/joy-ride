@@ -6,12 +6,12 @@ test('SFW preset accepts overrides without repeating defaults', async () => {
   const { defaultDriveSettings, updateRuntimeOptions } =
     await import('../packages/engine/src/public/playground.ts');
   const overrides = {
-    player: { vehicle: 'electric-gt' },
+    player: { vehicle: 'mazda-mx5-nd-2019' },
     game: { autoPaint: true },
     dialog: { showLogo: true },
   };
   const options = JoyRide.getMountPreset('sfw', overrides);
-  assert.equal(options.player.vehicle, 'electric-gt');
+  assert.equal(options.player.vehicle, 'mazda-mx5-nd-2019');
   assert.equal(options.game.autoPaint, true);
   assert.equal(options.dialog.showLogo, true);
   assert.equal(options.dialog.showGithub, false);
@@ -22,7 +22,7 @@ test('SFW preset accepts overrides without repeating defaults', async () => {
   assert.equal(options.game.sparks, false);
   assert.equal('workMode' in options, false);
   assert.deepEqual(overrides, {
-    player: { vehicle: 'electric-gt' },
+    player: { vehicle: 'mazda-mx5-nd-2019' },
     game: { autoPaint: true },
     dialog: { showLogo: true },
   });

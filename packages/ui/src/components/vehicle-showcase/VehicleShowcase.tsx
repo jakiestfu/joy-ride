@@ -47,9 +47,11 @@ export type VehicleShowcaseHandle = { returnToPicker: () => boolean };
 function ParkedVehicle({
   preset,
   pixelsPerMeter,
+  scrollRoot,
 }: {
   preset: VehiclePreset;
   pixelsPerMeter: number;
+  scrollRoot: RefObject<HTMLDivElement | null>;
 }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   useEffect(() => {
@@ -57,11 +59,12 @@ function ParkedVehicle({
     if (!canvas) return;
     let disposed = false;
     const image = new Image();
-    const paint = (loaded: boolean) => {
+    const paint = (state: 'loading' | 'loaded' | 'error') => {
       if (disposed) return;
-      const footprint = loaded
-        ? vehicleImageFootprint(preset, image.naturalWidth, image.naturalHeight)
-        : null;
+      const footprint =
+        state === 'loaded'
+          ? vehicleImageFootprint(preset, image.naturalWidth, image.naturalHeight)
+          : null;
       const width = (footprint?.lengthM ?? preset.geometry.lengthM) * pixelsPerMeter;
       const height = (footprint?.widthM ?? preset.geometry.widthM) * pixelsPerMeter;
       canvas.width = Math.ceil(width * 2);
@@ -74,7 +77,7 @@ function ParkedVehicle({
       if (footprint) {
         const s = footprint.source;
         ctx.drawImage(image, s.x, s.y, s.width, s.height, 0, 0, width, height);
-      } else {
+      } else if (state === 'error') {
         ctx.fillStyle = '#202322';
         for (const x of [width * 0.18, width * 0.72]) {
           ctx.fillRect(x, 0, width * 0.13, height);
@@ -89,16 +92,33 @@ function ParkedVehicle({
         ctx.fill();
       }
     };
-    paint(false);
-    image.onload = () => paint(true);
-    image.onerror = () => paint(false);
-    if (preset.image?.src) image.src = preset.image.src;
+    paint('loading');
+    image.onload = () => paint('loaded');
+    image.onerror = () => paint('error');
+    const load = () => {
+      if (preset.image?.src) image.src = preset.image.src;
+      else paint('error');
+    };
+    const observer =
+      typeof IntersectionObserver === 'undefined'
+        ? null
+        : new IntersectionObserver(
+            (entries) => {
+              if (!entries[0]?.isIntersecting) return;
+              observer?.disconnect();
+              load();
+            },
+            { root: scrollRoot.current, rootMargin: '0px 250px' },
+          );
+    if (observer) observer.observe(canvas);
+    else load();
     return () => {
       disposed = true;
+      observer?.disconnect();
       image.onload = null;
       image.onerror = null;
     };
-  }, [preset, pixelsPerMeter]);
+  }, [preset, pixelsPerMeter, scrollRoot]);
   return <canvas ref={canvasRef} className="jr-showcase-car" aria-hidden="true" />;
 }
 
@@ -383,7 +403,11 @@ export function VehicleShowcase({
             >
               <div className="jr-showcase-bay" aria-hidden="true" />
               <div className="jr-showcase-sprite">
-                <ParkedVehicle preset={vehicle} pixelsPerMeter={pixelsPerMeter} />
+                <ParkedVehicle
+                  preset={vehicle}
+                  pixelsPerMeter={pixelsPerMeter}
+                  scrollRoot={scrollRef}
+                />
               </div>
             </div>
           ))}
@@ -401,6 +425,9 @@ export function VehicleShowcase({
               : 'Ready when you are'}
           </span>
           <strong>{selected?.name ?? 'No vehicles available'}</strong>
+          {selected && (
+            <span className="jr-showcase-meta">{selected.category ?? 'Sports cars'}</span>
+          )}
           <span className="jr-showcase-meta">
             {selected
               ? [selected.year, selected.description].filter(Boolean).join(' · ')
