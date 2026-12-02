@@ -1,6 +1,6 @@
 {
   "name": "@joy-ride/engine",
-  "version": "0.26.0",
+  "version": "0.26.1",
   "type": "module",
   "private": true,
   "dependencies": {

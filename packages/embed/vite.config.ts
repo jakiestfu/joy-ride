@@ -39,7 +39,7 @@ export default defineConfig(({ mode }): UserConfig => ({
             // Public helpers keep their pure dependency graphs when a host rebundles them.
             {
               name: 'definitions',
-              test: /packages[\\/]engine[\\/]src[\\/]playground[\\/]definitions\.ts$/,
+              test: /packages[\\/]engine[\\/]src[\\/]authoring[\\/]config[\\/]definitions\.ts$/,
               priority: 200,
               entriesAware: true,
             },
