@@ -55,38 +55,14 @@ const sceneCapture = {
     session.update({ paused: false });
     void scenes[scene as keyof typeof scenes]();
   },
+  frame(readme = false) {
+    return captureCanvas(readme).toDataURL('image/png').split(',')[1];
+  },
   snapshot(readme = false) {
     if (!world) throw new Error('Scene is not ready');
     const vehicle = world.primaryVehicle;
     const renderer = world.renderer as Renderer;
-    let output = canvas;
-    if (readme) {
-      // A tight, reproducible frame around the 360 ms entrance, with room for the skid.
-      const scale = canvas.width / innerWidth;
-      output = document.createElement('canvas');
-      output.width = Math.round(560 * scale);
-      output.height = Math.round(200 * scale);
-      const context = output.getContext('2d')!;
-      context.drawImage(
-        canvas,
-        250 * scale,
-        370 * scale,
-        output.width,
-        output.height,
-        0,
-        0,
-        output.width,
-        output.height,
-      );
-      // Let the outgoing beam dissolve into the README instead of clipping at a hard edge.
-      context.globalCompositeOperation = 'destination-in';
-      const edge = context.createLinearGradient(0, 0, output.width, 0);
-      edge.addColorStop(0, '#fff');
-      edge.addColorStop(0.78, '#fff');
-      edge.addColorStop(1, '#fff0');
-      context.fillStyle = edge;
-      context.fillRect(0, 0, output.width, output.height);
-    }
+    const output = captureCanvas(readme);
     const pixels = output.getContext('2d')!.getImageData(0, 0, output.width, output.height).data;
     let transparent = 0,
       visible = 0,
@@ -114,5 +90,35 @@ const sceneCapture = {
   },
   dispose: () => session.dispose(),
 };
+
+function captureCanvas(readme: boolean): HTMLCanvasElement {
+  if (!world) throw new Error('Scene is not ready');
+  if (!readme) return canvas;
+  // Keep the README still and animation on the same transparent crop.
+  const scale = canvas.width / innerWidth;
+  const output = document.createElement('canvas');
+  output.width = Math.round(560 * scale);
+  output.height = Math.round(200 * scale);
+  const context = output.getContext('2d')!;
+  context.drawImage(
+    canvas,
+    250 * scale,
+    370 * scale,
+    output.width,
+    output.height,
+    0,
+    0,
+    output.width,
+    output.height,
+  );
+  context.globalCompositeOperation = 'destination-in';
+  const edge = context.createLinearGradient(0, 0, output.width, 0);
+  edge.addColorStop(0, '#fff');
+  edge.addColorStop(0.78, '#fff');
+  edge.addColorStop(1, '#fff0');
+  context.fillStyle = edge;
+  context.fillRect(0, 0, output.width, output.height);
+  return output;
+}
 Object.assign(window, { sceneCapture });
 export type SceneCapture = typeof sceneCapture;

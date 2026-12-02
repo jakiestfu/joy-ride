@@ -25,8 +25,9 @@ Joy Ride combines a fixed-step vehicle simulation, Canvas 2D rendering, and WebG
 
 <a href="https://jakiestfu.github.io/joy-ride/">
   <picture>
+    <source media="(prefers-color-scheme: dark)" type="image/webp" srcset="docs/images/scene-1-dark.webp">
     <source media="(prefers-color-scheme: dark)" srcset="docs/images/scene-1-dark.png">
-    <source media="(prefers-color-scheme: light)" srcset="docs/images/scene-1.png">
+    <source type="image/webp" srcset="docs/images/scene-1.webp">
     <img src="docs/images/scene-1.png" alt="A Porsche skidding into Joy Ride, with glowing brake lights, tire smoke, and fresh skid marks. Play the demo." width="1120">
   </picture>
 </a>
@@ -143,7 +144,7 @@ Open `http://127.0.0.1:5173/`. Run `corepack pnpm check` for tests and performan
 
 For vehicle tuning and JSON import/export, run `pnpm run vehicle-editor`. See the [vehicle editor guide](docs/vehicle-editor.md).
 
-For transparent vehicle scene PNGs, run `pnpm screenshots`; its independent test fixture server starts automatically. Add `--readme` to refresh the framed README images. See [scene captures](tests/README.md#scene-captures) for options.
+For transparent vehicle scene PNGs, run `pnpm screenshots`; its independent test fixture server starts automatically. Run `pnpm screenshots --readme --animate` to refresh both the framed README stills and animated WebP scenes in one pass. See [scene captures](tests/README.md#scene-captures) for options.
 
 The site uses Next.js App Router with a static export. Its [Open Graph image](apps/site/src/app/opengraph-image.tsx) uses `next/og` and the dark README scene, and is generated automatically during the site build. Run `pnpm sync:audio` after adding or removing audio files so both the Next.js site and Vite game bundles use the same asset manifest.
 

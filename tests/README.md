@@ -51,6 +51,7 @@ server starts automatically and no site server is needed:
 pnpm screenshots
 pnpm screenshots --theme dark --at-ms 280
 pnpm screenshots --readme
+pnpm screenshots --readme --animate
 ```
 
 The default writes `screenshots/scene-1.png` and `screenshots/scene-1-dark.png`. Both capture the same entrance at 360 ms, with real braking, smoke, tire marks, and shadows. Daytime lamps are off; night lamps are on. Brake lights work in both. The parameters are copied into the capture fixture; the homepage is independent.
@@ -59,7 +60,7 @@ The clock and random seed are fixed. Captures repeat on the same Chrome/GPU; ren
 
 Add future scene recipes in `tests/browser/fixtures/scene-capture.ts`. The generator exports the renderer's RGBA canvas directly, preserving soft transparency. Full-size images in `screenshots/` are ignored by Git.
 
-`--readme` saves a cropped, transparent pair to `docs/images/` for the README's light/dark `<picture>`. This frame is tuned for the default 360 ms scene and softly fades the outgoing beam at its right edge. It also derives the theme-aware README logo from the canonical SVG. Publication assets in `docs/images/` are tracked by Git; full-size captures stay in the ignored `screenshots/` folder.
+`--readme` saves a cropped, transparent pair to `docs/images/` for the README's light/dark `<picture>`. This frame is tuned for the default 360 ms scene and softly fades the outgoing beam at its right edge. It also derives the theme-aware README logo from the canonical SVG. Add `--animate` to capture 20 frames per second from the same simulated arrival and encode an animated WebP beside each PNG. The WebP is used in the README, with the PNG as a fallback and as the Open Graph source. Animation encoding requires ImageMagick's `magick` command. Adjust the animation with `--animation-ms` and `--fps`. Publication assets in `docs/images/` are tracked by Git; full-size captures stay in the ignored `screenshots/` folder.
 
 ## Distribution checks
 

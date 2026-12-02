@@ -1,12 +1,15 @@
 import assert from 'node:assert/strict';
-import { mkdir, readFile, writeFile } from 'node:fs/promises';
-import { resolve } from 'node:path';
+import { execFile } from 'node:child_process';
+import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { parseArgs } from 'node:util';
+import { parseArgs, promisify } from 'node:util';
 import { chromium } from 'playwright';
 import { browserFixtureOrigin, startBrowserFixtures } from './browser-fixtures.ts';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
+const execFileAsync = promisify(execFile);
 const { values } = parseArgs({
   options: {
     theme: { type: 'string', default: 'both' },
@@ -16,24 +19,37 @@ const { values } = parseArgs({
     vehicle: { type: 'string', default: 'porsche-911-997' },
     output: { type: 'string' },
     readme: { type: 'boolean', default: false },
+    animate: { type: 'boolean', default: false },
+    'animation-ms': { type: 'string', default: '1200' },
+    fps: { type: 'string', default: '20' },
     help: { type: 'boolean', short: 'h' },
   },
 });
 if (values.help) {
   console.log(
-    'Capture real vehicle scenes as transparent PNGs. Browser fixtures start automatically.\n\npnpm screenshots [--theme both|light|dark] [--scene scene-1]\n  [--at-ms 360] [--seed 42] [--vehicle porsche-911-997] [--output screenshots]\n  [--readme]  Frame the scene for README use and save to docs/images.',
+    'Capture real vehicle scenes as transparent PNGs. Browser fixtures start automatically.\n\npnpm screenshots [--theme both|light|dark] [--scene scene-1]\n  [--at-ms 360] [--seed 42] [--vehicle porsche-911-997] [--output screenshots]\n  [--readme]  Frame the scene for README use and save to docs/images.\n  [--animate] [--animation-ms 1200] [--fps 20]  Also create animated WebP (requires ImageMagick).',
   );
   process.exit(0);
 }
 assert.ok(['both', 'light', 'dark'].includes(values.theme), 'theme must be both, light or dark');
 assert.match(values.scene, /^[a-z][a-z0-9-]*$/i, 'scene must be a name such as scene-1');
 const atMs = Number(values['at-ms']),
-  seed = Number(values.seed);
+  seed = Number(values.seed),
+  animationMs = Number(values['animation-ms']),
+  fps = Number(values.fps);
 assert.ok(Number.isFinite(atMs) && atMs > 0 && atMs <= 2000, 'at-ms must be between 0 and 2000');
 assert.ok(
   Number.isInteger(seed) && seed >= 0 && seed <= 0xffffffff,
   'seed must be an unsigned 32-bit integer',
 );
+assert.ok(Number.isInteger(animationMs) && animationMs >= 100 && animationMs <= 5000);
+assert.ok(Number.isInteger(fps) && fps >= 1 && fps <= 30);
+const frameIntervalMs = 1000 / fps;
+const frameTimes = values.animate
+  ? Array.from({ length: Math.ceil(animationMs / frameIntervalMs) }, (_, index) =>
+      Math.round(16 + index * frameIntervalMs),
+    )
+  : [];
 const output = resolve(root, values.output ?? (values.readme ? 'docs/images' : 'screenshots'));
 await mkdir(output, { recursive: true });
 if (values.readme) {
@@ -98,11 +114,59 @@ try {
     await page.clock.pauseAt(new Date(epoch.getTime() + 30_000));
     await page.clock.runFor(96);
     await page.evaluate((scene) => window.sceneCapture.start(scene), values.scene);
-    await page.clock.runFor(atMs);
-    const { png, ...state } = await page.evaluate(
-      (readme) => window.sceneCapture.snapshot(readme),
-      values.readme,
-    );
+    const frameDirectory = values.animate
+      ? await mkdtemp(join(tmpdir(), 'joy-ride-scene-'))
+      : undefined;
+    const frames: string[] = [];
+    let snapshot: ReturnType<NonNullable<Window['sceneCapture']>['snapshot']> | undefined;
+    try {
+      let elapsedMs = 0;
+      for (const time of [...new Set([...frameTimes, atMs])].sort((a, b) => a - b)) {
+        await page.clock.runFor(time - elapsedMs);
+        elapsedMs = time;
+        if (frameDirectory && frameTimes.includes(time)) {
+          const frame = await page.evaluate(
+            (readme) => window.sceneCapture.frame(readme),
+            values.readme,
+          );
+          const path = join(frameDirectory, `${String(frames.length).padStart(4, '0')}.png`);
+          await writeFile(path, Buffer.from(frame, 'base64'));
+          frames.push(path);
+        }
+        if (time === atMs) {
+          snapshot = await page.evaluate(
+            (readme) => window.sceneCapture.snapshot(readme),
+            values.readme,
+          );
+        }
+      }
+      if (frameDirectory) {
+        const animatedFile = resolve(
+          output,
+          `${values.scene}${theme === 'dark' ? '-dark' : ''}.webp`,
+        );
+        const frameArgs = frames.flatMap((frame, index) => [
+          '-delay',
+          String(index === frames.length - 1 ? 60 : Math.round(frameIntervalMs / 10)),
+          frame,
+        ]);
+        await execFileAsync('magick', [
+          ...frameArgs,
+          '-loop',
+          '0',
+          '-quality',
+          '84',
+          '-define',
+          'webp:method=5',
+          animatedFile,
+        ]);
+        console.log(`${animatedFile}\n  ${frames.length} frames, ${fps} fps, transparent WebP`);
+      }
+    } finally {
+      if (frameDirectory) await rm(frameDirectory, { recursive: true, force: true });
+    }
+    assert.ok(snapshot, 'The still frame was not captured');
+    const { png, ...state } = snapshot;
     assert.deepEqual(errors, [], 'Scene must render without browser errors');
     assert.ok(
       state.visible > 1000 && state.transparent > 1000,
