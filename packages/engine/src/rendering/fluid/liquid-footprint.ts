@@ -9,6 +9,8 @@ export type LiquidElementSeed = {
   color: LiquidColor;
   profile: LiquidElementProfile;
   bounds: { x: number; y: number; width: number; height: number };
+  /** Native content promoted above the liquid; it can extend beyond the wet fill. */
+  contentBounds?: { x: number; y: number; width: number; height: number };
   contains: (point: Vec2) => boolean;
   rasterize?: (
     resolution: number,

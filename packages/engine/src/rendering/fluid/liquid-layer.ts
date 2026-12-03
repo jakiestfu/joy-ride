@@ -211,7 +211,7 @@ export class LiquidLayer {
               seed.key instanceof HTMLElement &&
               (seed.key.childElementCount > 0 || !!seed.key.textContent?.trim())),
         )
-        .map((seed) => seed.bounds);
+        .map((seed) => seed.contentBounds ?? seed.bounds);
       if (contentBounds.length && !this.textVehicles) {
         this.textVehicles = new LiquidTextVehicleLayer();
         this.textVehicles.setAbsoluteViewport();

@@ -7,6 +7,7 @@ import { chromium, firefox, webkit } from 'playwright';
 import type { Browser, BrowserType, LaunchOptions } from 'playwright';
 import { auditFocusedDriving } from './focus-audit.ts';
 import { auditVehicleImageReadiness } from './vehicle-image-audit.ts';
+import { auditSvgVehicleOcclusion } from './svg-occlusion-audit.ts';
 
 type BrowserName = 'chromium' | 'chrome' | 'firefox' | 'webkit';
 interface ShadowReport {
@@ -28,6 +29,7 @@ interface BrowserReport {
   article?: ArticleReport;
   focus?: Awaited<ReturnType<typeof auditFocusedDriving>>;
   vehicleImages?: Awaited<ReturnType<typeof auditVehicleImageReadiness>>;
+  svgOcclusion?: Awaited<ReturnType<typeof auditSvgVehicleOcclusion>>;
   softwareGpu?: boolean;
   error?: string;
 }
@@ -96,6 +98,7 @@ try {
 
       entry.focus = await auditFocusedDriving(browser, browserFixtureOrigin);
       entry.vehicleImages = await auditVehicleImageReadiness(browser, browserFixtureOrigin);
+      entry.svgOcclusion = await auditSvgVehicleOcclusion(browser, browserFixtureOrigin);
 
       let article: ArticleReport | undefined;
       if (!visualOnly) {

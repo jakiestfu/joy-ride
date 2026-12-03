@@ -68,12 +68,38 @@ function seedFor(zone: DomLiquidZone): LiquidElementSeed | null {
     deformation: source?.deformation ?? liquidConfig.paint.deformation,
     distanceM: source?.distanceM ?? zone.source?.distanceM ?? 30,
   };
+  let contentBounds = bounds;
+  const svg =
+    typeof SVGGeometryElement !== 'undefined' && zone.element instanceof SVGGeometryElement
+      ? zone.element.ownerSVGElement
+      : null;
+  if (svg) {
+    // The backing promotes the whole SVG. Use the fill's projection to preserve
+    // document coordinates during scrolling and virtual-camera zoom.
+    const rect = svg.getBoundingClientRect();
+    const fill = zone.element.getBoundingClientRect();
+    if (fill.width > 0 && fill.height > 0) {
+      const scaleX = bounds.width / fill.width;
+      const scaleY = bounds.height / fill.height;
+      const left = bounds.x + (rect.left - fill.left) * scaleX;
+      const top = bounds.y + (rect.top - fill.top) * scaleY;
+      const x = Math.min(bounds.x, left);
+      const y = Math.min(bounds.y, top);
+      contentBounds = {
+        x,
+        y,
+        width: Math.max(bounds.x + bounds.width, left + rect.width * scaleX) - x,
+        height: Math.max(bounds.y + bounds.height, top + rect.height * scaleY) - y,
+      };
+    }
+  }
   const seed: LiquidElementSeed = {
     key: zone.element,
     kind,
     color,
     profile,
     bounds,
+    contentBounds,
     signature: JSON.stringify([
       kind,
       geometry.shape,

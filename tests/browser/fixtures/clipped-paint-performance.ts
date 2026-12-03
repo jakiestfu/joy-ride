@@ -8,7 +8,7 @@ for (let i = 0; i < 12; i++) {
       <clipPath id="blob-${i}" clipPathUnits="objectBoundingBox"><path d="M.1 .36 C.12 .08 .6 .03 .84 .18 C1 .28 .98 .67 .81 .86 C.55 1 .14 .96 .06 .7 Z" /></clipPath>
       <pattern id="stripes-${i}" width="12" height="12" patternUnits="userSpaceOnUse" patternTransform="rotate(-35)"><rect width="12" height="12" fill="transparent" /><rect width="2" height="12" fill="#6853ff" /></pattern>
     </defs>
-    <rect x="0" y="0" width="240" height="180" clip-path="url(#blob-${i})" fill="#d8b8fa" />
+    <rect x="24" y="18" width="240" height="180" clip-path="url(#blob-${i})" fill="#d8b8fa" />
     <rect x="0" y="0" width="240" height="180" clip-path="url(#blob-${i})" fill="url(#stripes-${i})" />
   </svg><p>Clipped paint ${i + 1}</p>`;
   rows.append(row);
