@@ -50,9 +50,8 @@ export type PlayerEntryOptions = {
 };
 export type PlayerEntryResult = 'completed' | 'interrupted' | 'unavailable';
 export type BrowserSessionHandle = {
-  /** Explicitly opt in to page interactions, sound, and driving keys. Idempotent. */
-  startPlaying: () => void;
-  readonly hasStarted: boolean;
+  /** Focus the driving area without scrolling or starting audio. */
+  focus: () => void;
   /** Configure and enter/exit slow motion; omitted options retain the current configuration. */
   setSlowMo: (active: boolean, options?: Partial<SlowMoOptions>) => void;
   setLighting: (options: Partial<VehicleLightingOptions>) => void;
@@ -126,7 +125,7 @@ export type BrowserSessionOptions = CoreOptionsPatch & {
   onAudioInteraction?: () => void;
   onDriveInput?: () => void;
   onStartRequest?: () => void;
-  onPlayStart?: () => void;
+  onFocusChange?: (focused: boolean) => void;
   onCarClick?: (anchor: CarAnchor) => void;
 };
 export type BrowserPresentation = {

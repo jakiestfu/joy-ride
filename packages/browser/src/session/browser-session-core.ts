@@ -33,8 +33,20 @@ export class BrowserSessionCore {
   private readonly resources = new BrowserResources();
   private releaseLayers?: () => void;
   private disposed = false;
-  private started: boolean;
-  private activateGameplay: () => void = () => {};
+  private focused = false;
+  private focusCanvas = () => {
+    if (!this.disposed) this.canvas.focus({ preventScroll: true });
+  };
+  private setFocused = (focused: boolean) => {
+    if (this.focused === focused) return;
+    this.focused = focused;
+    if (!focused && this.options.requireFocus) {
+      this.renderer?.interruptFollow();
+      this.controller.releaseInput();
+      this.controller.pauseInput();
+    }
+    this.host(this.options.onFocusChange, focused);
+  };
   private odometer: Odometer | null = null;
   private simulation: Simulation | null = null;
   private renderer: Renderer | null = null;
@@ -55,15 +67,14 @@ export class BrowserSessionCore {
   ) {
     this.authoredOptions = { ...options };
     this.options = normalizeSessionOptions(this.authoredOptions);
-    this.started = this.options.clickToStartHint === false;
     this.controller = new SessionController({
       scene: () => this.scene,
       options: () => this.options,
-      audio: () => (this.started ? this.sound : null),
-      hasStarted: () => this.started,
+      audio: () => this.sound,
+      hasInputFocus: () => !this.options.requireFocus || this.focused,
       acceptsKeyboard: (event) =>
-        this.options.clickToStartHint === false || event.composedPath().includes(canvas),
-      startPlaying: () => this.activateGameplay(),
+        !this.options.requireFocus || (this.focused && event.composedPath().includes(canvas)),
+      focus: () => this.focusCanvas(),
       resetClock: () => this.resetFrameClock(),
       report: (error) => this.report(error),
     });
@@ -75,10 +86,8 @@ export class BrowserSessionCore {
         style.textContent = browserStyles;
         this.resources.own(() => style.remove());
         document.head.append(style);
-        if (this.started) {
-          const layers = this.rendering.installPageLayers(this.options.foregroundSelector);
-          this.releaseLayers = () => layers.dispose();
-        }
+        const layers = this.rendering.installPageLayers(this.options.foregroundSelector);
+        this.releaseLayers = () => layers.dispose();
       }
       const cleanup = this.mount();
       if (cleanup) this.resources.own(cleanup);
@@ -100,7 +109,13 @@ export class BrowserSessionCore {
     return this.controller.handle;
   }
   touchChange = (controls: Controls) => {
-    if (!this.disposed) this.controller.touchChange(controls);
+    if (this.disposed) return;
+    if (
+      this.options.requireFocus &&
+      (controls.throttle || controls.steer || controls.action || controls.boost || controls.rocket)
+    )
+      this.focusCanvas();
+    this.controller.touchChange(controls);
   };
   update(patch: BrowserSessionUpdate) {
     if (this.disposed) throw new Error('Browser session is disposed');
@@ -108,12 +123,16 @@ export class BrowserSessionCore {
     const { authored, options } = resolveSessionUpdate(this.authoredOptions, previous, patch);
     this.authoredOptions = authored;
     this.options = options;
-    if (!this.started && options.clickToStartHint === false) this.activateGameplay();
+    if (!previous.requireFocus && this.options.requireFocus && !this.focused) {
+      this.renderer?.interruptFollow();
+      this.controller.releaseInput();
+      this.controller.pauseInput();
+    }
     if (previous.vehicleDestructible !== this.options.vehicleDestructible) {
       this.world?.setVehicleDestructible(this.options.vehicleDestructible);
     }
     if (previous.toolsEnabled !== this.options.toolsEnabled)
-      this.world?.setToolsEnabled(this.started && this.options.toolsEnabled);
+      this.world?.setToolsEnabled(this.options.toolsEnabled);
     if (previous.mode !== this.options.mode) {
       const sim = this.simulation;
       if (sim && this.options.mode && sim.mode !== this.options.mode) {
@@ -167,7 +186,7 @@ export class BrowserSessionCore {
       previous.autoPaint !== this.options.autoPaint ||
       previous.overlay !== this.options.overlay
     ) {
-      this.collisions?.setAutoPaint(this.started && this.options.overlay && this.options.autoPaint);
+      this.collisions?.setAutoPaint(this.options.overlay && this.options.autoPaint);
     }
     if (
       previous.overlay !== this.options.overlay ||
@@ -175,7 +194,7 @@ export class BrowserSessionCore {
     ) {
       this.releaseLayers?.();
       this.releaseLayers = (() => {
-        if (!this.started || !this.options.overlay) return;
+        if (!this.options.overlay) return;
         const layers = this.rendering.installPageLayers(this.options.foregroundSelector);
         return () => layers.dispose();
       })();
@@ -185,10 +204,6 @@ export class BrowserSessionCore {
   private updateAudio() {
     const sound = this.sound;
     if (!sound) return;
-    if (!this.started) {
-      sound.setActive(false);
-      return;
-    }
     if (this.options.audioEnabled) void sound.start();
     else if (this.options.audioEngine) sound.setActive(false);
     else {
@@ -272,9 +287,7 @@ export class BrowserSessionCore {
           masterVolume: this.options.masterVolume,
         });
       if (!this.options.audioEngine) resources.own(() => (this.sound ?? sound).stop());
-      if (!this.started) sound.setActive(false);
       const collisions = new DomCollisions({
-        active: this.started,
         sceneOffset: () => renderer.virtualOffset(),
         projection: renderer.documentProjection,
       });
@@ -302,13 +315,13 @@ export class BrowserSessionCore {
         collisions,
         {
           vehicleDestructible: this.options.vehicleDestructible,
-          toolsEnabled: this.started && this.options.toolsEnabled,
-          autoPaint: this.started && this.options.overlay && this.options.autoPaint,
+          toolsEnabled: this.options.toolsEnabled,
+          autoPaint: this.options.overlay && this.options.autoPaint,
         },
       );
       resources.disown(disposeRenderer);
       resources.disown(disposeCollisions);
-      const runtime = new BrowserRuntime(game, registry, this.started);
+      const runtime = new BrowserRuntime(game, registry);
       resources.own(() => runtime.dispose());
       this.world = game;
       const pageScene = runtime.page;
@@ -331,21 +344,22 @@ export class BrowserSessionCore {
         {
           options: () => ({
             ...this.options,
-            canPlaceManually: this.started && this.options.canPlaceManually,
-            showToolbar: this.started && this.options.showToolbar,
             onCarClick:
               this.options.onCarClick ??
-              (!this.started ? this.controller.handle.startPlaying : undefined),
+              (this.options.requireFocus ? this.controller.handle.focus : undefined),
           }),
           toolbar: () => this.host(this.presentation.toolbar),
           paintedCar: this.controller.paintedCar,
-          beginPlacement: () => this.controller.beginPlacement(),
+          beginPlacement: () => {
+            if (this.options.requireFocus) this.focusCanvas();
+            this.controller.beginPlacement();
+          },
           carClicked: (anchor) => {
-            if (!this.started) this.activateGameplay();
-            else {
-              if (this.options.clickToStartHint !== false) canvas.focus({ preventScroll: true });
-              this.host(this.options.onCarClick, anchor);
+            if (this.options.requireFocus && !this.focused) {
+              this.focusCanvas();
+              return;
             }
+            this.host(this.options.onCarClick, anchor);
           },
         },
       );
@@ -364,6 +378,7 @@ export class BrowserSessionCore {
       };
       this.resetFrameClock = resetTiming;
       const blur = () => {
+        this.setFocused(false);
         pointer.clear();
         resetTiming();
       };
@@ -421,7 +436,7 @@ export class BrowserSessionCore {
           elapsed,
           controls,
           this.controller.hornHeld,
-          this.started && this.options.audioEnabled,
+          this.options.audioEnabled,
           this.options.masterVolume,
           arrow,
         );
@@ -445,45 +460,15 @@ export class BrowserSessionCore {
         renderer.prepareFire();
       gameLoop.start();
       pointer.listen(resources);
-      const listenForKeys = () => {
-        resources.listen(window, 'keydown', this.controller.keyDown);
-        resources.listen(window, 'keyup', this.controller.keyUp);
-      };
-      this.activateGameplay = () => {
-        if (this.disposed) return;
-        if (this.started) {
-          canvas.focus({ preventScroll: true });
-          return;
-        }
-        this.started = true;
-        this.controller.releaseInput();
-        collisions.activate();
-        collisions.setAutoPaint(this.options.overlay && this.options.autoPaint);
-        pageScene?.activate();
-        game.setToolsEnabled(this.options.toolsEnabled);
-        if (this.options.overlay) {
-          const layers = this.rendering.installPageLayers(this.options.foregroundSelector);
-          this.releaseLayers = () => layers.dispose();
-        }
-        listenForKeys();
-        canvas.focus({ preventScroll: true });
-        if (this.options.audioEnabled) {
-          this.host(this.options.onAudioInteraction);
-          if (this.sound && this.sound.outputVolume > 0) void this.sound.start();
-        }
-        this.host(this.options.onPlayStart);
-      };
-      if (this.started) listenForKeys();
-      resources.listen(canvas, 'blur', () => {
-        if (this.options.clickToStartHint !== false) {
-          renderer.interruptFollow();
-          this.controller.releaseInput();
-          this.controller.pauseInput();
-        }
-      });
+      resources.listen(window, 'keydown', this.controller.keyDown);
+      resources.listen(window, 'keyup', this.controller.keyUp);
+      resources.listen(canvas, 'focus', () => this.setFocused(true));
+      resources.listen(canvas, 'blur', () => this.setFocused(false));
+      resources.listen(window, 'focus', () => this.setFocused(canvas.matches(':focus')));
       resources.listen(window, 'blur', blur);
       resources.listen(window, 'pagehide', saveOdometer);
       resources.listen(document, 'visibilitychange', visibility);
+      if (this.options.autoFocus) this.focusCanvas();
       if (registry)
         queueMicrotask(() => {
           if (!this.disposed) this.host(this.options.onReady, game, registry);

@@ -3,6 +3,7 @@
 ## Add Joy Ride to a website
 
 - [Quick start](../README.md): add the script or install the package.
+- [Accessibility](../packages/ui/src/documentation/api.md#accessibility): keyboard focus and responsible embedding.
 - [API guide](../packages/ui/src/documentation/api.md): examples, options, objects, objectives, and integrations.
 
 ## Contribute or release

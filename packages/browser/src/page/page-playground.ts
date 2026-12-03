@@ -82,7 +82,6 @@ export class PagePlayground {
   constructor(
     readonly registry: PlaygroundRegistry,
     readonly world: GameWorld,
-    private active = true,
   ) {
     this.zones = new PlaygroundZones(
       registry,
@@ -357,27 +356,21 @@ export class PagePlayground {
     return this.zones.route(id, spec);
   }
 
-  activate() {
-    if (this.active || this.disposed) return;
-    this.active = true;
-    this.sync();
-  }
-
   beginFrame() {
-    if (this.active && !this.disposed) {
+    if (!this.disposed) {
       this.objectives.sync();
       this.zones.beginFrame();
     }
   }
 
   sync() {
-    if (!this.active || this.disposed) return;
+    if (this.disposed) return;
     this.objectives.sync();
     this.debrisSources.sync(this.registry.objects);
   }
 
   step(seconds: number, active: boolean) {
-    if (!this.active || this.disposed) return;
+    if (this.disposed) return;
     this.zones.step(
       this.world.vehicles.map((vehicle) => ({
         id: vehicle.id,
@@ -423,7 +416,6 @@ export class PagePlayground {
   }
 
   present(snapshot: PlaygroundHudSnapshot) {
-    if (!this.active || this.disposed) return;
     this.hud.update(snapshot);
   }
 

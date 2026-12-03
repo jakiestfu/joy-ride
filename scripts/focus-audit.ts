@@ -1,0 +1,192 @@
+import assert from 'node:assert/strict';
+import type { Browser, Locator } from 'playwright';
+
+const capturesArrow = (target: Locator) =>
+  target.evaluate((element) => {
+    const event = new KeyboardEvent('keydown', {
+      key: 'ArrowDown',
+      code: 'ArrowDown',
+      bubbles: true,
+      cancelable: true,
+      composed: true,
+    });
+    element.dispatchEvent(event);
+    element.dispatchEvent(
+      new KeyboardEvent('keyup', {
+        key: 'ArrowDown',
+        code: 'ArrowDown',
+        bubbles: true,
+        composed: true,
+      }),
+    );
+    return event.defaultPrevented;
+  });
+
+/** Exercise native focus handoff through the public embed, rather than a simulated session. */
+export async function auditFocusedDriving(browser: Browser, origin: string) {
+  const variants = ['', 'boolean', 'muted', 'nohint', 'autofocus', 'global'] as const;
+  for (const variant of variants) {
+    const page = await browser.newPage({
+      viewport: { width: 1100, height: 800 },
+      reducedMotion: 'reduce',
+    });
+    const errors: string[] = [];
+    page.on('pageerror', (error) => errors.push(error.message));
+    let stage = 'mount';
+    try {
+      await page.goto(`${origin}/fixtures/focus.html?${variant}`);
+      await page.waitForFunction('window.focusAudit?.ride.player');
+      const canvas = page.locator('canvas[data-jr-overlay]');
+      const native = page.getByRole('button', { name: 'Native action', exact: true });
+      if (variant === 'autofocus')
+        assert.equal(await canvas.evaluate((element) => element.matches(':focus')), true);
+      assert.equal(
+        await page.evaluate('window.focusAudit.audioStarts'),
+        0,
+        'mount and autofocus are silent',
+      );
+      if (variant === 'global') {
+        await native.focus();
+        assert.equal(
+          await capturesArrow(page.locator('#menu button')),
+          true,
+          'false retains global input',
+        );
+        continue;
+      }
+      if (variant !== 'boolean' && variant !== 'autofocus')
+        await page.getByText('Focus the vehicle to drive', { exact: true }).waitFor();
+      if (variant === 'boolean')
+        assert.equal(await page.locator('.jr-vehicle-hint').count(), 0, 'true has no focus hint');
+      await native.focus();
+      await page.keyboard.press('Space');
+      assert.equal(await page.evaluate('window.focusAudit.nativeClicks'), 1);
+      assert.equal(await capturesArrow(page.locator('#menu button')), false);
+      await page.getByRole('textbox', { name: 'Page input' }).fill('Native input still works');
+      stage = 'focus handoff';
+      const artwork = await page.locator('#artwork').innerHTML();
+      if (variant === '') {
+        const anchor = await page.evaluate<{ x: number; y: number; width: number; height: number }>(
+          'window.focusAudit.ride.getCarAnchor()',
+        );
+        await page.mouse.click(anchor.x + anchor.width / 2, anchor.y + anchor.height / 2);
+        assert.equal(
+          await canvas.evaluate((element) => element.matches(':focus')),
+          true,
+          'clicking the painted vehicle focuses driving',
+        );
+        assert.equal(
+          await page.locator('[data-jr-popover-host]').count(),
+          0,
+          'the first click focuses instead of opening settings',
+        );
+      } else await canvas.focus();
+      assert.equal(
+        await page.locator('#artwork').innerHTML(),
+        artwork,
+        'focus does not rebuild page artwork',
+      );
+      assert.equal(
+        await page.evaluate('window.focusAudit.audioStarts'),
+        0,
+        'focusing does not start audio',
+      );
+      if (variant === 'nohint') assert.equal(await page.locator('.jr-vehicle-hint').count(), 0);
+      else await page.getByText('Now you can drive', { exact: true }).waitFor();
+      assert.notEqual(
+        await canvas.evaluate((element) => getComputedStyle(element).outlineStyle),
+        'none',
+      );
+      assert.equal(await capturesArrow(canvas), true);
+      stage = 'driving';
+      await page.keyboard.down('ArrowUp');
+      await page.waitForFunction('window.focusAudit.ride.player.state.speedMps > 1');
+      assert.equal(await page.evaluate('window.focusAudit.audioStarts > 0'), variant !== 'muted');
+      await page.keyboard.press('Tab');
+      assert.equal(
+        await canvas.evaluate((element) => element.matches(':focus')),
+        false,
+        'Tab is not trapped',
+      );
+      stage = 'coasting after blur';
+      const speed = await page.evaluate<number>('window.focusAudit.ride.player.state.speedMps');
+      await page.waitForFunction(
+        `window.focusAudit.ride.player.state.speedMps < ${Math.max(0.05, speed - 0.2)}`,
+      );
+      await page.keyboard.up('ArrowUp');
+      await page.locator('#menu button').focus();
+      assert.equal(
+        await capturesArrow(page.locator('#menu button')),
+        false,
+        'host widget keys return after blur',
+      );
+      await canvas.focus();
+      await page.keyboard.press('Shift+Tab');
+      assert.equal(
+        await canvas.evaluate((element) => element.matches(':focus')),
+        false,
+        'reverse tab is not trapped',
+      );
+      await page.keyboard.press('Tab');
+      assert.equal(
+        await canvas.evaluate((element) => element.matches(':focus')),
+        true,
+        'Tab returns to driving',
+      );
+      await native.focus();
+      if (variant !== 'boolean')
+        await page.getByText('Focus the vehicle to drive', { exact: true }).waitFor();
+      assert.deepEqual(errors, []);
+    } catch (error) {
+      throw new Error(
+        `${variant || 'hint'} (${stage}): ${String(error)}; page errors: ${errors.join('; ')}`,
+        { cause: error },
+      );
+    } finally {
+      await page.close();
+    }
+  }
+
+  const page = await browser.newPage({
+    viewport: { width: 1100, height: 800 },
+    reducedMotion: 'no-preference',
+  });
+  try {
+    await page.goto(`${origin}/fixtures/focus.html`);
+    await page.waitForFunction('window.focusAudit?.ride.player?.state.speedMps > 0.2');
+    assert.equal(
+      await page.evaluate('window.focusAudit.audioStarts'),
+      0,
+      'decorative entrance is silent',
+    );
+    await page.getByRole('button', { name: 'Native action', exact: true }).focus();
+    assert.equal(
+      await capturesArrow(page.locator('#native')),
+      false,
+      'entrance does not own host keys',
+    );
+    // WebKit automation does not scroll on arrow keys even on an inert page.
+    await page.mouse.wheel(0, 240);
+    await page.waitForFunction('window.scrollY > 0');
+
+    await page.goto(`${origin}/fixtures/focus.html?autofocus&delayed`);
+    await page.waitForFunction('window.focusAudit?.ride.player');
+    await page.keyboard.down('ArrowUp');
+    await page.waitForFunction('window.focusAudit.ride.player.state.speedMps > 1', null, {
+      timeout: 1200,
+    });
+    await page.keyboard.up('ArrowUp');
+    await page.getByRole('button', { name: 'Native action', exact: true }).focus();
+    await page.waitForTimeout(1700);
+    assert.equal(
+      await page
+        .locator('canvas[data-jr-play-area]')
+        .evaluate((element) => element.matches(':focus')),
+      false,
+      'delayed entrance never reclaims focus',
+    );
+  } finally {
+    await page.close();
+  }
+  return { variants, decorativeArrival: true, nativePageNavigation: true, immediateDriving: true };
+}

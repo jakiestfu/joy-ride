@@ -5,7 +5,7 @@ import { resolve, join } from 'node:path';
 import { browserFixtureOrigin, startBrowserFixtures } from './browser-fixtures.ts';
 import { chromium, firefox, webkit } from 'playwright';
 import type { Browser, BrowserType, LaunchOptions } from 'playwright';
-import { auditOptInPlay } from './opt-in-audit.ts';
+import { auditFocusedDriving } from './focus-audit.ts';
 
 type BrowserName = 'chromium' | 'chrome' | 'firefox' | 'webkit';
 interface ShadowReport {
@@ -25,7 +25,7 @@ interface BrowserReport {
   errors?: string[];
   shadow?: ShadowReport;
   article?: ArticleReport;
-  optIn?: Awaited<ReturnType<typeof auditOptInPlay>>;
+  focus?: Awaited<ReturnType<typeof auditFocusedDriving>>;
   softwareGpu?: boolean;
   error?: string;
 }
@@ -92,7 +92,7 @@ try {
           `(${shadow.soft.leftTransitionPx}/${shadow.soft.rightTransitionPx}px)`,
       );
 
-      entry.optIn = await auditOptInPlay(browser, browserFixtureOrigin);
+      entry.focus = await auditFocusedDriving(browser, browserFixtureOrigin);
 
       let article: ArticleReport | undefined;
       if (!visualOnly) {
@@ -121,7 +121,7 @@ try {
               `fire ${article.fire.fps.toFixed(1)} FPS; ` +
               `${entry.softwareGpu ? 'software GPU' : 'hardware GPU'}; ` +
               `GPU timing ${article.fire.gpuTimingSupported}`
-            : 'visual and opt-in accessibility checks passed'),
+            : 'visual and focused driving accessibility checks passed'),
       );
     } catch (error) {
       failures++;

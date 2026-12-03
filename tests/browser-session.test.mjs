@@ -70,8 +70,8 @@ test('browser session regressions', async () => {
     querySelector() {
       return null;
     }
-    matches() {
-      return false;
+    matches(selector) {
+      return selector === ':focus' && document.activeElement === this;
     }
     closest() {
       return null;
@@ -90,8 +90,13 @@ test('browser session regressions', async () => {
     }
     setAttribute() {}
     removeAttribute() {}
+    focusCalls = 0;
     focus() {
+      this.focusCalls++;
+      if (document.activeElement === this) return;
+      document.activeElement?.dispatchEvent(new Event('blur'));
       document.activeElement = this;
+      this.dispatchEvent(new Event('focus'));
     }
     releasePointerCapture() {}
   }
@@ -218,44 +223,38 @@ test('browser session regressions', async () => {
       );
       entering.dispose();
 
-      let playStarts = 0;
-      const optIn = createSession(new HostCanvas(), {
+      const focusCanvas = new HostCanvas();
+      const focusChanges = [];
+      const focusedSession = createSession(focusCanvas, {
         overlay: true,
-        paused: true,
-        clickToStartHint: { text: 'Play' },
-        audioEnabled: false,
-        onPlayStart: () => playStarts++,
+        requireFocus: true,
+        autoFocus: true,
+        audioEnabled: true,
+        onFocusChange: (focused) => focusChanges.push(focused),
       });
-      const waitingSound = optIn.sound;
-      assert.equal(optIn.handle.hasStarted, false);
-      assert.equal(
-        window.listeners.get('keydown')?.size ?? 0,
-        0,
-        'waiting registers no driving keyboard listener',
-      );
-      assert.equal(optIn.playground.active, false, 'the ready playground stays passive');
-      optIn.handle.startAudio();
-      optIn.touchChange({ throttle: 1, steer: 0, action: false, boost: true });
-      optIn.update({ audioEnabled: true });
-      assert.equal(
-        optIn.sound,
-        waitingSound,
-        'audio preference updates do not recreate a passive engine',
-      );
-      assert.equal(sounds.get(waitingSound)?.starts ?? 0, 0, 'no audio path starts before consent');
-      optIn.handle.startPlaying();
-      assert.equal(optIn.handle.hasStarted, true);
-      assert.equal(optIn.playground.active, true);
-      assert.equal(window.listeners.get('keydown')?.size, 1);
-      assert.equal(sounds.get(waitingSound)?.starts, 1);
-      optIn.handle.startPlaying();
-      assert.equal(playStarts, 1, 'activation is idempotent');
-      assert.equal(
-        window.listeners.get('keydown')?.size,
-        1,
-        'activation never duplicates listeners',
-      );
-      optIn.dispose();
+      const focusSound = focusedSession.sound;
+      assert.equal(document.activeElement, focusCanvas, 'autofocus targets the driving canvas');
+      assert.deepEqual(focusChanges, [true]);
+      assert.equal(sounds.get(focusSound)?.starts ?? 0, 0, 'focus alone never starts sound');
+      const key = (target) => {
+        const event = new Event('keydown', { cancelable: true });
+        Object.defineProperties(event, {
+          code: { value: 'ArrowUp' },
+          composedPath: { value: () => [target, window] },
+        });
+        window.dispatchEvent(event);
+        return event;
+      };
+      assert.equal(key(focusCanvas).defaultPrevented, true, 'focused canvas accepts driving');
+      new HostElement('button').focus();
+      assert.equal(key(document.activeElement).defaultPrevented, false, 'host keys remain native');
+      assert.deepEqual(focusChanges, [true, false]);
+      focusedSession.update({ autoFocus: true, quality: 'low' });
+      assert.equal(focusCanvas.focusCalls, 1, 'updates do not reclaim focus');
+      focusedSession.handle.focus();
+      assert.equal(sounds.get(focusSound)?.starts ?? 0, 1, 'refocusing adds no audio start');
+      assert.deepEqual(focusChanges, [true, false, true]);
+      focusedSession.dispose();
       assert.equal(window.listeners.get('keydown')?.size, 0);
 
       let audioInteractions = 0;

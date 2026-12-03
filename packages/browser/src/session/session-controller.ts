@@ -39,8 +39,8 @@ export type SessionControllerPort = {
   readonly scene: () => SessionScene | null;
   readonly options: () => ReturnType<typeof normalizeSessionOptions>;
   readonly audio: () => EngineAudio | null;
-  readonly hasStarted: () => boolean;
-  startPlaying: () => void;
+  readonly hasInputFocus: () => boolean;
+  focus: () => void;
   acceptsKeyboard: (event: KeyboardEvent) => boolean;
   resetClock: () => void;
   report: (error: unknown) => void;
@@ -207,7 +207,6 @@ export class SessionController {
     return readout;
   };
   touchChange = (controls: Controls) => {
-    if (!this.runtime.hasStarted()) return;
     this.touch = controls;
     if (
       this.options.paused ||
@@ -221,147 +220,141 @@ export class SessionController {
       void this.sound?.start();
     }
   };
-  readonly handle: BrowserSessionHandle = (() => {
-    const hasStarted = () => this.runtime.hasStarted();
-    return {
-      startPlaying: () => this.runtime.startPlaying(),
-      get hasStarted() {
-        return hasStarted();
-      },
-      enterAt: this.enterAt,
-      setSlowMo: (active, options) => {
-        const slowMo = this.world?.slowMo;
-        if (!slowMo) return;
-        if (options) slowMo.configure(options);
-        slowMo.setActive(active);
-      },
-      setLighting: (options) => {
-        const renderer = this.renderer;
-        if (!renderer) return;
-        renderer.setVehicleLighting(options);
-        this.host(this.options.onLightingChange, renderer.getVehicleLighting());
-      },
-      getLighting: () => this.renderer?.getVehicleLighting() ?? normalizeVehicleLighting(),
-      toggleLight: (light) => {
-        const renderer = this.renderer;
-        if (renderer) {
-          const next = renderer.toggleVehicleLight(light);
-          this.host(this.options.onLightingChange, next);
-        }
-      },
-      startAudio: () => {
-        if (this.runtime.hasStarted() && this.options.audioEnabled) void this.sound?.start();
-      },
-      getVehicle: (id) =>
-        id ? (this.world?.getVehicle(id) ?? null) : (this.world?.focusVehicle ?? null),
-      getCarAnchor: this.carAnchor,
-      setPreset: (nextPreset) => {
-        const world = this.world;
-        if (world?.playerVehicle)
-          world.configureVehicle(world.playerVehicle.id, { preset: nextPreset });
-      },
-      getPresetId: () => this.simulation?.car.preset.id ?? null,
-      getPose: () => {
-        const sim = this.simulation,
-          renderer = this.renderer;
-        if (!sim || !renderer || sim.mode !== 'car') return null;
-        const point = renderer.documentPoint(sim.body.position);
-        return { xPx: point.x, yPx: point.y, angleRad: sim.body.angle };
-      },
-      getPathView: () => {
-        const sim = this.simulation,
-          renderer = this.renderer;
-        if (!sim || !renderer || sim.mode !== 'car') return null;
-        const point = renderer.documentPoint(sim.body.position);
-        return {
-          pose: { xPx: point.x, yPx: point.y, angleRad: sim.body.angle },
-          pixelsPerMeter: renderer.documentScale(),
-          sceneScroll: renderer.sceneScroll(),
+  readonly handle: BrowserSessionHandle = {
+    focus: () => this.runtime.focus(),
+    enterAt: this.enterAt,
+    setSlowMo: (active, options) => {
+      const slowMo = this.world?.slowMo;
+      if (!slowMo) return;
+      if (options) slowMo.configure(options);
+      slowMo.setActive(active);
+    },
+    setLighting: (options) => {
+      const renderer = this.renderer;
+      if (!renderer) return;
+      renderer.setVehicleLighting(options);
+      this.host(this.options.onLightingChange, renderer.getVehicleLighting());
+    },
+    getLighting: () => this.renderer?.getVehicleLighting() ?? normalizeVehicleLighting(),
+    toggleLight: (light) => {
+      const renderer = this.renderer;
+      if (renderer) {
+        const next = renderer.toggleVehicleLight(light);
+        this.host(this.options.onLightingChange, next);
+      }
+    },
+    startAudio: () => {
+      if (this.options.audioEnabled) void this.sound?.start();
+    },
+    getVehicle: (id) =>
+      id ? (this.world?.getVehicle(id) ?? null) : (this.world?.focusVehicle ?? null),
+    getCarAnchor: this.carAnchor,
+    setPreset: (nextPreset) => {
+      const world = this.world;
+      if (world?.playerVehicle)
+        world.configureVehicle(world.playerVehicle.id, { preset: nextPreset });
+    },
+    getPresetId: () => this.simulation?.car.preset.id ?? null,
+    getPose: () => {
+      const sim = this.simulation,
+        renderer = this.renderer;
+      if (!sim || !renderer || sim.mode !== 'car') return null;
+      const point = renderer.documentPoint(sim.body.position);
+      return { xPx: point.x, yPx: point.y, angleRad: sim.body.angle };
+    },
+    getPathView: () => {
+      const sim = this.simulation,
+        renderer = this.renderer;
+      if (!sim || !renderer || sim.mode !== 'car') return null;
+      const point = renderer.documentPoint(sim.body.position);
+      return {
+        pose: { xPx: point.x, yPx: point.y, angleRad: sim.body.angle },
+        pixelsPerMeter: renderer.documentScale(),
+        sceneScroll: renderer.sceneScroll(),
+      };
+    },
+    clearEffects: this.clearEffects,
+    getPlayground: () => this.playground,
+    reset: this.resetScene,
+    getDistance: () => this.odometer?.readout ?? emptyDistanceReadout,
+    resetDistance: this.resetDistance,
+    cycleDistanceDpi: this.cycleDistanceDpi,
+    addLiquid: (source, options) => {
+      const renderer = this.renderer;
+      if (!renderer) return false;
+      let point: Vec2;
+      const target =
+        typeof options.at === 'string' ? document.querySelector(options.at) : options.at;
+      if (!target) return false;
+      if (target instanceof Element) {
+        const bounds = target.getBoundingClientRect(),
+          offset = renderer.virtualOffset();
+        point = {
+          x: bounds.left + bounds.width / 2 + window.scrollX + offset.x,
+          y: bounds.top + bounds.height / 2 + window.scrollY + offset.y,
         };
-      },
-      clearEffects: this.clearEffects,
-      getPlayground: () => this.playground,
-      reset: this.resetScene,
-      getDistance: () => this.odometer?.readout ?? emptyDistanceReadout,
-      resetDistance: this.resetDistance,
-      cycleDistanceDpi: this.cycleDistanceDpi,
-      addLiquid: (source, options) => {
-        const renderer = this.renderer;
-        if (!renderer) return false;
-        let point: Vec2;
-        const target =
-          typeof options.at === 'string' ? document.querySelector(options.at) : options.at;
-        if (!target) return false;
-        if (target instanceof Element) {
-          const bounds = target.getBoundingClientRect(),
-            offset = renderer.virtualOffset();
-          point = {
-            x: bounds.left + bounds.width / 2 + window.scrollX + offset.x,
-            y: bounds.top + bounds.height / 2 + window.scrollY + offset.y,
-          };
-        } else point = { x: target.xPx, y: target.yPx };
-        renderer.addLiquid(source, { ...options, at: renderer.worldFromDocument(point) });
-        return true;
-      },
-      ejectLiquid: (kind = 'oil', color) => {
-        const sim = this.simulation;
-        if (sim)
-          this.renderer?.ejectLiquid(sim, liquidKind(kind), color ? liquidColor(color) : undefined);
-      },
-      resetTo: (pose) => {
-        const sim = this.simulation,
-          renderer = this.renderer;
-        if (
-          !sim ||
-          !renderer ||
-          !Number.isFinite(pose.xPx) ||
-          !Number.isFinite(pose.yPx) ||
-          (pose.angleRad !== undefined && !Number.isFinite(pose.angleRad))
-        )
-          return false;
-        this.stopArrival();
-        this.world?.resetEffects();
-        this.world?.focusVehicle?.reset();
-        this.resetFrameClock();
-        sim.body.position = renderer.worldFromDocument(v(pose.xPx, pose.yPx));
-        sim.body.angle = pose.angleRad ?? -Math.PI / 2;
-        sim.barrier = this.options.overlay && this.options.viewportWalls;
-        this.held?.clear();
-        this.sound?.setHorn(false);
-        return true;
-      },
-      parkAt: (pose) => {
-        const sim = this.simulation,
-          renderer = this.renderer;
-        if (!sim || !renderer || ![pose.xPx, pose.yPx, pose.angleRad].every(Number.isFinite))
-          return false;
-        this.stopArrival();
-        const vehicleId = this.world?.focusVehicle?.id;
-        if (vehicleId) this.playground?.zones.relocateVehicle(vehicleId);
-        sim.body.position = renderer.worldFromDocument(v(pose.xPx, pose.yPx));
-        sim.body.angle = pose.angleRad;
-        sim.body.velocity = v();
-        sim.body.spin = 0;
-        this.resetFrameClock();
-        this.touch = { throttle: 0, steer: 0, action: false, boost: false };
-        renderer.interruptFollow();
-        return true;
-      },
-      saveState: () => this.world?.saveState() ?? null,
-      restoreState: (checkpoint) => {
-        const world = this.world;
-        if (!world || checkpoint.world !== world || !checkpoint.available) return false;
-        this.stopArrival();
-        this.held?.clear();
-        this.touch = { throttle: 0, steer: 0, action: false, boost: false };
-        this.sound?.setHorn(false);
-        this.resetFrameClock();
-        world.restoreState(checkpoint);
-        this.sound?.setPreset(world.sim.car.preset);
-        return true;
-      },
-    };
-  })();
+      } else point = { x: target.xPx, y: target.yPx };
+      renderer.addLiquid(source, { ...options, at: renderer.worldFromDocument(point) });
+      return true;
+    },
+    ejectLiquid: (kind = 'oil', color) => {
+      const sim = this.simulation;
+      if (sim)
+        this.renderer?.ejectLiquid(sim, liquidKind(kind), color ? liquidColor(color) : undefined);
+    },
+    resetTo: (pose) => {
+      const sim = this.simulation,
+        renderer = this.renderer;
+      if (
+        !sim ||
+        !renderer ||
+        !Number.isFinite(pose.xPx) ||
+        !Number.isFinite(pose.yPx) ||
+        (pose.angleRad !== undefined && !Number.isFinite(pose.angleRad))
+      )
+        return false;
+      this.stopArrival();
+      this.world?.resetEffects();
+      this.world?.focusVehicle?.reset();
+      this.resetFrameClock();
+      sim.body.position = renderer.worldFromDocument(v(pose.xPx, pose.yPx));
+      sim.body.angle = pose.angleRad ?? -Math.PI / 2;
+      sim.barrier = this.options.overlay && this.options.viewportWalls;
+      this.held?.clear();
+      this.sound?.setHorn(false);
+      return true;
+    },
+    parkAt: (pose) => {
+      const sim = this.simulation,
+        renderer = this.renderer;
+      if (!sim || !renderer || ![pose.xPx, pose.yPx, pose.angleRad].every(Number.isFinite))
+        return false;
+      this.stopArrival();
+      const vehicleId = this.world?.focusVehicle?.id;
+      if (vehicleId) this.playground?.zones.relocateVehicle(vehicleId);
+      sim.body.position = renderer.worldFromDocument(v(pose.xPx, pose.yPx));
+      sim.body.angle = pose.angleRad;
+      sim.body.velocity = v();
+      sim.body.spin = 0;
+      this.resetFrameClock();
+      this.touch = { throttle: 0, steer: 0, action: false, boost: false };
+      renderer.interruptFollow();
+      return true;
+    },
+    saveState: () => this.world?.saveState() ?? null,
+    restoreState: (checkpoint) => {
+      const world = this.world;
+      if (!world || checkpoint.world !== world || !checkpoint.available) return false;
+      this.stopArrival();
+      this.held?.clear();
+      this.touch = { throttle: 0, steer: 0, action: false, boost: false };
+      this.sound?.setHorn(false);
+      this.resetFrameClock();
+      world.restoreState(checkpoint);
+      this.sound?.setPreset(world.sim.car.preset);
+      return true;
+    },
+  };
 
   private readInput = (): Controls => {
     const keys = readControls(this.held),
@@ -381,7 +374,7 @@ export class SessionController {
   };
 
   keyDown = (event: KeyboardEvent) => {
-    if (!this.runtime.hasStarted() || !this.runtime.acceptsKeyboard(event)) return;
+    if (!this.runtime.acceptsKeyboard(event)) return;
     const scene = this.runtime.scene();
     if (!scene) return;
     const { simulation: sim, world: game, collisions } = scene;
@@ -483,14 +476,14 @@ export class SessionController {
     if (event.code === 'KeyH') this.sound?.setHorn(false);
   };
 
-  private allowFollow = () => this.runtime.hasStarted() && !this.arrival;
+  private allowFollow = () => this.runtime.hasInputFocus() && !this.arrival;
   private readonly neutral: Controls = { throttle: 0, steer: 0, action: false, boost: false };
   selectInput = (step: number, manualMoved: boolean): StepInput => {
     const scene = this.runtime.scene();
     if (!scene) return { controls: this.neutral };
     const sim = scene.simulation,
       renderer = scene.world.renderer;
-    const live = this.readInput();
+    const live = this.runtime.hasInputFocus() ? this.readInput() : this.neutral;
     if (
       (this.arrival || this.pendingArrival) &&
       (live.throttle !== 0 ||
@@ -507,7 +500,7 @@ export class SessionController {
       this.stopArrival();
     const arrival = this.arrival;
     const userDriven =
-      this.runtime.hasStarted() && !manualMoved && !arrival && !this.options.automatedInput;
+      this.runtime.hasInputFocus() && !manualMoved && !arrival && !this.options.automatedInput;
     let controls = this.neutral;
     let afterSource: (() => void) | undefined;
     if (manualMoved) {
@@ -524,7 +517,7 @@ export class SessionController {
       afterSource = () => {
         if (arrival.complete) this.stopArrival('completed');
       };
-    } else if (this.runtime.hasStarted()) controls = this.options.automatedInput ?? live;
+    } else if (this.runtime.hasInputFocus()) controls = this.options.automatedInput ?? live;
     // The visual preview must phase the arrival's scripted inputs as well as
     // manual input, so it never hits page objects before the driver takes over.
     if (this.ghostPreview) controls = { ...controls, ghost: true };
@@ -567,7 +560,7 @@ export class SessionController {
   presentationInput() {
     const game = this.world,
       sim = this.simulation;
-    if (!game || !sim || sim.paused || !this.runtime.hasStarted()) return this.neutral;
+    if (!game || !sim || sim.paused || !this.runtime.hasInputFocus()) return this.neutral;
     return this.arrival || this.options.automatedInput ? sim.lastInput : this.readInput();
   }
   dispose() {

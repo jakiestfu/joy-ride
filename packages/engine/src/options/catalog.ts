@@ -24,10 +24,10 @@ export const defaultVehicleHint: Required<VehicleHintOptions> = Object.freeze({
   text: '↑  ←  ↓  →',
   dismiss: 'move',
 });
-export const defaultClickToStartHint: Required<VehicleHintOptions> = Object.freeze({
+export const defaultFocusHint: Required<VehicleHintOptions> = Object.freeze({
   ...defaultVehicleHint,
   showAfter: 0,
-  text: 'Click the vehicle to play',
+  text: 'Click or Tab to the vehicle to drive',
   dismiss: 'click',
 });
 export type OptionCategory = keyof typeof optionDefinitions;
@@ -254,16 +254,22 @@ export const optionDefinitions = {
       description: 'Show quick controls when hovering over the vehicle.',
       visitor: false,
     }),
-    clickToStartHint: {
+    requireFocus: {
       storage: 'field',
-      default: false as false | VehicleHintOptions,
+      default: false as boolean | VehicleHintOptions,
       control: 'hint',
-      label: 'Opt-in play',
+      label: 'Require focus',
       description:
-        'Show a start hint and wait for explicit activation before replacing page objects, enabling sound, or capturing driving keys. The entrance can still play.',
+        'Drive only while focused. Use true without a hint, or a hint object to show guidance while unfocused.',
       visitor: false,
-      valid: validHint,
-    } satisfies Definition<false | VehicleHintOptions, 'field'>,
+      valid: (value) => typeof value === 'boolean' || validHint(value),
+    } satisfies Definition<boolean | VehicleHintOptions, 'field'>,
+    autoFocus: toggle('field', false, {
+      label: 'Autofocus',
+      description:
+        'Focus the driving area once on mount without scrolling. Later updates do not reclaim focus.',
+      visitor: false,
+    }),
     hint: {
       storage: 'field',
       default: false as false | VehicleHintOptions,

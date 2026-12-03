@@ -112,7 +112,7 @@ export { resolveCoreOptions, visitorSettingsPatch } from '../options/runtime-opt
 export {
   dialogTabs,
   defaultVehicleHint,
-  defaultClickToStartHint,
+  defaultFocusHint,
   vehicleHintPlacements,
   vehicleHintDismissModes,
 } from '../options/catalog';

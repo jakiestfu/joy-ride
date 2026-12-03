@@ -118,7 +118,7 @@ export const DocumentationChapterContent = memo(function DocumentationChapterCon
             compact
             maxHeight={320}
             propertyLinks={
-              /\b(?:hint|clickToStartHint):\s*\{/.test(props.children)
+              /\b(?:hint|requireFocus):\s*\{/.test(props.children)
                 ? hintPropertyLinks
                 : optionPropertyLinks
             }

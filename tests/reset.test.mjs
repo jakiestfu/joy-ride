@@ -70,8 +70,8 @@ test('reset regressions', async () => {
       scene: () => scene,
       options: () => ({ paused: false }),
       audio: () => null,
-      hasStarted: () => true,
-      startPlaying: () => {},
+      hasInputFocus: () => true,
+      focus: () => {},
       acceptsKeyboard: () => true,
     });
     const cleanKey = new Event('keydown', { cancelable: true });

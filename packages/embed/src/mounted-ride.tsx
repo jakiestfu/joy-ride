@@ -91,7 +91,6 @@ export const createMountedRide = (
     let arrivalAbort: AbortController | undefined;
     resources.own(() => arrivalAbort?.abort());
     let hintActive = false;
-    let playStarted = !options.game?.clickToStartHint;
     let hasInteracted = false;
     let stopFollowingArrival = () => {};
     resources.own(() => stopFollowingArrival());
@@ -166,13 +165,15 @@ export const createMountedRide = (
             paused={!!popover.anchor}
             onLightingChange={(lighting) => runtime.applySettings({ lighting })}
             onAudioInteraction={runtime.onAudioInteraction}
-            onPlayStart={() => {
-              playStarted = true;
-              hintActive = true;
-              render();
-            }}
             onDriveInput={() => {
               stopFollowingArrival();
+              if (!hasInteracted) {
+                arrivalAbort?.abort();
+                if (arrivalWorld) {
+                  arrivalWorld.sim.paused = false;
+                  arrivalWorld.renderer.setVehicleArrivalOpacity(1);
+                }
+              }
               let changed = !hasInteracted;
               hasInteracted = true;
               if (hintActive) {
@@ -206,7 +207,7 @@ export const createMountedRide = (
           />
           <VehicleHint
             hint={presentation.settings.hint}
-            active={playStarted && hintActive && !presentation.settings.clickToStartHint}
+            active={hintActive && !presentation.settings.requireFocus}
             getAnchor={() => driveRef.current?.getCarAnchor() ?? null}
             overlayRoot={shadow ?? undefined}
           />
@@ -240,11 +241,7 @@ export const createMountedRide = (
                 onChange={(changes) => runtime.applySettings(changes)}
                 onClose={() => {
                   runtime.updateUi({ popoverAnchor: null });
-                  if (
-                    runtime.presentation().settings.clickToStartHint &&
-                    driveRef.current?.hasStarted
-                  )
-                    driveRef.current.startPlaying();
+                  if (runtime.presentation().settings.requireFocus) driveRef.current?.focus();
                 }}
                 onReset={() => driveRef.current?.reset()}
                 onQuit={() => queueMicrotask(() => controller.dispose())}

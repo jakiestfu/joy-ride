@@ -43,7 +43,7 @@ export const sessionOptionPolicy = {
   onAudioInteraction: { phase: 'live' },
   onDriveInput: { phase: 'live' },
   onStartRequest: { phase: 'live' },
-  onPlayStart: { phase: 'live' },
+  onFocusChange: { phase: 'live' },
   onCarClick: { phase: 'live' },
 } as const satisfies {
   [Key in keyof BrowserSessionOptions]-?: FieldPolicy<BrowserSessionOptions[Key]>;

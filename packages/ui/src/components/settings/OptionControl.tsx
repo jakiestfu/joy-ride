@@ -1,6 +1,6 @@
 import {
   defaultVehicleHint,
-  defaultClickToStartHint,
+  defaultFocusHint,
   vehicleHintPlacements,
   vehicleHintDismissModes,
   type OptionEntry,
@@ -90,22 +90,31 @@ export function OptionControl({
     );
   }
   if (entry.control === 'hint') {
-    const hint = value as false | VehicleHintOptions;
-    const defaults =
-      entry.key === 'clickToStartHint' ? defaultClickToStartHint : defaultVehicleHint;
-    const change = (patch: VehicleHintOptions) => onChange({ ...(hint || {}), ...patch });
+    const hint = value as boolean | VehicleHintOptions;
+    const defaults = entry.key === 'requireFocus' ? defaultFocusHint : defaultVehicleHint;
+    const change = (patch: VehicleHintOptions) =>
+      onChange({ ...(typeof hint === 'object' ? hint : {}), ...patch });
     return (
       <fieldset id={id} aria-label={entry.label} className="w-full space-y-3">
         <label className="flex items-center gap-2">
           <Switch
             checked={hint !== false}
-            onCheckedChange={(checked) => onChange(checked ? {} : false)}
+            onCheckedChange={(checked) =>
+              onChange(checked ? (entry.key === 'requireFocus' ? true : {}) : false)
+            }
           />
-          {entry.key === 'clickToStartHint'
-            ? 'Require explicit play activation'
-            : 'Show after arrival'}
+          {entry.key === 'requireFocus' ? 'Require focus to drive' : 'Show after arrival'}
         </label>
-        {hint !== false && (
+        {entry.key === 'requireFocus' && hint !== false && (
+          <label className="flex items-center gap-2">
+            <Switch
+              checked={typeof hint === 'object'}
+              onCheckedChange={(checked) => onChange(checked ? {} : true)}
+            />
+            Show focus hint
+          </label>
+        )}
+        {typeof hint === 'object' && (
           <div className="grid grid-cols-2 gap-3">
             <label className="grid gap-1">
               Text
@@ -136,7 +145,7 @@ export function OptionControl({
                 ))}
               </select>
             </label>
-            {entry.key !== 'clickToStartHint' && (
+            {entry.key !== 'requireFocus' && (
               <label className="grid gap-1">
                 Dismiss on
                 <select

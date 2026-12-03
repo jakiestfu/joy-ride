@@ -5,7 +5,7 @@ import {
   type BrowserState,
 } from '@joy-ride/browser';
 import { sessionOptionDefaults } from '@joy-ride/browser/session-options';
-import { defaultClickToStartHint } from '@joy-ride/engine/playground';
+import { defaultFocusHint } from '@joy-ride/engine/playground';
 import { VehicleHint } from '../overlays/VehicleHint';
 import { overlayZIndex } from '@joy-ride/engine/rendering';
 import {
@@ -47,11 +47,11 @@ export const createJoyRide = (
 ) => {
   const JoyRide = (props: JoyRideProps) => {
     const options = props;
-    const [hasStarted, setHasStarted] = useState(!props.clickToStartHint);
+    const [focused, setFocused] = useState(false);
     const [hintDismissed, setHintDismissed] = useState(false);
     const runtimeOptions = {
       ...browserOptions(props),
-      ...(props.clickToStartHint
+      ...(props.requireFocus
         ? {
             onDriveInput: () => {
               if (props.hint && (props.hint.dismiss ?? 'move') === 'move') setHintDismissed(true);
@@ -65,10 +65,10 @@ export const createJoyRide = (
             },
           }
         : {}),
-      onPlayStart: () => {
-        setHasStarted(true);
-        setHintDismissed(false);
-        props.onPlayStart?.();
+      onFocusChange: (next: boolean) => {
+        setFocused(next);
+        if (next) setHintDismissed(false);
+        props.onFocusChange?.(next);
       },
     };
     const {
@@ -100,14 +100,16 @@ export const createJoyRide = (
     useLayoutEffect(() => {
       session.current?.update(runtimeOptions);
     });
-    const displayedHint = hasStarted
-      ? options.hint
-      : options.clickToStartHint && { ...defaultClickToStartHint, ...options.clickToStartHint };
-    const startHint = options.clickToStartHint && displayedHint && (
+    const focusHint =
+      typeof options.requireFocus === 'object'
+        ? { ...defaultFocusHint, ...options.requireFocus }
+        : false;
+    const displayedHint = focused ? options.hint : focusHint;
+    const hint = options.requireFocus && displayedHint && (
       <VehicleHint
-        key={hasStarted ? 'playing' : 'waiting'}
+        key={focused ? 'focused' : 'unfocused'}
         hint={displayedHint}
-        active={!hasStarted || !hintDismissed}
+        active={!focused || !hintDismissed}
         getAnchor={() => {
           if (overlay) return session.current?.handle.getCarAnchor() ?? null;
           const rect = canvas.current?.getBoundingClientRect();
@@ -120,10 +122,10 @@ export const createJoyRide = (
               }
             : null;
         }}
-        onActivate={hasStarted ? undefined : () => session.current?.handle.startPlaying()}
         overlayRoot={overlayRoot}
       />
     );
+    const focusable = !!options.requireFocus || !!options.autoFocus;
     const content = (
       <canvas
         ref={canvas}
@@ -136,22 +138,14 @@ export const createJoyRide = (
           touchAction: 'none',
           ...style,
           ...(overlay
-            ? {
-                position: 'absolute',
-                zIndex: overlayZIndex('world'),
-                pointerEvents: 'none',
-              }
+            ? { position: 'absolute', zIndex: overlayZIndex('world'), pointerEvents: 'none' }
             : {}),
         }}
-        onClick={() => {
-          if (!overlay && !hasStarted && options.clickToStartHint)
-            session.current?.handle.startPlaying();
-        }}
         data-jr-overlay={overlay ? '' : undefined}
-        data-jr-play-area={options.clickToStartHint ? '' : undefined}
-        tabIndex={overlay && !(hasStarted && options.clickToStartHint) ? -1 : 0}
+        data-jr-play-area={focusable ? '' : undefined}
+        tabIndex={overlay && !focusable ? -1 : 0}
         aria-label={
-          options.clickToStartHint
+          focusable
             ? 'Joy Ride driving area. Use arrow keys or WASD to drive. Tab returns to the page.'
             : 'Joy Ride vehicle simulation'
         }
@@ -162,19 +156,19 @@ export const createJoyRide = (
         {createPortal(
           <>
             {content}
-            {hasStarted && showTouchControls && !paused && (mode ?? initialMode) === 'car' && (
+            {showTouchControls && !paused && (mode ?? initialMode) === 'car' && (
               <TouchControls onChange={(controls) => session.current?.touchChange(controls)} />
             )}
           </>,
           overlayRoot ?? document.body,
         )}
         {presentation.toolbar}
-        {startHint}
+        {hint}
       </>
     ) : (
       <>
         {content}
-        {startHint}
+        {hint}
       </>
     );
   };

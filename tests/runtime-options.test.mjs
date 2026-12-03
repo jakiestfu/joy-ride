@@ -7,6 +7,14 @@ test('runtime options regressions', async () => {
     const { invokeHost } = await import('../packages/engine/src/game/host-callbacks.ts');
     const baseline = structuredClone(defaultDriveSettings);
     assert.equal(baseline.hint, false, 'the vehicle hint is opt-in');
+    assert.equal(baseline.requireFocus, false);
+    assert.equal(baseline.autoFocus, false);
+    for (const requireFocus of [false, true, { text: 'Focus to drive' }]) {
+      assert.deepEqual(
+        updateRuntimeOptions(baseline, { game: { requireFocus } }).requireFocus,
+        requireFocus,
+      );
+    }
     const patch = {
       game: {
         masterVolume: 0.25,
@@ -64,6 +72,10 @@ test('runtime options regressions', async () => {
     );
     for (const invalid of [
       { unknown: true },
+      { game: { requireFocus: 'yes' } },
+      { game: { requireFocus: { mystery: true } } },
+      { game: { autoFocus: 'yes' } },
+      { game: { clickToStartHint: {} } },
       { audio: { unexpected: false } },
       { game: { masterVolume: NaN } },
       { game: { masterVolume: 2 } },

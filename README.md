@@ -127,6 +127,7 @@ level, so the root import does not require them.
 
 - [Page objects](packages/ui/src/documentation/api.md#page-objects): make elements breakable, movable, crushable, or paintable.
 - [Objectives](packages/ui/src/documentation/api.md#objectives): collect pickups, crush or break targets, ignite objects, and reach a score.
+- [Accessibility](packages/ui/src/documentation/api.md#accessibility): focus-scoped driving, autofocus, and embedding guidance.
 - [Settings](packages/ui/src/documentation/api.md#settings): configure sound, tools, lighting, and the vehicle hint.
 - [Script options](packages/ui/src/documentation/api.md#script-tag-options): choose an arrival target, apply presets, or handle page navigation.
 - [Advanced integrations](packages/ui/src/documentation/api.md#advanced-integrations): use your own interface or canvas.
