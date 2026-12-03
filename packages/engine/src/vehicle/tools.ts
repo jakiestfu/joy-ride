@@ -28,7 +28,7 @@ export const vehicleTools: readonly VehicleToolDefinition[] = [
   },
   {
     id: 'eject',
-    label: 'Liquid',
+    label: 'Oil slick',
     keys: ['1'],
     description: 'Pour while held',
   },
