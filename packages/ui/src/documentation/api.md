@@ -415,7 +415,7 @@ Holding Shift starts one boost burst, capped at the boost recording's duration (
 
 ### Slot assignments
 
-Slots are numbered 1–9. The default assignments are oil slick, machine gun, flamethrower, rocket, and ghost in slots 1–5. Slots 6–9 are unassigned. `false` disables an assignment. Available assignments keep their authored order, but their keyboard and `useSlot` numbers close gaps when a slot or tool is disabled. A key already held when assignments change must be released before it can activate its new tool. `handle.state.slots` retains the authored assignments.
+Slots are numbered 1–9. The default assignments are **Oil slick**, **Machine guns**, **Flamethrower**, **Roof rockets**, and **Ghost mode** in slots 1–5. Slots 6–9 are unassigned. `false` disables an assignment. Available assignments keep their authored order, but their keyboard and `useSlot` numbers close gaps when a slot or tool is disabled. A key already held when assignments change must be released before it can activate its new tool. `handle.state.slots` retains the authored assignments.
 
 ```ts
 ride.player?.update({
@@ -1077,7 +1077,7 @@ const ride = JoyRide.mount(
 
 The preset keeps Vehicle and Controls visible, hides Settings, branding, and vehicle names, and disables vehicle destruction, tools, deformation, and sparks. Driving and slow motion remain available. It returns mount options; your `game` and `dialog` values override its defaults.
 
-Use `dialog.vehicleTabs` to choose dialog tabs: `vehicle`, `objects`, `weapons`, `controls`, `settings`, `embed`, and `documentation`. The Tools tab uses `weapons`; Settings uses `settings`. `dialog.showGameSettings: false` hides Settings even when it is listed.
+Use `dialog.vehicleTabs` to choose dialog tabs: `vehicle`, `objects`, `weapons`, `controls`, `settings`, `embed`, and `documentation`. The Tools tab uses `weapons`; Install uses `embed`; Settings uses `settings`. Install opens JavaScript first, followed by HTML, React, and Bookmarklet. `dialog.showGameSettings: false` hides Settings even when it is listed.
 
 ## Accessibility
 
@@ -1127,7 +1127,19 @@ The smaller details: keyboard controls, lights, sound, slow motion, and the hint
 
 ### Keyboard controls
 
-These are the default bindings. Number keys 1–9 activate assigned tools. `JoyRide.keyboardControls` supplies the labels and physical key codes for host-owned controls help.
+Number keys 1–9 activate assigned tools. The default tool shortcuts are:
+
+| Key   | Tool         | While held                    |
+| ----- | ------------ | ----------------------------- |
+| **1** | Oil slick    | Pour oil behind the vehicle.  |
+| **2** | Machine guns | Fire at breakable objects.    |
+| **3** | Flamethrower | Ignite burnable objects.      |
+| **4** | Roof rockets | Launch rockets repeatedly.    |
+| **5** | Ghost mode   | Pass through solid obstacles. |
+
+Oil slick uses `action: 'eject'` with `liquid: 'oil'`. Assign another liquid to pour that recipe instead. See [Slot assignments](#jr-doc-slot-assignments) for configuration. **Shift** activates Boost independently of numbered tools; each press starts one short burst.
+
+`JoyRide.keyboardControls` supplies key labels and physical key codes. `JoyRide.availableVehicleTools()` supplies tool names and their current number keys for host-owned controls help.
 
 ### Lights and sound
 

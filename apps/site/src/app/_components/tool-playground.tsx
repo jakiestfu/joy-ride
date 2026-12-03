@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { numberedVehicleSlots, vehicleTools } from '@joy-ride/engine/input';
 import { CodeBlock } from '@joy-ride/ui/code-block';
 import { Button } from '@joy-ride/ui/controls';
 import { ArrowUpRightIcon } from '@phosphor-icons/react';
@@ -10,43 +11,49 @@ import {
   type HomeContentProps,
 } from './shared';
 
-const tools = [
-  {
-    key: 2,
-    action: 'machineGun',
-    name: 'Machine gun',
+const examples = {
+  eject: {
+    description: 'Leave a slippery trail behind the car.',
+    target: 'liquid',
+    targetName: 'the liquid playground',
+  },
+  machineGun: {
     description: 'Chip away at breakable objects.',
     target: 'breakable',
     targetName: 'breakable text',
   },
-  {
-    key: 3,
-    action: 'flamethrower',
-    name: 'Flamethrower',
+  flamethrower: {
     description: 'Ignite burnable elements.',
     target: 'fire-text',
     targetName: 'the fire words',
   },
-  {
-    key: 4,
-    action: 'rocket',
-    name: 'Rockets',
+  rocket: {
     description: 'Break objects with a blast.',
     target: 'fire-chain',
     targetName: 'the chain reaction',
   },
-  {
-    key: 5,
-    action: 'ghost',
-    name: 'Ghost',
+  ghost: {
     description: 'Pass through solid obstacles.',
     target: 'solid',
     targetName: 'the wall',
   },
-] as const;
+} as const;
+
+const tools = numberedVehicleSlots().flatMap(({ number, slot }) =>
+  slot.action === 'boost'
+    ? []
+    : [
+        {
+          ...examples[slot.action],
+          key: number,
+          slot,
+          name: vehicleTools.find((tool) => tool.id === slot.action)!.label,
+        },
+      ],
+);
 
 export function ToolPlayground({ props }: { props: HomeContentProps }) {
-  const [selectedKey, setSelectedKey] = useState<number>(2);
+  const [selectedKey, setSelectedKey] = useState<number>(tools[0].key);
   const selected = tools.find((tool) => tool.key === selectedKey)!;
   const targetId = `example-${selected.target}`;
   const tryTool = () => {
@@ -55,6 +62,7 @@ export function ToolPlayground({ props }: { props: HomeContentProps }) {
       example?.querySelector<HTMLElement>('.home-fire-chain-entry') ??
       example?.querySelector<HTMLElement>('.home-object-entry');
     if (!entry) return;
+    if (selected.slot.action === 'eject') props.onEmitterChange('oil');
     example!.scrollIntoView({
       behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches
         ? 'instant'
@@ -66,7 +74,7 @@ export function ToolPlayground({ props }: { props: HomeContentProps }) {
   return (
     <section id="tools" className={sectionClassName} aria-labelledby="tools-heading">
       <SectionHeading id="tools-heading" number="03" title="Tools">
-        Choose a tool to jump to a target, then hold its number key. Aim by steering the car.
+        Choose a tool, try it in a live example, then hold its number key. Steer to aim.
       </SectionHeading>
       <div
         className="grid grid-cols-[minmax(0,_1.05fr)_minmax(0,_0.95fr)] [gap:clamp(24px,_4vw,_48px)] items-start max-[760px]:grid-cols-[minmax(0,_1fr)] max-[760px]:gap-[26px]"
@@ -77,10 +85,13 @@ export function ToolPlayground({ props }: { props: HomeContentProps }) {
             <button
               type="button"
               key={tool.key}
-              className="flex items-start gap-3 py-[18px] px-[14px] min-w-0 text-left text-foreground bg-card border border-border rounded-[10px] cursor-pointer hover:border-muted-foreground focus-visible:[outline:2px_solid_var(--primary)] focus-visible:[outline-offset:3px] [&[aria-pressed=true]]:border-primary [&[aria-pressed=true]_.home-key]:bg-primary [&[aria-pressed=true]_.home-key]:text-primary-foreground [&[aria-pressed=true]_.home-key]:border-[transparent] [&[aria-pressed=true]_.home-key]:shadow-none [&>span>span]:text-[11px] [&>span>span]:leading-[1.5] [&>span>span]:text-muted-foreground max-[760px]:py-[14px] max-[760px]:px-[10px] max-[760px]:gap-[9px]"
+              className="last:col-span-2 flex items-start gap-3 py-[18px] px-[14px] min-w-0 text-left text-foreground bg-card border border-border rounded-[10px] cursor-pointer hover:border-muted-foreground focus-visible:[outline:2px_solid_var(--primary)] focus-visible:[outline-offset:3px] [&[aria-pressed=true]]:border-primary [&[aria-pressed=true]_.home-key]:bg-primary [&[aria-pressed=true]_.home-key]:text-primary-foreground [&[aria-pressed=true]_.home-key]:border-[transparent] [&[aria-pressed=true]_.home-key]:shadow-none [&>span>span]:text-[11px] [&>span>span]:leading-[1.5] [&>span>span]:text-muted-foreground max-[760px]:py-[14px] max-[760px]:px-[10px] max-[760px]:gap-[9px]"
               aria-pressed={selectedKey === tool.key}
               aria-controls="home-tool-config"
-              onClick={() => setSelectedKey(tool.key)}
+              onClick={() => {
+                setSelectedKey(tool.key);
+                if (tool.slot.action === 'eject') props.onEmitterChange('oil');
+              }}
             >
               <Key>{tool.key}</Key>
               <span className="grid gap-[6px]">
@@ -108,7 +119,7 @@ export function ToolPlayground({ props }: { props: HomeContentProps }) {
               language="javascript"
               compact
               wrap
-              code={`await ride.ready;\nride.player.update({\n  slots: {\n    ${selected.key}: { action: '${selected.action}', activation: 'hold' },\n  },\n});`}
+              code={`await ride.ready;\nride.player.update(${JSON.stringify({ slots: { [selected.key]: selected.slot } }, null, 2)});`}
             />
           </CodeDisclosure>
         </div>
@@ -117,9 +128,6 @@ export function ToolPlayground({ props }: { props: HomeContentProps }) {
         className="flex flex-wrap [gap:18px_28px] mt-[26px] pt-[18px] border-t border-border [&_a:hover]:text-foreground [&_a:hover]:underline [&_a:hover]:[text-underline-offset:4px]"
         data-jr-ui=""
       >
-        <a href="#liquids" className="flex items-center gap-2 text-xs text-muted-foreground">
-          <Key>1</Key> Eject a liquid
-        </a>
         <a
           href="#example-engine-audio"
           className="flex items-center gap-2 text-xs text-muted-foreground"

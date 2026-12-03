@@ -22,7 +22,7 @@ export function LiquidPlayground({ props }: { props: HomeContentProps }) {
   return (
     <section id="liquids" className={sectionClassName} aria-labelledby="liquids-heading">
       <SectionHeading id="liquids-heading" number="05" title="Liquids">
-        Spill oil, splash water, or mix paint with your tires. Pick a liquid, eject it, and drive
+        Spill oil, splash water, or mix paint with your tires. Pick a liquid, pour it, and drive
         back through the trail.
       </SectionHeading>
       <div
@@ -64,7 +64,10 @@ export function LiquidPlayground({ props }: { props: HomeContentProps }) {
             />
           </CodeDisclosure>
         </div>
-        <div className="home-object-demo [&_.home-object-demo-hint]:flex [&_.home-object-demo-hint]:items-center [&_.home-object-demo-hint]:gap-3 [&_.home-object-demo-hint]:flex-wrap relative min-w-0 border border-border rounded-[12px] [background:color-mix(in_srgb,_var(--muted)_38%,_var(--background))] overflow-visible">
+        <div
+          id="example-liquid"
+          className="home-object-demo [&_.home-object-demo-hint]:flex [&_.home-object-demo-hint]:items-center [&_.home-object-demo-hint]:gap-3 [&_.home-object-demo-hint]:flex-wrap relative min-w-0 border border-border rounded-[12px] [background:color-mix(in_srgb,_var(--muted)_38%,_var(--background))] overflow-visible"
+        >
           <div
             className="flex items-center justify-between gap-3 py-[14px] px-[18px]"
             data-jr-ui=""
@@ -89,7 +92,9 @@ export function LiquidPlayground({ props }: { props: HomeContentProps }) {
               data-jr-ui=""
             >
               <Key>1</Key>
-              <strong className="text-xl tracking-[-0.025em]">Hold to eject {label}</strong>
+              <strong className="text-xl tracking-[-0.025em]">
+                Hold to pour {label.toLowerCase()}
+              </strong>
               <span className="text-[13px] leading-[1.6] text-muted-foreground">
                 Drive back through the trail to coat your tires.
               </span>
@@ -97,7 +102,7 @@ export function LiquidPlayground({ props }: { props: HomeContentProps }) {
           </SiteTexture>
           <div className={demoHintClassName} data-jr-ui="">
             <Button variant="secondary" size="sm" onClick={props.onEjectLiquid}>
-              Eject {label} now
+              Pour {label.toLowerCase()} now
             </Button>
             <span>Hold 1 while driving to leave a trail.</span>
           </div>
