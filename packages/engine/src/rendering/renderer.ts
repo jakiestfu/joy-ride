@@ -105,6 +105,9 @@ export class Renderer {
   vehicleImageLoadState(preset: Simulation['car']['preset']): 'ready' | 'loading' | 'failed' {
     return this.vehicles.imageLoadState(preset);
   }
+  loadVehicleImage(preset: Simulation['car']['preset'], signal: AbortSignal) {
+    return this.vehicles.loadImage(preset, signal);
+  }
   carVisualOffset(sim: Simulation) {
     return this.vehicles.carVisualOffset(sim);
   }
@@ -1824,6 +1827,13 @@ export class Renderer {
     companions: readonly VehicleEntity[] = [],
   ) {
     const sim = vehicle.sim;
+    const primaryVisible =
+      this.primaryVehicleVisible &&
+      (sim.mode !== 'car' || this.vehicleImageLoadState(sim.car.preset) === 'ready');
+    companions = companions.filter(
+      (other) =>
+        other.sim.mode !== 'car' || this.vehicleImageLoadState(other.sim.car.preset) === 'ready',
+    );
     const started = performance.now();
     this.resize();
     let effectsAlpha = effectResetAlpha(this.effectsFadeStartedAt, time);
@@ -1857,7 +1867,7 @@ export class Renderer {
     });
     const { scroll, darkSurface } = this.drawGroundLayers(c, vehicle, companions, effectsAlpha);
     const lightInputs = new Map(
-      (this.primaryVehicleVisible ? [vehicle, ...companions] : companions)
+      (primaryVisible ? [vehicle, ...companions] : companions)
         .filter(
           (other) =>
             other.sim.mode === 'car' && other.sim.car.explodedAt === null && !other.isGhost,
@@ -1890,7 +1900,7 @@ export class Renderer {
       c.restore();
     }
     // Contact shadows belong on the ground, beneath local light spill and airborne smoke.
-    for (const other of this.primaryVehicleVisible ? [vehicle, ...companions] : companions) {
+    for (const other of primaryVisible ? [vehicle, ...companions] : companions) {
       if (other.sim.mode !== 'car' || other.sim.car.explodedAt !== null || other.isGhost) continue;
       if (other === vehicle && this.primaryVehicleOpacity <= 0) continue;
       c.save();
@@ -1931,7 +1941,7 @@ export class Renderer {
       this.volumetrics.drawGhost(c, this.flameView(), darkSurface, smokeLights);
       c.restore();
     }
-    if (this.primaryVehicleVisible && sim.mode === 'car') {
+    if (primaryVisible && sim.mode === 'car') {
       c.save();
       c.globalAlpha *= this.primaryVehicleOpacity;
       this.drawVehicleAndWeapons(vehicle, effectsAlpha, lightInputs.get(vehicle));
@@ -1953,9 +1963,8 @@ export class Renderer {
         });
       }
     }
-    if (this.primaryVehicleVisible && sim.mode === 'ship')
-      this.vehicles.ship(this.ctx, sim.body, sim);
-    if (this.primaryVehicleVisible && sim.mode === 'brick') this.vehicles.brick(this.ctx, sim.body);
+    if (primaryVisible && sim.mode === 'ship') this.vehicles.ship(this.ctx, sim.body, sim);
+    if (primaryVisible && sim.mode === 'brick') this.vehicles.brick(this.ctx, sim.body);
     for (const companion of companions) {
       const other = companion.sim;
       if (other.mode !== 'car') continue;
@@ -2048,7 +2057,7 @@ export class Renderer {
     this.objectGlint?.draw(c, this.view.width, this.view.height, this.darkSurface());
     this.vehicles.drawVehicleMarkers(
       this.ctx,
-      this.primaryVehicleVisible ? [vehicle, ...companions] : companions,
+      primaryVisible ? [vehicle, ...companions] : companions,
       this.showVehicleMarkers,
     );
     this.surface.presentLockedCamera();
@@ -2056,7 +2065,7 @@ export class Renderer {
       [vehicle, ...companions]
         .filter(
           (candidate) =>
-            (candidate !== vehicle || this.primaryVehicleVisible) &&
+            (candidate !== vehicle || primaryVisible) &&
             candidate.sim.mode === 'car' &&
             !candidate.isGhost &&
             candidate.sim.car.explodedAt === null,
@@ -2076,7 +2085,7 @@ export class Renderer {
       (context) => {
         for (const candidate of [vehicle, ...companions]) {
           if (
-            (candidate === vehicle && !this.primaryVehicleVisible) ||
+            (candidate === vehicle && !primaryVisible) ||
             candidate.sim.mode !== 'car' ||
             candidate.isGhost ||
             candidate.sim.car.explodedAt !== null

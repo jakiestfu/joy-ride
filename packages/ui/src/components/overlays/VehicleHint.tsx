@@ -85,7 +85,7 @@ export function VehicleHint({
       aria-label={hint.text ?? 'Use the arrow keys to drive'}
       style={{ ...position, zIndex: overlayZIndex('controls') } as CSSProperties}
     >
-      {hint.text ?? defaultVehicleHint.text}
+      <span className="jr-vehicle-hint-text">{hint.text ?? defaultVehicleHint.text}</span>
     </p>,
     overlayRoot ?? document.body,
   );

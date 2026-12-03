@@ -23,16 +23,18 @@
 @source "./textarea.tsx";
 @custom-variant dark (&:is(.dark *));
 
-[data-jr-play-area]:focus-visible {
-  outline: 2px solid var(--foreground, #737373) !important;
-  outline-offset: -4px;
-}
 .jr-vehicle-hint {
   position: absolute;
   width: max-content;
   max-width: min(440px, calc(100vw - 48px));
   margin: 0;
+  padding: 5px 10px;
+  border-radius: 7px;
+  background-color: transparent;
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
   color: var(--muted-foreground, #737373);
+  text-shadow: none;
   font: 400 13px/1.4 "Inter Variable", sans-serif;
   letter-spacing: 0.01em;
   text-align: center;
@@ -42,35 +44,41 @@
   transition: opacity 350ms ease;
   transform: translate(-50%, 0);
 }
+.jr-vehicle-hint-text {
+  display: inline-block;
+}
 .jr-vehicle-hint[data-placement="top"] { transform: translate(-50%, -100%); }
 .jr-vehicle-hint[data-placement="left"] { transform: translate(-100%, -50%); }
 .jr-vehicle-hint[data-placement="right"] { transform: translate(0, -50%); }
 .jr-vehicle-hint[data-visible] { opacity: 1; }
 @supports (background-clip: text) or (-webkit-background-clip: text) {
-  .jr-vehicle-hint {
-    background-image: linear-gradient(
-      110deg,
-      var(--muted-foreground, #737373) 38%,
-      color-mix(in srgb, var(--muted-foreground, #737373) 60%, var(--foreground, #222)) 50%,
-      var(--muted-foreground, #737373) 62%
-    );
-    background-size: 240% 100%;
-    background-position: 100% 0;
+  .jr-vehicle-hint-text {
+    background-image:
+      linear-gradient(
+        110deg,
+        transparent 38%,
+        color-mix(in srgb, var(--muted-foreground, #737373) 60%, var(--foreground, #222)) 50%,
+        transparent 62%
+      ),
+      linear-gradient(var(--muted-foreground, #737373), var(--muted-foreground, #737373));
+    background-size: 200% 100%, 100% 100%;
+    background-position: 150% 0, 0 0;
+    background-repeat: no-repeat;
     background-clip: text;
     -webkit-background-clip: text;
     color: transparent;
   }
-  .jr-vehicle-hint[data-visible] {
-    animation: jr-vehicle-hint-shimmer 3.2s ease-in-out infinite;
+  .jr-vehicle-hint[data-visible] .jr-vehicle-hint-text {
+    animation: jr-vehicle-hint-shimmer 2.4s linear infinite;
   }
 }
 @keyframes jr-vehicle-hint-shimmer {
-  0%, 20% { background-position: 100% 0; }
-  75%, 100% { background-position: -100% 0; }
+  from { background-position: 150% 0, 0 0; }
+  to { background-position: -50% 0, 0 0; }
 }
 @media (prefers-reduced-motion: reduce) {
   .jr-vehicle-hint { transition: none; }
-  .jr-vehicle-hint[data-visible] { animation: none; }
+  .jr-vehicle-hint[data-visible] .jr-vehicle-hint-text { animation: none; }
 }
 @theme inline {
   --font-heading: var(--font-sans);

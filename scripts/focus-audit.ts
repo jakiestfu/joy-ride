@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import type { Browser, Locator } from 'playwright';
+import { auditHintShimmer } from './hint-shimmer-audit.ts';
 
 const capturesArrow = (target: Locator) =>
   target.evaluate((element) => {
@@ -56,6 +57,7 @@ export async function auditFocusedDriving(browser: Browser, origin: string) {
       }
       if (variant !== 'boolean' && variant !== 'autofocus')
         await page.getByText('Focus the vehicle to drive', { exact: true }).waitFor();
+      if (variant === '') await auditHintShimmer(page);
       if (variant === 'boolean')
         assert.equal(await page.locator('.jr-vehicle-hint').count(), 0, 'true has no focus hint');
       await native.focus();
@@ -91,11 +93,13 @@ export async function auditFocusedDriving(browser: Browser, origin: string) {
         0,
         'focusing does not start audio',
       );
-      if (variant === 'nohint') assert.equal(await page.locator('.jr-vehicle-hint').count(), 0);
+      if (variant === 'nohint')
+        await page.locator('.jr-vehicle-hint').waitFor({ state: 'detached' });
       else await page.getByText('Now you can drive', { exact: true }).waitFor();
-      assert.notEqual(
+      assert.equal(
         await canvas.evaluate((element) => getComputedStyle(element).outlineStyle),
         'none',
+        'overlay canvas has no viewport-wide outline',
       );
       assert.equal(await capturesArrow(canvas), true);
       stage = 'driving';

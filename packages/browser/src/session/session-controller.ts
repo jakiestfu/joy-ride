@@ -50,6 +50,7 @@ export class SessionController {
   private readonly held = new Set<string>();
   private touch: Controls = { throttle: 0, steer: 0, action: false, boost: false };
   private arrival: VehicleArrival | null = null;
+  private waitingForImage = false;
   private arrivalResolve: ((result: PlayerEntryResult) => void) | null = null;
   private pendingArrival: {
     timeout: ReturnType<typeof setTimeout>;
@@ -91,6 +92,10 @@ export class SessionController {
     ...args: Args
   ) => invokeHost(this.runtime.report, callback, ...args);
   private stopArrival = (result: PlayerEntryResult = 'interrupted') => {
+    if (this.waitingForImage) {
+      this.waitingForImage = false;
+      this.renderer?.setVehicleArrivalOpacity(1);
+    }
     if (this.pendingArrival) {
       clearTimeout(this.pendingArrival.timeout);
       this.pendingArrival.resolve(result);
@@ -123,6 +128,17 @@ export class SessionController {
       return Promise.resolve('unavailable');
     const plan = planVehicleArrival(options, sim, renderer.documentScale());
     if (!plan) return Promise.resolve('unavailable');
+    const imageState = renderer.vehicleImageLoadState(sim.car.preset);
+    if (imageState === 'failed') {
+      this.stopArrival();
+      return Promise.resolve('unavailable');
+    }
+    if (imageState === 'loading') {
+      const ready = this.enterAt({ ...options, delayMs: 16 });
+      this.waitingForImage = true;
+      renderer.setVehicleArrivalOpacity(0);
+      return ready;
+    }
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
       const parked = this.handle.parkAt({
         xPx: plan.destination.x,
@@ -160,6 +176,7 @@ export class SessionController {
     const collisions = this.collisions;
     if (!this.options.overlay || !sim || !renderer || !collisions || sim.mode !== 'car')
       return null;
+    if (renderer.vehicleImageLoadState(sim.car.preset) !== 'ready') return null;
     const mask = collisions.vehicleMask(sim.car.preset);
     const center = plus(renderer.documentPoint(sim.body.position), renderer.carVisualOffset(sim));
     const forward = v(Math.cos(sim.body.angle), -Math.sin(sim.body.angle));

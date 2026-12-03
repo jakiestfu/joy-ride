@@ -190,7 +190,7 @@ Joy Ride finds authored objects throughout the page. Add a behavior to any exist
 
 ### Lifecycle and readiness
 
-`JoyRide.mount()` returns a controller immediately. You can register bindings and listeners while it loads. Await `ride.ready` before world commands such as spawning vehicles or pouring liquid. `ride.player` and `ride.state` are `null` until ready; tours wait automatically.
+`JoyRide.mount()` returns a controller immediately. You can register bindings and listeners while it loads. Await `ride.ready` before world commands such as spawning vehicles or pouring liquid. Readiness includes loading and decoding the selected vehicle image. Image failures reject `ride.ready`; no placeholder vehicle is drawn. `ride.player` and `ride.state` are `null` until ready; tours wait automatically.
 
 Only one ride can be mounted on a page. `JoyRide.active` returns its controller, or `undefined`. Call `ride.dispose()` before mounting another; repeated disposal is safe. Disposal restores the page and releases listeners and resources. Initialization errors reject `ride.ready` and clean up. Commands fail after disposal; `ride.player` and `ride.state` return `null`.
 
@@ -454,7 +454,6 @@ A `VehicleDefinition` is a deep partial of `VehiclePreset` without its engine ID
 | `flamethrower`       | `rangeM`, `ignitionSeconds`, `spreadSeconds`, `spreadRadiusPx`, `burnSeconds`, `smokePerSecond`, `jetWidthM`, `flowRate`.                                                                                                                                        |
 | `rockets`            | `roundsPerSecond`, `launchSpeedMps`, `accelerationMps2`, `maxSpeedMps`, `lifetimeSeconds`, `smokePerSecond`.                                                                                                                                                     |
 | `sound`              | `engineId`, `vehicleId`, `engineLabel`, `turbo`, `horn`, and electric pedestrian/motor fade ranges.                                                                                                                                                              |
-| `visual`             | Fallback `color` and shape: `coupe`, `sedan`, `suv`, or `supercar`.                                                                                                                                                                                              |
 | `image`              | `src`, normalized `crop`, `bodyWidthRatio`, optional uniform `scale`, and `wheelVisualScale`. Nose points right.                                                                                                                                                 |
 
 `sound.horn` has `lowHz`, `highHz`, `tone` (`disc`, `trumpet`, `electronic`), and `level`. Electric sound fade fields are `fadeStartMps`, `fadeEndMps`, `motorFadeStartMps`, and `motorFadeEndMps`.
@@ -1118,7 +1117,7 @@ For a game-focused page, combine `requireFocus: true` with `autoFocus: true` for
 
 ### Embedding responsibly
 
-Focus handling is one part of accessibility, not a guarantee of WCAG conformance. Keep essential navigation, forms, and information outside destructible elements. Provide a way to stop or remove the toy, explain its controls, and test the finished page with keyboard navigation and screen readers. Joy Ride shows a visible focus outline and respects reduced motion for its entrance; check other ongoing motion against your page's needs.
+Focus handling is one part of accessibility, not a guarantee of WCAG conformance. Keep essential navigation, forms, and information outside destructible elements. Provide a way to stop or remove the toy, explain its controls, and test the finished page with keyboard navigation and screen readers. Joy Ride respects reduced motion for its entrance; check other ongoing motion against your page's needs.
 
 The [WCAG character-key shortcut guidance](https://www.w3.org/WAI/WCAG22/Understanding/character-key-shortcuts) allows shortcuts scoped to a focused component. Also consider [keyboard escape](https://www.w3.org/WAI/WCAG21/Understanding/no-keyboard-trap), [predictable focus](https://www.w3.org/WAI/WCAG21/Understanding/on-focus.html), and [pausing ongoing motion](https://www.w3.org/WAI/WCAG22/Understanding/pause-stop-hide).
 
@@ -1234,7 +1233,7 @@ The entry marker also accepts `data-jr-entry-angle-rad`, `data-jr-entry-distance
 
 | Property        | Value                                                                                                                                        |
 | --------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
-| `ride.ready`    | `Promise<RideController>` resolving after player configuration and initial setup.                                                            |
+| `ride.ready`    | `Promise<RideController>` resolving after player configuration, initial setup, and vehicle image decoding.                                   |
 | `ride.player`   | The player `VehicleHandle`, or `null` before readiness, after player removal, or after disposal.                                             |
 | `ride.state`    | Readonly `{ playerId, focusVehicleId, player, points }`, or `null` before readiness/after disposal. Focus and player ownership are separate. |
 | `ride.settings` | Deeply readonly grouped `RuntimeOptions` snapshot.                                                                                           |

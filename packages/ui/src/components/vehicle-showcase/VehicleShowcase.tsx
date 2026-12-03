@@ -77,19 +77,6 @@ function ParkedVehicle({
       if (footprint) {
         const s = footprint.source;
         ctx.drawImage(image, s.x, s.y, s.width, s.height, 0, 0, width, height);
-      } else if (state === 'error') {
-        ctx.fillStyle = '#202322';
-        for (const x of [width * 0.18, width * 0.72]) {
-          ctx.fillRect(x, 0, width * 0.13, height);
-        }
-        ctx.fillStyle = preset.visual?.color ?? '#b5bbc0';
-        ctx.beginPath();
-        ctx.roundRect(0, height * 0.07, width, height * 0.86, height * 0.22);
-        ctx.fill();
-        ctx.fillStyle = '#293237';
-        ctx.beginPath();
-        ctx.roundRect(width * 0.35, height * 0.16, width * 0.32, height * 0.68, 4);
-        ctx.fill();
       }
     };
     paint('loading');

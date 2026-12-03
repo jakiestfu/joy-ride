@@ -191,6 +191,24 @@ test('browser pointer regressions', async () => {
     pointer.present();
     assert.equal(toolbar.dataset.visible, 'true');
     assert.equal(toolbar.inert, false);
+    assert.equal(root.style.cursor, 'pointer', 'only the painted car owns the hand cursor');
+    win.emit('pointermove', event(50, 35));
+    assert.equal(
+      root.style.cursor,
+      'crosshair',
+      'toolbar approach area immediately restores the host cursor',
+    );
+    win.emit('pointermove', event(120, 100));
+    assert.equal(root.style.cursor, 'pointer');
+    sim.body.position = { x: 400, y: 400 };
+    pointer.present();
+    assert.equal(
+      root.style.cursor,
+      'crosshair',
+      'a car moving away from a stationary pointer clears its cursor immediately',
+    );
+    sim.body.position = { x: 120, y: 100 };
+    win.emit('pointermove', event(120, 100));
     marker = vehicle;
     sim.body.position = { x: 100, y: -4000 };
     const beforeReveal = { ...sim.body.position };

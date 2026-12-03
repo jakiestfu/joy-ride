@@ -95,6 +95,17 @@ export function createBrowserPointer(
   let markerHover = false;
   let markerCursor = '';
   let hoveringCar = false;
+  let carCursorOwned = false;
+  const setCarCursor = (onCar: boolean) => {
+    if (onCar === carCursorOwned) return;
+    if (onCar) {
+      hoverCursorBefore = document.documentElement.style.cursor;
+      document.documentElement.style.cursor = 'pointer';
+    } else if (document.documentElement.style.cursor === 'pointer') {
+      document.documentElement.style.cursor = hoverCursorBefore;
+    }
+    carCursorOwned = onCar;
+  };
   let hoveredVehicle: VehicleEntity | null = null;
   let hoverCursorBefore = '';
   let hoverHideTimer = 0;
@@ -107,7 +118,7 @@ export function createBrowserPointer(
   };
   const hideHover = () => {
     hoverHideTimer = 0;
-    if (hoveringCar) document.documentElement.style.cursor = hoverCursorBefore;
+    setCarCursor(false);
     hoveringCar = false;
     hoveredVehicle = null;
     collisions.setHoveredVehicle(null);
@@ -154,6 +165,7 @@ export function createBrowserPointer(
       event.clientY <= toolbarBounds.bottom + 20;
     const painted = !onToolbar && paintedHit(event);
     const hovered = !!painted || onToolbar || nearToolbar;
+    setCarCursor(!!painted);
     if (!hovered && hoveringCar) {
       if (!hoverHideTimer) hoverHideTimer = window.setTimeout(hideHover, 180);
       return;
@@ -162,11 +174,7 @@ export function createBrowserPointer(
       window.clearTimeout(hoverHideTimer);
       hoverHideTimer = 0;
     }
-    if (hovered && !hoveringCar) {
-      hoverCursorBefore = document.documentElement.style.cursor;
-      hoveringCar = true;
-    }
-    if (hovered && !onToolbar) document.documentElement.style.cursor = 'pointer';
+    if (hovered && !hoveringCar) hoveringCar = true;
     setToolbarVisible(hovered && !!host.options().showToolbar);
     if (!hovered || onToolbar || (nearToolbar && !painted)) return;
     hoveredVehicle = game.focusVehicle ?? null;
@@ -254,7 +262,8 @@ export function createBrowserPointer(
       host.beginPlacement();
       if (manual.marker) renderer.interruptFollow();
       else renderer.resumeFollow();
-      previousCursor = document.documentElement.style.cursor;
+      previousCursor = carCursorOwned ? hoverCursorBefore : document.documentElement.style.cursor;
+      setCarCursor(false);
       document.documentElement.style.cursor = 'grabbing';
       setToolbarVisible(false);
       if (manual.marker) {
@@ -423,6 +432,7 @@ export function createBrowserPointer(
             width: 4,
             height: 4,
           });
+        setCarCursor(onCar && !manual?.moved);
         const bounds = toolbar?.getBoundingClientRect();
         const onToolbar =
           !!pointer &&

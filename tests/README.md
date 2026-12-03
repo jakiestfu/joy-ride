@@ -16,7 +16,7 @@ Tests use native imports, Node assertions or Vitest matchers, and `vi.stubGlobal
 
 ## Browser checks
 
-`pnpm bench:browsers --visual-only` checks vehicle shadows and focused driving across browsers, including native page controls, all focus option forms, one-time autofocus, audio preferences, Tab/Shift+Tab handoff, and immediate driving during entrance.
+`pnpm bench:browsers --visual-only` checks vehicle shadows and focused driving across browsers, including native page controls, all focus option forms, one-time autofocus, audio preferences, Tab/Shift+Tab handoff, immediate driving during entrance, the hint shimmer sweeping through complete loops in light/dark palettes, and vehicle image readiness, failure, and cancellation without placeholders.
 
 Automated regression and scene-capture fixtures live in `tests/browser/fixtures/`.
 Their scripts use TypeScript and are checked by `tsconfig.scripts.json`; keep fixture

@@ -412,6 +412,7 @@ test('browser session regressions', async () => {
       ready.handle.setSlowMo(false);
       assert.equal(ready.world.slowMo.speedFactor, 1, 'public handle exits slow-mo');
       ready.update({ paused: false });
+      ready.renderer.vehicleImageLoadState = () => 'ready';
       const arrival = ready.handle.enterAt({
         target: { xPx: 400, yPx: 200 },
         approach: {
@@ -430,6 +431,29 @@ test('browser session regressions', async () => {
       ready.touchChange({ throttle: 0, steer: 0, action: false, boost: false });
       vi.useFakeTimers();
       try {
+        let imageState = 'loading';
+        ready.renderer.vehicleImageLoadState = () => imageState;
+        const beforeImage = { ...ready.simulation.body.position };
+        const waitingImage = ready.handle.enterAt({ target: { xPx: 400, yPx: 200 } });
+        await vi.advanceTimersByTimeAsync(48);
+        assert.deepEqual(
+          ready.simulation.body.position,
+          beforeImage,
+          'the entrance waits for artwork',
+        );
+        assert.equal(ready.world.renderer.primaryVehicleOpacity, 0);
+        ready.touchChange({ throttle: 1, steer: 0, action: false, boost: false });
+        ready.controller.selectInput(1 / 60, false);
+        assert.equal(await waitingImage, 'interrupted');
+        assert.equal(
+          ready.world.renderer.primaryVehicleOpacity,
+          1,
+          'canceling an artwork wait releases the arrival fade',
+        );
+        ready.touchChange({ throttle: 0, steer: 0, action: false, boost: false });
+        imageState = 'failed';
+        assert.equal(await ready.handle.enterAt({ target: { xPx: 400, yPx: 200 } }), 'unavailable');
+        imageState = 'ready';
         const delayedOptions = {
           target: { xPx: 400, yPx: 200 },
           approach: { angleRad: 0, distancePx: 180, fadeFraction: 0.5 },

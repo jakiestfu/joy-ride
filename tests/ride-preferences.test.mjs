@@ -61,7 +61,13 @@ test('embed restores preferences before its first render and respects disabled f
       const playground = {
         player: { update: (value) => updates.push(value) },
         route: () => {},
-        world: { playerVehicle: null, cameraVehicle: null, points: 0 },
+        world: {
+          playerVehicle: null,
+          cameraVehicle: null,
+          points: 0,
+          sim: { car: { preset: {} } },
+          renderer: { loadVehicleImage: async () => {} },
+        },
       };
       const resources = new BrowserResources();
       const runtime = createEmbedRuntime({

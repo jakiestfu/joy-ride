@@ -221,8 +221,6 @@ export type VehiclePreset = {
     turbo?: boolean;
     horn: HornProfile;
   };
-  /** Canvas fallback when no top-down image is supplied. */
-  visual?: { color: string; shape: 'coupe' | 'sedan' | 'suv' | 'supercar' };
   engineForceN: number;
   reversePowerRatio: number;
   /** Arcade top speed while backing up. Defaults to 7 m/s. */
@@ -358,7 +356,6 @@ const originalVehiclePresets = {
       engineLabel: 'Simulated cross-plane V8 · 5.0 L',
       horn: { lowHz: 330, highHz: 430, tone: 'trumpet', level: 1 },
     },
-    visual: { color: '#cc6249', shape: 'coupe' },
     geometry: {
       lengthM: 4.8273,
       widthM: 1.92,
@@ -425,7 +422,6 @@ const originalVehiclePresets = {
       turbo: true,
       horn: { lowHz: 345, highHz: 415, tone: 'disc', level: 0.86 },
     },
-    visual: { color: '#587d9a', shape: 'coupe' },
     geometry: {
       lengthM: 4.9081,
       widthM: 1.89,
@@ -492,7 +488,6 @@ const originalVehiclePresets = {
       engineLabel: 'Simulated V6 · 3.6 L',
       horn: { lowHz: 300, highHz: 400, tone: 'trumpet', level: 1 },
     },
-    visual: { color: '#7d8060', shape: 'suv' },
     geometry: {
       lengthM: 4.4099,
       widthM: 1.88,
@@ -552,7 +547,6 @@ const originalVehiclePresets = {
       turbo: true,
       horn: { lowHz: 370, highHz: 450, tone: 'disc', level: 0.88 },
     },
-    visual: { color: '#547aaf', shape: 'sedan' },
     geometry: {
       lengthM: 4.8262,
       widthM: 1.83,
@@ -621,7 +615,6 @@ const originalVehiclePresets = {
       turbo: true,
       horn: { lowHz: 400, highHz: 500, tone: 'disc', level: 0.91 },
     },
-    visual: { color: '#5e7275', shape: 'sedan' },
     geometry: {
       lengthM: 4.3522,
       widthM: 1.85,
@@ -687,7 +680,6 @@ const originalVehiclePresets = {
       engineLabel: 'Simulated V10 · 5.2 L',
       horn: { lowHz: 405, highHz: 515, tone: 'trumpet', level: 0.92 },
     },
-    visual: { color: '#e0a84b', shape: 'supercar' },
     geometry: {
       lengthM: 4.4818,
       widthM: 1.93,
@@ -753,7 +745,6 @@ export const vehiclePresets = {
     frontWeightFraction: 0.53,
     machineGuns: { xM: -0.0818 },
     exhaust: { layout: 'right', outlets: [{ xM: -2.1652, yM: -0.5068 }] },
-    visual: { color: '#bfc3c8', shape: 'coupe' },
     sound: {
       engineId: 'i6tt',
       vehicleId: 'sports',
@@ -795,7 +786,6 @@ export const vehiclePresets = {
     frontWeightFraction: 0.5,
     machineGuns: { xM: -0.019 },
     exhaust: { layout: 'right', outlets: [{ xM: -1.9936, yM: -0.4928 }] },
-    visual: { color: '#b8202b', shape: 'coupe' },
     sound: {
       engineId: 'rotary2',
       vehicleId: 'sports',
@@ -844,7 +834,6 @@ export const vehiclePresets = {
         { xM: -2.1025, yM: -0.4519 },
       ],
     },
-    visual: { color: '#eceeef', shape: 'sedan' },
     sound: {
       engineId: 'i3',
       vehicleId: 'hatch',
@@ -892,7 +881,6 @@ export const vehiclePresets = {
         { xM: -1.7505, yM: -0.5394 },
       ],
     },
-    visual: { color: '#b71125', shape: 'coupe' },
     sound: {
       engineId: 'i4',
       vehicleId: 'sports',
@@ -933,7 +921,6 @@ export const vehiclePresets = {
     frontWeightFraction: 0.57,
     machineGuns: { xM: 0.6795 },
     exhaust: { layout: 'right', outlets: [{ xM: -2.1706, yM: -0.9843 }] },
-    visual: { color: '#1e4173', shape: 'suv' },
     sound: {
       engineId: 'i6diesel',
       vehicleId: 'truck',
@@ -983,7 +970,6 @@ export const vehiclePresets = {
         { xM: -2.2863, yM: -0.532 },
       ],
     },
-    visual: { color: '#dde0e2', shape: 'coupe' },
     sound: {
       engineId: 'v6tt',
       vehicleId: 'sports',
@@ -1031,7 +1017,6 @@ export const vehiclePresets = {
         { xM: -2.3071, yM: -0.2316 },
       ],
     },
-    visual: { color: '#e9790a', shape: 'supercar' },
     sound: {
       engineId: 'v8tt',
       vehicleId: 'supercar',
@@ -1081,7 +1066,6 @@ export const vehiclePresets = {
         { xM: -2.3488, yM: -0.2436 },
       ],
     },
-    visual: { color: '#346db0', shape: 'supercar' },
     sound: {
       engineId: 'v8flat',
       vehicleId: 'supercar',
@@ -1130,7 +1114,6 @@ export const vehiclePresets = {
         { xM: -2.2683, yM: -0.591 },
       ],
     },
-    visual: { color: '#c70d20', shape: 'supercar' },
     sound: {
       engineId: 'v12',
       vehicleId: 'supercar',

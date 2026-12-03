@@ -67,6 +67,9 @@ export function createEmbedRuntime({
   void ready.catch(() => {});
   let stopped = false;
   let initialized = false;
+  let readyGeneration = 0;
+  const readyAbort = new AbortController();
+  resources.own(() => readyAbort.abort());
   const events = new EmbedEvents(
     registry.root,
     (error) => registry.report(error),
@@ -270,19 +273,26 @@ export function createEmbedRuntime({
         applySettings({ masterVolume: lastAudibleVolume }, false);
       }
     },
-    onReady() {
+    async onReady() {
+      const generation = ++readyGeneration;
       try {
         if (options.player) scene().player?.update(options.player);
         if (savedPreset) selectPreset(savedPreset.id);
         for (const [id, route] of Object.entries(options.routes ?? {})) scene().route(id, route);
         for (const [id, objective] of Object.entries(options.objectives ?? {}))
           scene().objective(id, objective);
+        const world = scene().world;
+        await world.renderer.loadVehicleImage(world.sim.car.preset, readyAbort.signal);
+        if (stopped || readyAbort.signal.aborted || generation !== readyGeneration) return false;
         initialized = true;
         resolveReady(controller);
         render();
+        return true;
       } catch (error) {
+        if (stopped || readyAbort.signal.aborted || generation !== readyGeneration) return false;
         rejectReady(error);
         queueMicrotask(() => controller.dispose());
+        return false;
       }
     },
     onReactError(error: unknown) {

@@ -12,10 +12,20 @@ test('embed controller owns readiness, settings, UI state, and disposal', async 
   const updated = [];
   const routed = [];
   const anchor = { x: 12, y: 24 };
+  let finishImage;
+  const imageReady = new Promise((resolve) => {
+    finishImage = resolve;
+  });
   const playground = {
     player: { update: (value) => updated.push(value) },
     route: (id, value) => routed.push([id, value]),
-    world: { playerVehicle: null, cameraVehicle: null, points: 0 },
+    world: {
+      playerVehicle: null,
+      cameraVehicle: null,
+      points: 0,
+      sim: { car: { preset: { id: 'porsche-911-997' } } },
+      renderer: { loadVehicleImage: () => imageReady },
+    },
   };
   let drive = null;
   let renders = 0;
@@ -45,6 +55,14 @@ test('embed controller owns readiness, settings, UI state, and disposal', async 
   assert.equal(controller.player, null, 'a mounted world remains unreadable until ready resolves');
   assert.equal(controller.state, null);
   runtime.onReady();
+  let settled = false;
+  void controller.ready.then(() => {
+    settled = true;
+  });
+  await Promise.resolve();
+  assert.equal(settled, false, 'readiness waits for vehicle artwork');
+  assert.equal(controller.player, null, 'the player remains unreadable while its image loads');
+  finishImage();
   assert.equal(await controller.ready, controller);
   assert.equal(controller.player, playground.player);
   assert.equal(controller.state.points, 0);

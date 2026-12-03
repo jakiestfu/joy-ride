@@ -145,8 +145,12 @@ export const createMountedRide = (
               arrivalAbort = new AbortController();
               stopFollowingArrival();
               hintActive = false;
-              runtime.onReady();
-              void startInitialArrival(world, arrivalAbort.signal);
+              const signal = arrivalAbort.signal;
+              void Promise.resolve(runtime.onReady()).then((ready) => {
+                if (ready === false || runtime.stopped || signal.aborted || arrivalWorld !== world)
+                  return;
+                return startInitialArrival(world, signal);
+              }, runtime.onReactError);
             }}
             overlay
             overlayRoot={shadow ?? undefined}

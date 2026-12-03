@@ -295,8 +295,7 @@ export class VehicleMasks {
       }
       if (!this.pending.has(key) && !this.failed.has(key)) this.load(key, source, preset);
     }
-    // The canvas fallback is a complete rectangular car, so use that shape
-    // until the cutout is available or when a preset has no image.
+    // Collision geometry stays rectangular until the image's alpha mask is available.
     const key = `${preset.geometry.lengthM}:${preset.geometry.widthM}`;
     let alpha = this.fallback.get(key);
     if (!alpha) {

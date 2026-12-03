@@ -6,6 +6,7 @@ import { browserFixtureOrigin, startBrowserFixtures } from './browser-fixtures.t
 import { chromium, firefox, webkit } from 'playwright';
 import type { Browser, BrowserType, LaunchOptions } from 'playwright';
 import { auditFocusedDriving } from './focus-audit.ts';
+import { auditVehicleImageReadiness } from './vehicle-image-audit.ts';
 
 type BrowserName = 'chromium' | 'chrome' | 'firefox' | 'webkit';
 interface ShadowReport {
@@ -26,6 +27,7 @@ interface BrowserReport {
   shadow?: ShadowReport;
   article?: ArticleReport;
   focus?: Awaited<ReturnType<typeof auditFocusedDriving>>;
+  vehicleImages?: Awaited<ReturnType<typeof auditVehicleImageReadiness>>;
   softwareGpu?: boolean;
   error?: string;
 }
@@ -93,6 +95,7 @@ try {
       );
 
       entry.focus = await auditFocusedDriving(browser, browserFixtureOrigin);
+      entry.vehicleImages = await auditVehicleImageReadiness(browser, browserFixtureOrigin);
 
       let article: ArticleReport | undefined;
       if (!visualOnly) {

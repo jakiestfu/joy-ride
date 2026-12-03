@@ -8,7 +8,10 @@ EngineAudio.prototype.start = async function () {
 };
 let nativeClicks = 0;
 document.querySelector('#native')!.addEventListener('click', () => nativeClicks++);
+let ready = false;
+let readyError: string | null = null;
 const ride = await mount({
+  ...(params.has('vehicle') ? { player: { vehicle: params.get('vehicle')! } } : {}),
   game: {
     requireFocus: params.has('global')
       ? false
@@ -30,9 +33,22 @@ const ride = await mount({
     handbrake: { steer: -0.1 },
   },
 });
-await ride.ready;
+void ride.ready.then(
+  () => {
+    ready = true;
+  },
+  (error) => {
+    readyError = String(error);
+  },
+);
 const audit = {
   ride,
+  get ready() {
+    return ready;
+  },
+  get readyError() {
+    return readyError;
+  },
   get audioStarts() {
     return audioStarts;
   },
