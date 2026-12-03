@@ -19,6 +19,8 @@ const counts: NonNullable<Window['__driveDrawCounts']> = {};
 window.__driveDrawCounts = counts;
 window.ride = JoyRide.mount({ game: { autoPaint: true } });
 await window.ride.ready;
+// Image readiness and automatic paint discovery complete independently.
+while (!document.querySelector('.joy-ride-auto-paint')) await new Promise(requestAnimationFrame);
 const { measureElementBox, elementContains } =
   await import('../../../packages/engine/src/physics/dom-collisions/contact/element-shape.ts');
 const firstPaint = document.querySelector<SVGGraphicsElement>('.joy-ride-auto-paint')!;

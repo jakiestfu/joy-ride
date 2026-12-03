@@ -53,6 +53,10 @@ export async function auditSvgVehicleOcclusion(browser: Browser, origin: string)
     );
     assert.deepEqual(errors, []);
     return { vehicleCoversOffsetPattern: true };
+  } catch (error) {
+    throw new Error(`SVG vehicle occlusion: ${String(error)}; page errors: ${errors.join('; ')}`, {
+      cause: error,
+    });
   } finally {
     await page.close();
   }
