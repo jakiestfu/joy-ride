@@ -70,11 +70,6 @@ test('state regressions', async () => {
     sim.lastInput = { ...vehicle.controls };
     vehicle.weapons.rocket.step(1 / 60, sim, () => {});
     assert.equal(vehicle.weapons.rocket.state, 'opening');
-    vehicle.weapons.lightning.discharge([{ x: 1, y: 2 }], [[v(0, 0), v(1, 2)]]);
-    const weaponsState = vehicle.weapons.captureState();
-    vehicle.weapons.lightning.reset();
-    vehicle.weapons.restoreState(weaponsState);
-    assert.deepEqual(vehicle.weapons.lightning.visual.paths, [[v(0, 0), v(1, 2)]]);
     vehicle.pickupEffect.trigger({ color: '#349dff', angle: 0.7, velocity: 25 });
     vehicle.pickupEffect.step(0.15);
     const weaponState = vehicle.captureState();

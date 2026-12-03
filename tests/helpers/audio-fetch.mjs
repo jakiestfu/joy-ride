@@ -1,7 +1,7 @@
 import { readFile } from 'node:fs/promises';
 import { vi } from 'vitest';
 
-/** Serve Vite's development asset URLs in Node without embedding MP3 bytes in production JS. */
+/** Serve Vite's development asset URLs in Node without embedding audio bytes in production JS. */
 export function installAudioFetch() {
   const originalFetch = globalThis.fetch;
   vi.stubGlobal('fetch', async (input, options) => {

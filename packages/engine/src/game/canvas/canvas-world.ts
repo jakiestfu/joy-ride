@@ -342,8 +342,7 @@ export class CanvasWorld {
     this.release();
   }
   setAction(
-    action:
-      'machineGun' | 'flamethrower' | 'rocket' | 'eject' | 'ghost' | 'attractor' | 'lightning',
+    action: 'machineGun' | 'flamethrower' | 'rocket' | 'eject' | 'ghost',
     pressed: boolean,
   ) {
     if (pressed) {

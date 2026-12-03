@@ -12,7 +12,7 @@ const types: Record<string, string> = {
   '.webp': 'image/webp',
   '.svg': 'image/svg+xml',
   '.woff2': 'font/woff2',
-  '.mp3': 'audio/mpeg',
+  '.opus': 'audio/ogg',
   '.txt': 'text/plain',
   '.md': 'text/markdown',
 };

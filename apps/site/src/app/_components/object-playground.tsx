@@ -43,7 +43,7 @@ const examples: readonly Example[] = [
     code: '<h3\n  data-jr-pushable\n>\n  MOVE ME\n</h3>',
     hint: (
       <>
-        Bump the letters · <Key>6</Key> attract · <Key>7</Key> lightning.
+        Bump the letters or blast them with <Key>4</Key>.
       </>
     ),
     children: (

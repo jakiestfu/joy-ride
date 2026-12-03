@@ -2,4 +2,5 @@
 export const weaponAudioConfig = {
   bulletRicochetChance: 0.22,
   bulletRicochetMinimumGapSeconds: 0.08,
+  bulletRicochetPitchSemitones: 2,
 } as const;

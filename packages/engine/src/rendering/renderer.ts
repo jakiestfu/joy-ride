@@ -73,9 +73,6 @@ import { emitVehicleTireEffects } from './vehicle/vehicle-tire-emission';
 import { cloneState } from '../state/clone-state';
 import { ObjectGlint } from './scene/object-glint';
 import type { FireSource } from '../physics/combustion/fire-transfer';
-import { electricalWeaponPalette } from './weapons/electrical-effects';
-import { VehicleElectricityLayer } from './vehicle/vehicle-electricity-layer';
-import { lightningRangeM } from '../vehicle/lightning';
 
 type TrailPoint = { point: Vec2; age: number; color: string };
 type PointPuff = { point: Vec2; amount: number; age: number };
@@ -262,7 +259,6 @@ export class Renderer {
   private wallRects: readonly FluidWall[] = [];
   private combustion: CombustionEffects;
   private sparks = new Sparks();
-  private electricity: VehicleElectricityLayer;
   private liquidLayer: LiquidLayer;
   private tireMarks = new TireMarkLayers();
 
@@ -518,12 +514,10 @@ export class Renderer {
     quality: FluidQuality = optionDefaults.game.quality,
     private canvasWorld = false,
   ) {
-    this.sparks.setElectricalPalette(electricalWeaponPalette);
     this.view = new RenderCamera(overlay, canvasWorld, () => this.resize());
     this.surface = new RenderSurface(canvas, this.view, overlay, canvasWorld);
     this.combustion = new CombustionEffects(this.view, quality);
     this.volumetrics = new VolumetricEffects(this.view, quality);
-    this.electricity = new VehicleElectricityLayer(this.view);
     this.liquidLayer = new LiquidLayer(this.view, quality);
     this.vehicles = new VehiclePainter(this.view);
     this.quality = quality;
@@ -746,17 +740,8 @@ export class Renderer {
   emitPaint(point: Vec2, radiusM: number, amount: number, color: LiquidColor, flowMps: Vec2) {
     this.liquidLayer.emitPaint(point, radiusM, amount, color, flowMps);
   }
-  hasConductiveLiquidNear(sources: readonly Vec2[], radiusPx: number) {
-    return this.liquidLayer.hasConductiveCandidate(sources, radiusPx);
-  }
-  conductLightning(sources: readonly Vec2[], radiusPx = 0) {
-    return this.liquidLayer.conductLightning(sources, radiusPx);
-  }
   igniteLiquidAt(point: Vec2, radiusPx: number) {
     this.liquidLayer.igniteAt(point, radiusPx);
-  }
-  igniteConductedLiquids(points: readonly Vec2[], radiusPx: number) {
-    this.liquidLayer.igniteConducted(points, radiusPx);
   }
   igniteLiquidsFromFire(sources: readonly FireSource[]) {
     this.liquidLayer.igniteFromFire(sources);
@@ -825,14 +810,12 @@ export class Renderer {
       vehicle.damage.reset();
     }
     this.screenShake.reset();
-    this.electricity.reset();
     this.skidTracks.fade();
     this.combustion.clearTireHistory();
     this.exhaustBursts = [];
   }
   private clearEffects(clearLiquids = true) {
     this.debris.reset();
-    this.electricity.reset();
     this.objectGlint?.dispose();
     this.objectGlint = null;
     this.trail = [];
@@ -875,7 +858,6 @@ export class Renderer {
   dispose() {
     this.liquidLayer.dispose();
     this.debris.clear();
-    this.electricity.dispose();
     this.vehicles.dispose();
     this.objectGlint?.dispose();
     this.surface.dispose();
@@ -1262,7 +1244,6 @@ export class Renderer {
         20,
         carScale,
       );
-    this.electricity.step(vehicle, companions, dt, this.sparks, this.screenShake);
     for (const item of this.activeVehicles) {
       if (item.sim.mode !== 'car' || this.effectsFadeStartedAt !== null) continue;
       const mask = maskFor?.(item);
@@ -1944,32 +1925,6 @@ export class Renderer {
     c.restore();
     c.globalAlpha = 1;
     pageText?.draw(c, scroll, { width: this.view.width, height: this.view.height });
-    if (this.debugDrive && sim.mode === 'car' && sim.car.explodedAt === null && !vehicle.isGhost) {
-      const center = this.screen(sim.body.position);
-      c.save();
-      c.beginPath();
-      c.arc(
-        center.x,
-        center.y,
-        lightningRangeM(sim.car.preset, this.view.width, this.documentScale()) * this.view.zoom,
-        0,
-        Math.PI * 2,
-      );
-      c.strokeStyle = darkSurface ? '#92cfff88' : '#12528e88';
-      c.lineWidth = 1;
-      c.setLineDash([5, 6]);
-      c.stroke();
-      c.fillStyle = darkSurface ? '#b7ddff' : '#12528e';
-      c.font = '10px ui-monospace, monospace';
-      c.fillText(
-        'Lightning influence',
-        center.x + 8,
-        center.y -
-          lightningRangeM(sim.car.preset, this.view.width, this.documentScale()) * this.view.zoom +
-          14,
-      );
-      c.restore();
-    }
     if (this.volumetrics.ghostAvailable) {
       c.save();
       c.globalAlpha = effectsAlpha;
@@ -2039,7 +1994,6 @@ export class Renderer {
     this.combustion.draw(c, this.flameView(), darkSurface, smokeLights);
     recordDriveTiming('flame.draw', flameDrawStarted);
     c.restore();
-    this.electricity.draw(c, time, darkSurface, effectsAlpha);
     const sparkDrawStarted = performance.now();
     this.sparks.draw(
       c,

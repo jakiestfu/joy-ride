@@ -18,7 +18,8 @@ test('embed exports regressions', async () => {
     .filter((name) => name.endsWith('.js'))
     .map((name) => readFileSync(new URL(name, chunks), 'utf8'))
     .join('\n');
-  for (const label of ['Place vehicle points', 'Save vehicle', 'Replace image'])
+  // Documentation can name editor panels; these controls belong only to its UI.
+  for (const label of ['Save vehicle', 'Replace image'])
     assert(!distribution.includes(label), `Developer editor stays outside the runtime: ${label}`);
 
   assert(

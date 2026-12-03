@@ -15,18 +15,9 @@ export type SparkRenderParticle = {
   age: number;
   life: number;
   size: number;
-  kind: 0 | 1 | 2 | 3 | 4 | 5;
+  kind: 0 | 1 | 2 | 3 | 5;
   seed: number;
   color?: readonly [number, number, number];
-};
-
-export type ElectricalSparkPalette = {
-  color: readonly [number, number, number];
-  corona: readonly [number, number, number];
-};
-export const defaultElectricalSparkPalette: ElectricalSparkPalette = {
-  color: [0.14, 0.64, 1],
-  corona: [0.28, 0.13, 1],
 };
 
 const stride = 14;
@@ -97,7 +88,6 @@ void main() {
     vec2(1.0,-1.0),vec2(0.0,1.0),vec2(1.0,1.0));
   vec2 uv = corner[gl_VertexID];
   float radius = vKind > 4.5 ? max(7.0,aStyle.z*4.5) :
-    vKind > 3.5 ? max(7.0,aStyle.z*5.0) :
     vKind > 2.5 ? max(12.0,aStyle.z*2.4) :
     vKind > 1.5 ? max(8.0,aStyle.z*4.5) : max(7.0,aStyle.z*3.0);
   float axial = mix(-radius,lengthPx+radius,uv.x);
@@ -117,8 +107,6 @@ uniform float uFade;
 uniform vec2 uViewport;
 uniform int uWallCount;
 uniform vec4 uWalls[32];
-uniform vec3 uElectricColor;
-uniform vec3 uElectricCorona;
 out vec4 color;
 void main() {
   vec2 pixel = vec2(gl_FragCoord.x,uViewport.y-gl_FragCoord.y);
@@ -132,26 +120,12 @@ void main() {
   float aa = max(0.7,fwidth(dist));
   bool ember = vKind>1.5 && vKind<2.5;
   bool flash = vKind>2.5 && vKind<3.5;
-  bool electrical = vKind>3.5 && vKind<4.5;
   if (vKind>4.5) {
     float body = exp(-dist*dist/max(0.6,vSize*vSize*0.85));
     float glow = exp(-dist*dist/max(1.5,vSize*vSize*5.0));
     float life = 1.0-smoothstep(0.4,1.0,vCooling);
     float alpha = clamp(body+glow*0.22,0.0,1.0)*life*uFade;
     color = vec4(mix(vColor,vec3(1.0),body*0.85),alpha);
-    return;
-  }
-  if (electrical) {
-    float heat = pow(1.0-vCooling,0.85+vSeed*0.25);
-    float coreRadius = 0.3+vSize*0.2;
-    float core = 1.0-smoothstep(max(0.0,coreRadius-aa*0.7),coreRadius+aa*0.7,dist);
-    float sheath = exp(-dist*dist/max(0.6,vSize*vSize*2.5));
-    float glow = exp(-dist*dist/max(4.0,vSize*vSize*15.0));
-    float flicker = 0.88+0.12*sin(vSeed*157.0+vCooling*52.0);
-    vec3 cool = mix(uElectricCorona,uElectricColor,sheath);
-    cool = mix(cool,vec3(0.92,0.985,1.0),core*heat*0.93);
-    float alpha = clamp(core+sheath*0.28+glow*0.13,0.0,1.0)*heat*flicker*uFade;
-    color = vec4(cool,alpha);
     return;
   }
   float heat = pow(1.0-vCooling,
@@ -188,8 +162,6 @@ export class WebGLSparks {
   private readonly wallsUniform: WebGLUniformLocation | null;
   private readonly disturbanceUniform: WebGLUniformLocation | null;
   private readonly disturbanceRadiusUniform: WebGLUniformLocation | null;
-  private readonly electricColorUniform: WebGLUniformLocation | null;
-  private readonly electricCoronaUniform: WebGLUniformLocation | null;
   private readonly wallData = new Float32Array(32 * 4);
   private data = new Float32Array(256 * stride);
   private lost = false;
@@ -227,8 +199,6 @@ export class WebGLSparks {
     this.wallsUniform = gpuUniformLocation(program, 'uWalls[0]');
     this.disturbanceUniform = gpuUniformLocation(program, 'uDisturbance');
     this.disturbanceRadiusUniform = gpuUniformLocation(program, 'uDisturbanceRadius');
-    this.electricColorUniform = gpuUniformLocation(program, 'uElectricColor');
-    this.electricCoronaUniform = gpuUniformLocation(program, 'uElectricCorona');
     gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
     bindGpuAttributes(gl, program, {
       aStart: { buffer, numComponents: 2, stride: 56, offset: 0, divisor: 1 },
@@ -308,7 +278,6 @@ export class WebGLSparks {
     host?: HTMLCanvasElement,
     walls: readonly { x: number; y: number; width: number; height: number }[] = [],
     disturbance?: { point: Vec2; velocity: Vec2; radius: number },
-    electricalPalette: ElectricalSparkPalette = defaultElectricalSparkPalette,
   ) {
     if (this.lost || !particles.length || fade <= 0) {
       this.clear();
@@ -397,8 +366,6 @@ export class WebGLSparks {
     gl.bufferData(gl.ARRAY_BUFFER, this.data.subarray(0, offset), gl.DYNAMIC_DRAW);
     gl.uniform2f(this.viewportUniform, cols, rows);
     gl.uniform1f(this.fadeUniform, fade);
-    gl.uniform3f(this.electricColorUniform, ...electricalPalette.color);
-    gl.uniform3f(this.electricCoronaUniform, ...electricalPalette.corona);
     if (disturbance) {
       gl.uniform4f(
         this.disturbanceUniform,

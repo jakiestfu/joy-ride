@@ -1,18 +1,12 @@
-import { SampleLoop } from './sample-audio';
+import { NoiseLoop } from './noise-audio';
 import { audioMixDb, gainFromDb } from './audio-mix';
 
-/** Held flame clip with the same short attack and release as the former noise voice. */
+/** Held, filtered noise shared by flames and rocket exhaust. */
 export class FlamethrowerAudio {
-  private readonly loop: SampleLoop;
+  private readonly loop: NoiseLoop;
 
   constructor(context: AudioContext, destination: AudioNode = context.destination) {
-    this.loop = new SampleLoop(
-      context,
-      destination,
-      'flamethrower',
-      gainFromDb(audioMixDb.flamethrower),
-      { attackSeconds: 0.065, releaseSeconds: 0.035, stopWhenSilent: true, loopStartSeconds: 0.2 },
-    );
+    this.loop = new NoiseLoop(context, destination, 'flame', gainFromDb(audioMixDb.flamethrower));
   }
 
   setPressed(pressed: boolean) {

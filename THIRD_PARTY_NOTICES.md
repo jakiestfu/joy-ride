@@ -134,3 +134,38 @@ DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
 FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
 OTHER DEALINGS IN THE FONT SOFTWARE.
 ```
+
+## Audio
+
+Shipped recordings live in `packages/engine/src/assets/audio/cleared/`.
+This section is the single source for their licensing and attribution. The
+project's MIT license does not replace a recording's separate license.
+All shipped derivatives are also converted to mono, loudness matched, peak
+limited, and encoded as 64 kbps Opus. Source masters in `cleared/source/` are
+also compressed as Opus (80 kbps mono or 96 kbps stereo), are excluded from
+bundles, and retain the same licenses.
+
+### Recorded effects
+
+| File                                                      | Creator and source                                                                                                          | License                                                                 | Changes                                                                                                                                                                                                                     |
+| --------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `collision.opus`                                          | “MTLimpt_Metal Impact Medium Bang Resonate x17” by [harrisonlace](https://freesound.org/people/harrisonlace/sounds/798843/) | [CC0 1.0 Universal](https://creativecommons.org/publicdomain/zero/1.0/) | 750 ms excerpt from the public HQ MP3 preview, converted to mono, level adjusted, and faded at the end.                                                                                                                     |
+| `fire.opus`                                               | “Fire Crackling 01.wav” by [kingsrow](https://freesound.org/people/kingsrow/sounds/181563/)                                 | [CC0 1.0 Universal](https://creativecommons.org/publicdomain/zero/1.0/) | Seconds 4–12 of the public HQ MP3 preview, converted to mono, DC removed, level adjusted, and circularly crossfaded into a 7.9-second loop.                                                                                 |
+| `gunfire.opus`                                            | “mp 38 schmeisser (Variations) WW2.wav” by [Lubini](https://freesound.org/people/Lubini/sounds/338046/)                     | [CC BY 4.0 International](https://creativecommons.org/licenses/by/4.0/) | 450 ms excerpt from the public HQ MP3 preview, converted to mono, level adjusted, and faded at the end.                                                                                                                     |
+| `ricochet.opus`                                           | “Ricochet 3_2.wav” by [Benboncan](https://freesound.org/people/Benboncan/sounds/78092/)                                     | [CC BY 4.0 International](https://creativecommons.org/licenses/by/4.0/) | Public HQ MP3 preview converted to mono, level adjusted, and faded at the end. Pitch varies during playback.                                                                                                                |
+| `tires.opus` and its unbundled master `source/tires.opus` | “Screeching Tires #1” by [Dorian Clair / BigSoundBank](https://bigsoundbank.com/screeching-tires-1-s2368.html)              | [CC0 1.0 Universal](https://creativecommons.org/publicdomain/zero/1.0/) | Source compressed as Opus. The prepared loop extracts seconds 0.981–1.4505, removes DC, applies a 40 ms circular crossfade with level compensation, and is encoded as 64 kbps Opus. Pitch and filters vary during playback. |
+
+### Generated effects
+
+`boost.opus`, `crush.opus`, and `explosion.opus` were generated using Stability
+AI's hosted Stable Audio 3 service. Their use is subject to the applicable
+[Stability AI terms](https://stability.ai/terms-of-service) and
+[hosted-audio usage policy](https://kb.stability.ai/knowledge-base/stable-audio-commerical-and-usage-licensing).
+They are not labelled CC0. The original prompts, seeds, generation IDs, dates,
+and file hashes are preserved in `cleared/processing.json`.
+
+The approved recordings are stored as compressed Opus masters. Original input
+hashes and generation provenance are retained. Shipped derivatives receive the
+same loudness and encoding preparation described above.
+The explosion is also played at a higher pitch for rocket launch. Synthesized engine, horn, shutdown, flame, rocket
+exhaust, and ghost sounds contain no external sound recording.

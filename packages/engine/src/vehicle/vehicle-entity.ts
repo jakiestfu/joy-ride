@@ -4,7 +4,6 @@ import { VehicleDamage } from '../physics/vehicle/vehicle-damage';
 import { VehiclePickupEffect } from './pickup-effect';
 import { TirePaint } from '../rendering/marks/tire-paint';
 import { VehicleWeapons } from './vehicle-weapons';
-import { lightningProfile } from './lightning';
 import { type Controls, type Simulation, type Vec2 } from './simulation';
 import { filterVehicleToolControls, numberedVehicleSlots, type VehicleToolPolicy } from './tools';
 import {
@@ -224,11 +223,6 @@ export class VehicleEntity {
         seconds,
         rpm,
       );
-    this.weapons.lightning.step(
-      seconds,
-      !manualMoved && !!this.sim.lastInput.lightning && this.lifecycleState === 'drivable',
-      lightningProfile(this.sim.car.preset).chargeSeconds,
-    );
     this.slotPulses.clear();
     this.slotPresses.clear();
   }

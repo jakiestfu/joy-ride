@@ -3,7 +3,6 @@ import type { Vec2, Simulation } from '../vehicle/simulation';
 import type { VehiclePreset, FlamethrowerProfile } from '../vehicle/presets';
 import { VehicleDamage } from '../physics/vehicle/vehicle-damage';
 import { VehicleMasks } from '../physics/vehicle/vehicle-mask';
-import type { AttractorField } from '../physics/zones/attractor';
 import type { TirePaintSource } from '../rendering/marks/tire-paint';
 import type { VehicleEntity } from '../vehicle/vehicle-entity';
 import type { GameEvents } from './game-events';
@@ -12,7 +11,6 @@ import type { FireSource } from '../physics/combustion/fire-transfer';
 
 export type SceneRect = { x: number; y: number; width: number; height: number };
 export type SceneHit = { point: Vec2 };
-export type SceneArcTarget = { key: unknown; point: Vec2; bounds?: SceneRect };
 export type CollisionImpact = {
   speedMps: number;
   point: Vec2;
@@ -57,7 +55,7 @@ export interface SceneGeometry {
     vehicleId?: string,
     intangible?: boolean,
   ): void;
-  endStep(seconds: number, attractor?: AttractorField | null): void;
+  endStep(seconds: number): void;
   forgetVehicle(id: string): void;
   setAutoPaint?(enabled: boolean): void;
   stepElementLiquids?(
@@ -67,7 +65,6 @@ export interface SceneGeometry {
   ): void;
   tirePaintAt(points: readonly Vec2[]): (TirePaintSource | null)[];
   projectileHit(from: Vec2, to: Vec2, radius: number): SceneHit | null;
-  arcTargets?(center: Vec2, radius: number): readonly SceneArcTarget[];
   applyAreaImpact?(point: Vec2, profile: AreaImpact, affected?: Set<unknown>): void;
   bulletImpact(from: Vec2, to: Vec2, radius: number, knownHit?: SceneHit): Vec2 | null;
   rocketImpact(
@@ -154,16 +151,13 @@ export class EmptySceneGeometry implements SceneGeometry {
     _vehicleId?: string,
     _intangible = false,
   ) {}
-  endStep(_seconds: number, _attractor?: AttractorField | null) {}
+  endStep(_seconds: number) {}
   forgetVehicle(_id: string) {}
   tirePaintAt(points: readonly Vec2[]): (TirePaintSource | null)[] {
     return points.map(() => null);
   }
   projectileHit(_from: Vec2, _to: Vec2, _radius: number): SceneHit | null {
     return null;
-  }
-  arcTargets(_center: Vec2, _radius: number): readonly SceneArcTarget[] {
-    return [];
   }
   applyAreaImpact(_point: Vec2, _profile: AreaImpact, _affected?: Set<unknown>) {}
   bulletImpact(from: Vec2, to: Vec2, radius: number, _knownHit?: SceneHit): Vec2 | null {

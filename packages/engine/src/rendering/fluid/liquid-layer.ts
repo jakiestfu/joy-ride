@@ -144,49 +144,8 @@ export class LiquidLayer {
     return this.camera.particleScale() / this.camera.documentScale();
   }
 
-  hasConductiveCandidate(sources: readonly Vec2[], radiusPx: number) {
-    return this.fields.hasConductiveCandidate(
-      sources.map((point) => this.local(point)),
-      radiusPx * this.ratio,
-    );
-  }
-
-  conductLightning(sources: readonly Vec2[], radiusPx = 0) {
-    const local = (point: Vec2) => this.local(point);
-    const documentPoint = (point: Vec2) =>
-      this.camera.pixelSpace ? point : this.camera.documentPoint(point);
-    const ratio = this.ratio;
-    const connected = this.fields.conductAt(sources.map(local), radiusPx * ratio);
-    return {
-      points: connected.points.map(documentPoint),
-      contains: (point: Vec2, radius = 0) => connected.contains(local(point), radius * ratio),
-      intersects: (rect: { x: number; y: number; width: number; height: number }, padding = 0) => {
-        const a = local(rect),
-          b = local({ x: rect.x + rect.width, y: rect.y + rect.height });
-        return connected.intersects(
-          {
-            x: Math.min(a.x, b.x),
-            y: Math.min(a.y, b.y),
-            width: Math.abs(a.x - b.x),
-            height: Math.abs(a.y - b.y),
-          },
-          padding * ratio,
-        );
-      },
-      pathTo: (point: Vec2, radius = 0) =>
-        connected.pathTo(local(point), radius * ratio).map(documentPoint),
-    };
-  }
-
   igniteAt(point: Vec2, radiusPx: number) {
     this.fields.igniteAt(this.local(point), radiusPx * this.ratio);
-  }
-
-  igniteConducted(points: readonly Vec2[], radiusPx: number) {
-    this.fields.igniteConducted(
-      points.map((point) => this.local(point)),
-      radiusPx * this.ratio,
-    );
   }
 
   igniteFromFire(sources: readonly FireSource[]) {
@@ -216,7 +175,7 @@ export class LiquidLayer {
       byRadius.set(radius, points);
     }
     for (const [radius, points] of byRadius)
-      this.fields.igniteConducted(points, radius * this.ratio);
+      this.fields.igniteAtPoints(points, radius * this.ratio);
   }
 
   burningSources(): FireSource[] {

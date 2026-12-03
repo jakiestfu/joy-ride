@@ -20,13 +20,7 @@ export {
   sceneToWorld,
   worldPixelsPerMeter,
 } from '../game/scene-geometry';
-export type {
-  SceneGeometry,
-  SceneRect,
-  SceneHit,
-  SceneArcTarget,
-  CollisionImpact,
-} from '../game/scene-geometry';
+export type { SceneGeometry, SceneRect, SceneHit, CollisionImpact } from '../game/scene-geometry';
 export { invokeHost } from '../game/host-callbacks';
 export { cloneState } from '../state/clone-state';
 

@@ -1,25 +1,14 @@
-/** Every effect is a file in audio/default; additional sets may replace any subset. */
+/** Audio sets may override any subset of the selected recordings. */
 import { audioFiles } from './audio-files';
 
 export const soundIds = [
-  'collision-soft',
-  'collision-medium',
-  'collision-hard',
+  'collision',
   'crush',
-  'burning-fire',
-  'tire-screech',
-  'machine-gun',
-  'bullet-ricochet-1',
-  'bullet-ricochet-2',
-  'bullet-ricochet-3',
-  'rocket-launch',
-  'rocket-explosion',
-  'combustible-explosion',
-  'electric-charge',
-  'electric-bolt',
-  'ghost-mode',
-  'attractor',
-  'flamethrower',
+  'fire',
+  'tires',
+  'gunfire',
+  'ricochet',
+  'explosion',
   'boost',
 ] as const;
 export type SoundId = (typeof soundIds)[number];
@@ -32,15 +21,15 @@ export const audioSetNames = [
   ),
 ];
 
-const filePath = (set: string, id: SoundId) => `../assets/audio/${set}/${id}.mp3`;
+const filePath = (set: string, id: SoundId) => `../assets/audio/${set}/${id}.opus`;
 const defaultFiles = Object.fromEntries(
-  soundIds.map((id) => [id, audioFiles[filePath('default', id)]]),
+  soundIds.map((id) => [id, audioFiles[filePath('cleared', id)]]),
 ) as Record<SoundId, string>;
 for (const id of soundIds) {
   if (!defaultFiles[id]) throw new Error(`Missing default audio file: ${id}`);
 }
 
-/** The default file for each named effect; retained for diagnostics and the sound lab. */
+/** The selected baseline recording for each effect. */
 export const soundCatalog = Object.fromEntries(
   soundIds.map((id) => [id, { kind: 'recording' as const, url: defaultFiles[id] }]),
 ) as Record<SoundId, { kind: 'recording'; url: string }>;

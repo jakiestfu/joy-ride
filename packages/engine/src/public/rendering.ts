@@ -20,23 +20,6 @@ export type {
 } from '../rendering/scene/screen-shake';
 export type { SurfaceTone } from '../rendering/marks/skid-style';
 
-export {
-  ElectricitySimulation,
-  electricityContains,
-  electricityBounds,
-} from '../rendering/weapons/electricity';
-export type {
-  ElectricPoint,
-  ElectricSegment,
-  ElectricityDomain,
-  ElectricityDischarge,
-  ElectricityEmission,
-  ElectricityShape,
-  ElectricityOptions,
-} from '../rendering/weapons/electricity';
-export { WebGLElectricity } from '../rendering/weapons/webgl-electricity';
-export type { ElectricityStyle } from '../rendering/weapons/webgl-electricity';
-
 export { applyRenderingSettings } from '../options/render-options';
 
 export { loadRenderer } from '../rendering/load-renderer';

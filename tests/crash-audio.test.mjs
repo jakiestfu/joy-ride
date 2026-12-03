@@ -3,131 +3,99 @@ import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { statSync } from 'node:fs';
 import { installAudioFetch } from './helpers/audio-fetch.mjs';
+
 beforeEach(installAudioFetch);
-test('crash audio regressions', async () => {
-  {
-    const { CrashAudio, crashClipFor, crashPlayback, crashClipUrls } =
-      await import('../packages/engine/src/audio/crash-audio.ts');
-    const sizes = Object.fromEntries(
-      Object.entries(crashClipUrls).map(([kind, uri]) => {
-        assert.match(
-          new URL(uri, 'http://localhost').pathname,
-          /^\/packages\/engine\/src\/assets\/audio\/default\/.+\.mp3$/,
-        );
-        const name = { low: 'soft', mid: 'medium', high: 'hard' }[kind];
-        return [
-          kind,
-          statSync(`packages/engine/src/assets/audio/default/collision-${name}.mp3`).size,
-        ];
-      }),
-    );
-    assert.deepEqual(Object.keys(sizes), ['low', 'mid', 'high']);
-    assert.ok(Object.values(sizes).every((size) => size > 2500));
-    for (const kind of Object.keys(sizes)) {
-      const result = spawnSync(
-        'ffmpeg',
-        [
-          '-hide_banner',
-          '-i',
-          `packages/engine/src/assets/audio/default/collision-${{ low: 'soft', mid: 'medium', high: 'hard' }[kind]}.mp3`,
-          '-af',
-          'volumedetect',
-          '-f',
-          'null',
-          '-',
-        ],
-        { encoding: 'utf8' },
-      );
-      if (result.error?.code === 'ENOENT') break;
-      assert.equal(result.status, 0, `${kind} crash clip must decode`);
-      const peak = Number(result.stderr.match(/max_volume: (-?[\d.]+) dB/)?.[1]);
-      assert.ok(peak > -45, `${kind} crash clip is silent or too quiet (${peak} dB)`);
-    }
-    assert.equal(crashClipFor(2), 'low');
-    assert.equal(crashClipFor(6), 'mid');
-    assert.equal(crashClipFor(15), 'high');
-    const soft = crashPlayback(2, 0.5);
-    const medium = crashPlayback(6, 0.5);
-    const hard = crashPlayback(15, 0.5);
-    assert.ok(
-      soft.volume < medium.volume && medium.volume < hard.volume <= 1,
-      'crash volume should rise with impact speed',
-    );
-    assert.ok(
-      soft.rate < medium.rate && medium.rate < hard.rate,
-      'crash pitch should rise subtly with impact speed',
-    );
-    assert.ok(
-      crashPlayback(6, 0).rate < medium.rate && medium.rate < crashPlayback(6, 1).rate,
-      'equal-speed crashes should have slight pitch variation',
-    );
-    let decoded = 0;
-    const played = [];
-    const sources = [];
-    const gain = () => ({
-      gain: { value: 0 },
-      disconnected: false,
-      connect(next) {
-        return next;
-      },
-      disconnect() {
-        this.disconnected = true;
-      },
-    });
-    const context = {
-      currentTime: 0,
-      destination: gain(),
-      createGain: gain,
-      async decodeAudioData(data) {
-        decoded++;
-        return { bytes: data.byteLength };
-      },
-      createBufferSource() {
-        const source = {
-          buffer: null,
-          playbackRate: { value: 1 },
-          stopped: false,
-          connect(next) {
-            return next;
-          },
-          disconnect() {},
-          start() {
-            played.push(this.buffer.bytes);
-          },
-          stop() {
-            this.stopped = true;
-            queueMicrotask(() => this.onended?.());
-          },
-        };
-        sources.push(source);
-        return source;
-      },
-    };
-    const audio = new CrashAudio(context);
-    for (let i = 0; decoded < 3 && i < 20; i++)
-      await new Promise((resolve) => setTimeout(resolve, 5));
-    assert.equal(decoded, 3, 'all three audio files should decode');
-    await Promise.resolve();
-    audio.play(2);
-    audio.play(6);
-    assert.deepEqual(played, [sizes.low], 'solid hits need a short repeat guard');
-    context.currentTime = 0.18;
-    audio.play(6);
-    context.currentTime = 0.36;
-    audio.play(15);
-    assert.deepEqual(played, [sizes.low, sizes.mid, sizes.high]);
-    assert.ok(
-      sources.every(
-        (source) => source.playbackRate.value >= 0.9 && source.playbackRate.value <= 1.06,
-      ),
-      'playback pitch exceeded the intended range',
-    );
-    audio.silence();
-    await Promise.resolve();
-    assert.ok(sources.every((source) => source.stopped));
-    audio.dispose();
-    console.log(
-      'Three file-backed crash clips, speed-based pitch and volume, cooldowns, and cleanup passed.',
-    );
+
+test('one car-body sample covers collision strengths with restrained speed-based pitch', async () => {
+  const { CrashAudio, crashPlayback } = await import('../packages/engine/src/audio/crash-audio.ts');
+  const path = 'packages/engine/src/assets/audio/cleared/collision.opus';
+  const size = statSync(path).size;
+  assert.ok(size > 2500);
+  const decodedFile = spawnSync(
+    'ffmpeg',
+    ['-hide_banner', '-i', path, '-af', 'volumedetect', '-f', 'null', '-'],
+    { encoding: 'utf8' },
+  );
+  if (decodedFile.error?.code !== 'ENOENT') {
+    assert.equal(decodedFile.status, 0, 'the selected collision must decode');
+    const peak = Number(decodedFile.stderr.match(/max_volume: (-?[\d.]+) dB/)?.[1]);
+    assert.ok(peak > -45, 'the collision must contain an audible signal');
   }
+  const soft = crashPlayback(2);
+  const medium = crashPlayback(6);
+  const hard = crashPlayback(15);
+  assert.ok(soft.volume < medium.volume && medium.volume < hard.volume && hard.volume <= 1);
+  assert.ok(soft.rate < medium.rate && medium.rate < hard.rate);
+  for (const speed of [-5, 0, 2, 6, 15, 18, 100]) {
+    const playback = crashPlayback(speed);
+    assert.ok(
+      Math.abs(12 * Math.log2(playback.rate)) <= 0.5 + 1e-9,
+      'collision pitch stays within half a semitone',
+    );
+    assert.deepEqual(crashPlayback(speed), playback, 'equal impact speeds produce equal pitch');
+  }
+  assert.deepEqual(crashPlayback(100), crashPlayback(18), 'extreme speeds clamp safely');
+  let decoded = 0;
+  const sources = [];
+  const gain = () => ({
+    gain: { value: 0 },
+    connect(next) {
+      return next;
+    },
+    disconnect() {},
+  });
+  const context = {
+    currentTime: 0,
+    destination: gain(),
+    createGain: gain,
+    async decodeAudioData(data) {
+      decoded++;
+      return { bytes: data.byteLength };
+    },
+    createBufferSource() {
+      const source = {
+        buffer: null,
+        playbackRate: { value: 1 },
+        stopped: false,
+        connect(next) {
+          this.gain = next;
+          return next;
+        },
+        disconnect() {},
+        start() {},
+        stop() {
+          this.stopped = true;
+          queueMicrotask(() => this.onended?.());
+        },
+      };
+      sources.push(source);
+      return source;
+    },
+  };
+  const audio = new CrashAudio(context);
+  await audio.loadComplete;
+  assert.equal(decoded, 1, 'only one recording is decoded');
+  for (const speed of [NaN, Infinity, -1, 0.5]) audio.play(speed);
+  assert.equal(sources.length, 0, 'invalid and negligible impacts stay silent');
+  audio.play(2);
+  audio.play(6);
+  assert.equal(sources.length, 1, 'repeated contacts retain the short cooldown');
+  context.currentTime = 0.18;
+  audio.play(6);
+  context.currentTime = 0.36;
+  audio.play(15);
+  assert.equal(sources.length, 3);
+  for (let i = 0; i < sources.length; i++) {
+    assert.equal(sources[i].buffer, sources[0].buffer, 'all strengths reuse the same buffer');
+    assert.equal(sources[i].buffer.bytes, size);
+    assert.equal(sources[i].playbackRate.value, [soft, medium, hard][i].rate);
+    assert.equal(sources[i].gain.gain.value, [soft, medium, hard][i].volume);
+  }
+  audio.silence();
+  await Promise.resolve();
+  assert.ok(sources.every((source) => source.stopped));
+  audio.dispose();
+  context.currentTime = 1;
+  audio.play(15);
+  assert.equal(sources.length, 3, 'disposed audio cannot start another impact');
 });

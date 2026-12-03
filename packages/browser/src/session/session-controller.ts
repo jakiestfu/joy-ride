@@ -365,7 +365,6 @@ export class SessionController {
       flamethrower: !!keys.flamethrower,
       rocket: !!touch.rocket,
       ghost: !!keys.ghost || this.ghostPreview,
-      attractor: !!keys.attractor || !!touch.attractor,
     };
   };
 

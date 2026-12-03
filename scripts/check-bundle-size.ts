@@ -7,7 +7,7 @@ const dist = new URL('../dist/', import.meta.url);
 const budgets = {
   embedJavaScript: 900_000,
   embedNonAudio: 1_750_000,
-  audioAssets: 300_000,
+  audioAssets: 200_000,
   siteChunk: 700_000,
   initialPageJavaScript: 365_610,
 };
@@ -23,14 +23,14 @@ const transferSize = async (file: string) => {
   const bytes = await readFile(join(fileURLToPath(dist), file));
   return /\.(?:js|css|svg)$/.test(file) ? gzipSync(bytes).byteLength : bytes.byteLength;
 };
-const audioFiles = embedFiles.filter((file) => file.endsWith('.mp3'));
-if (!audioFiles.length) throw new Error('The embed build must emit audio as separate MP3 assets');
+const audioFiles = embedFiles.filter((file) => file.endsWith('.opus'));
+if (!audioFiles.length) throw new Error('The embed build must emit audio as separate Opus assets');
 for (const file of embedFiles.filter((file) => file.endsWith('.js'))) {
   const source = await readFile(join(fileURLToPath(dist), file), 'utf8');
   if (/data:audio\/[^;]+;base64,/i.test(source))
     throw new Error(`Audio is inlined in ${file}; emit a file URL instead`);
 }
-const nonAudioFiles = embedFiles.filter((file) => !file.endsWith('.mp3'));
+const nonAudioFiles = embedFiles.filter((file) => !file.endsWith('.opus'));
 const embedNonAudio = (await Promise.all(nonAudioFiles.map(transferSize))).reduce(
   (sum, bytes) => sum + bytes,
   0,

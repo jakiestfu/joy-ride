@@ -5,7 +5,7 @@ import {
   type DocumentProjection,
 } from '../../rendering/scene/page-scene';
 import type { Rect, Glyph, TextFragment, TextRun } from '../artwork/artwork-types';
-import { glyphFragments, carveInk, blastInk } from '../artwork/artwork-fragments';
+import { carveInk, blastInk } from '../artwork/artwork-fragments';
 import {
   discoverTextArtwork,
   discoverGraphicArtwork,
@@ -33,7 +33,6 @@ import {
   type LetterMotion,
 } from '../artwork/letter-motion';
 import { effectResetAlpha } from '../../rendering/effect-reset';
-import { attractPiece, type AttractorField } from '../zones/attractor';
 import { rocketAreaImpact, type AreaImpact } from '../collision/area-impact';
 import type { TirePaintSource } from '../../rendering/marks/tire-paint';
 import { flamethrowerDefaults, type FlamethrowerProfile } from '../../vehicle/presets';
@@ -1275,24 +1274,23 @@ export class DomCollisions implements SceneGeometry {
   }
 
   /** Advance loose text once, after all cars have had a chance to strike it. */
-  endStep(dt: number, attractor: AttractorField | null = null) {
+  endStep(dt: number) {
     const started = performance.now();
     const wallRects = this.walls.map((wall) => wall.rect);
-    const advance = (body: LetterMotion, pushable: boolean) => {
-      if (!body.detached && !(attractor && pushable)) {
+    const advance = (body: LetterMotion) => {
+      if (!body.detached) {
         if (body.impactCooldown > 0) body.impactCooldown = Math.max(0, body.impactCooldown - dt);
         return;
       }
-      attractPiece(body, attractor, dt, pushable);
       advanceLetterAgainstWalls(body, dt, wallRects);
     };
     for (const run of this.runs)
       for (const glyph of run.glyphs) {
         if (glyph.burnFinished) continue;
-        if (run.kind === 'pushable') advance(glyph, true);
+        if (run.kind === 'pushable') advance(glyph);
         else
           for (const body of glyph.fragments ?? [])
-            if (!body.destroyed && !body.burnFinished) advance(body, false);
+            if (!body.destroyed && !body.burnFinished) advance(body);
       }
     const completedRoots = new Map<Element, boolean>();
     for (const run of this.runs) {
@@ -1387,37 +1385,6 @@ export class DomCollisions implements SceneGeometry {
       );
     }
     return hit.point;
-  }
-
-  arcTargets(center: Vec2, radius: number) {
-    const targets: { key: unknown; point: Vec2; bounds: Rect }[] = [];
-    for (const run of this.runs)
-      for (const glyph of run.glyphs) {
-        if (glyph.burnFinished) continue;
-        const bodies =
-          run.kind === 'pushable'
-            ? [glyph]
-            : glyphFragments(glyph).filter((p) => !p.destroyed && !p.burnFinished);
-        let nearest: Vec2 | null = null,
-          nearestBounds: Rect | null = null,
-          distance = Infinity;
-        for (const body of bodies) {
-          const rect = letterCollisionRect(body);
-          const point = v(
-            Math.max(rect.x, Math.min(rect.x + rect.width, center.x)),
-            Math.max(rect.y, Math.min(rect.y + rect.height, center.y)),
-          );
-          const d = magnitude(minus(point, center));
-          if (d <= radius && d < distance) {
-            nearest = point;
-            nearestBounds = rect;
-            distance = d;
-          }
-        }
-        if (nearest && nearestBounds)
-          targets.push({ key: glyph, point: nearest, bounds: nearestBounds });
-      }
-    return targets;
   }
 
   /** Sweep the rocket, then impulse nearby pushable and destructible debris. */

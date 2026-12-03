@@ -16,7 +16,6 @@ export const homeLiquidDefinitions = {
     base: 'water',
     color: '#74acc4',
     thickness: 0.14,
-    conductive: true,
     opacity: 0.52,
   },
   'demo-mud': {
@@ -41,7 +40,7 @@ export function homeLiquidSlot<T>(
 
 export const liquidDescriptions = {
   oil: 'Burnable. Reduces grip for four seconds.',
-  water: 'Thin, translucent, and conductive.',
+  water: 'Thin, translucent, and slippery.',
   mud: 'Thick. Reduces grip and speed for three seconds.',
   paint: 'Any color, with tire pickup and pigment mixing.',
 };

@@ -9,7 +9,7 @@
 - `marks/`: skid paths, tire marks, paint, and smoke.
 - `fluid/`: liquids, smoke, ghost fields, and their presentation.
 - `fire/`: combustion masks and tire fire.
-- `weapons/`: weapon visuals, electricity, and sparks.
+- `weapons/`: weapon visuals and sparks.
 - `debris/`: debris artwork and drawing.
 - `gpu/`: shared WebGL resource and state helpers.
 - `webgl-fluid/`: the fluid solver, shaders, and GPU timer.
@@ -30,9 +30,7 @@ React owns setup and controls, not simulation state or drawing.
    sparks, then advances fire and smoke at their configured solver rates.
 4. `MaterialInteractions.stepFire` snapshots active fire contacts and exposes each
    registered heat domain. Page artwork, painted DOM surfaces, canvas objects, and
-   liquid pools keep their own ignition and burn state. Conductive domains supply
-   discharge paths and optional ignition responses; the built-in liquid domain
-   shares the connected wet-field region with liquid fire.
+   liquid pools keep their own ignition and burn state. Liquid fire uses the connected wet-field region to spread across touching pools.
 
 `Renderer.advanceEffects` does not draw. `GameWorld` owns step order and each vehicle owns its own
 health, weapon state, and tire paint. `DomCollisions` owns page-object rules.
@@ -76,15 +74,11 @@ stamps, solver timing, and their resource and checkpoint lifecycle.
 timing, and their GPU lifecycle. Ghost bodies feed their image silhouette and detail
 into the same WebGL2 dye, advection, display shader, and quality settings as regular
 smoke. `VehiclePickupLayer` replaces only an affected vehicle body with a localized WebGL2 deforming material. Full RGBA displacement replaces the original sprite, including its silhouette; a soft radial wave refracts locally from the actual silhouette contact without whole-body compression. Relative contact velocity, including angular motion, controls radial propagation, strength, and timing. Pickup particle origins sample the painted silhouette as the radial wave spreads, emitting two motes on a fixed 55 ms cadence. Small round motes drift along the pickup’s incoming path at 16–24% of the relative contact speed, with a narrow per-particle variation. They remain independent in scene coordinates after birth, producing a short wind trail behind the moving vehicle. They share the Sparks GPU batch with individual RGB colors; camera projection applies no screen-space lift. `VehiclePickupEffect` keeps up to three fixed-step pulses on each entity, including checkpoint and reset state. Sprite uploads and Gaussian glow coverage are cached by image/crop/damage revision, surfaces are capped at 400 × 400, and inactive pulses submit no GPU work.
-`VehicleElectricityLayer` advances electrical
-effects in the fixed step at a bounded 60 Hz cadence and draws their current
-state during presentation.
 `LiquidLayer` owns `GroundLiquids`, `LiquidAuthoring`, and liquid text occlusion.
 It is the single coordinate and lifecycle boundary for authored and emitted
 liquids. `GroundLiquids` owns patch resources and checkpoints.
 `liquid-contact-sampler` turns live coverage into tire materials and pigment;
-`liquid-conduction` builds wet
-electrical paths; `liquid-burning-sources` samples active fire for cross-material
+`liquid-burning-sources` samples active fire for cross-material
 transfer. `LiquidAuthoring` owns initial deposits and reconciles `data-jr-liquid`
 elements with the same `LiquidShapeField` used by emitted streams. `liquid-footprint`
 rasterizes authored element shapes. Native element text stays sharp while the

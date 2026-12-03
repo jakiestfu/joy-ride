@@ -10,53 +10,6 @@ const smoothstep = (value: number) => {
   return x * x * (3 - 2 * x);
 };
 
-// Measured in the decoded CC0 recording, excluding its attack and decaying tail.
-// The 40 ms head/tail windows have ~0.48 normalized correlation at 48 kHz.
-export const tireLoopRegion = { start: 0.981, end: 1.4505, crossfade: 0.04 } as const;
-
-/** Bake one circular overlap; a buffer source can then loop without retriggers. */
-export function createTireLoop(context: BaseAudioContext, recording: AudioBuffer): AudioBuffer {
-  const { sampleRate } = recording;
-  const start = Math.round(tireLoopRegion.start * sampleRate);
-  const end = Math.round(tireLoopRegion.end * sampleRate);
-  const overlap = Math.round(tireLoopRegion.crossfade * sampleRate);
-  if (recording.length < end) throw new Error('Tire recording is shorter than its loop region.');
-  const length = end - start - overlap;
-  const buffer = context.createBuffer(recording.numberOfChannels, length, sampleRate);
-  for (let channel = 0; channel < recording.numberOfChannels; channel++) {
-    const input = recording.getChannelData(channel);
-    const output = buffer.getChannelData(channel);
-    let mean = 0;
-    for (let i = start; i < end; i++) mean += input[i];
-    mean /= end - start;
-    let headPower = 0,
-      tailPower = 0,
-      product = 0;
-    for (let i = 0; i < overlap; i++) {
-      const head = input[start + i] - mean;
-      const tail = input[end - overlap + i] - mean;
-      headPower += head * head;
-      tailPower += tail * tail;
-      product += head * tail;
-    }
-    const correlation = clamp(product / Math.sqrt(headPower * tailPower || 1), 0, 1);
-    // Begin AFTER the head window. The blended tail ends immediately before
-    // this first sample, so the wrap is a consecutive pair of recorded samples.
-    for (let i = 0; i < length - overlap; i++) output[i] = input[start + overlap + i] - mean;
-    for (let i = 0; i < overlap; i++) {
-      const angle = (i / (overlap - 1)) * Math.PI * 0.5;
-      const a = Math.cos(angle);
-      const b = Math.sin(angle);
-      // Equal-power for noise, corrected for the correlated tonal component:
-      // no artificial volume bump or dip through the overlap.
-      const normalization = Math.sqrt(1 + 2 * correlation * a * b);
-      output[length - overlap + i] =
-        ((input[end - overlap + i] - mean) * a + (input[start + i] - mean) * b) / normalization;
-    }
-  }
-  return buffer;
-}
-
 export type TireAudioContact = {
   skidding: boolean;
   slipMps: number;
@@ -134,8 +87,8 @@ export class TireAudio {
 
   private async load() {
     try {
-      const clip = await soundBank(this.context).load('tire-screech');
-      if (!this.disposed) this.clip = createTireLoop(this.context, clip);
+      const clip = await soundBank(this.context).load('tires');
+      if (!this.disposed) this.clip = clip;
     } catch (error) {
       if (!this.disposed) console.warn('Joy Ride tire sound could not load.', error);
     }

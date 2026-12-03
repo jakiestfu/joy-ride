@@ -8,7 +8,7 @@ test('playground configuration regressions', async () => {
       NonSerializableDependencyError,
     } = await import('../packages/engine/src/authoring/config/configuration.ts');
     const configuration = createPlaygroundConfiguration({
-      audioSet: 'cc0-preview',
+      audioSet: 'cleared',
       persist: { vehicle: false, audio: true },
       definitions: {
         liquids: { ink: { base: 'paint', color: '#5271ff' } },
@@ -32,7 +32,7 @@ test('playground configuration regressions', async () => {
       configuration,
     );
     assert.equal(configuration?.game.masterVolume, 0.2);
-    assert.equal(configuration.audioSet, 'cc0-preview');
+    assert.equal(configuration.audioSet, 'cleared');
     assert.deepEqual(configuration.persist, { vehicle: false, audio: true });
     assert.equal(configuration.dialog.dialogTheme, 'dark');
     assert.equal(configuration.version, 3);

@@ -52,7 +52,6 @@ test('reset regressions', async () => {
       activeVehicles: [],
       focusVehicle: null,
       screenShake: { reset() {} },
-      electricity: { reset() {} },
       skidTracks: { fade() {} },
       combustion: { clearTireHistory() {} },
     });

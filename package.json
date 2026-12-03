@@ -1,7 +1,7 @@
 {
   "name": "@joy-ride/game",
   "private": false,
-  "version": "0.26.1",
+  "version": "0.27.0",
   "description": "Drive through any website with cars, tire marks, liquids, fire, and breakable artwork.",
   "type": "module",
   "repository": {
@@ -61,7 +61,7 @@
     "dev": "pnpm run build:libraries && node scripts/prepare-site.ts && pnpm --parallel --filter @joy-ride/engine --filter @joy-ride/browser --filter @joy-ride/ui --filter @joy-ride/site dev",
     "screenshots": "node scripts/capture-scenes.ts",
     "vehicle-editor": "node scripts/vehicle-editor.ts",
-    "sync:versions": "node scripts/sync-versions.ts && node scripts/sync-audio-assets.ts",
+    "sync:versions": "node scripts/sync-versions.ts && node scripts/prepare-audio.ts && node scripts/sync-audio-assets.ts",
     "check:versions": "node scripts/sync-versions.ts --check",
     "build": "pnpm run sync:versions && pnpm run typecheck && pnpm run build:libraries && node scripts/prepare-site.ts && pnpm --filter @joy-ride/site build && node scripts/export-site.ts",
     "build:package": "pnpm run sync:versions && pnpm run typecheck && pnpm --filter @joy-ride/embed build:package",
@@ -101,10 +101,7 @@
     "check:bookmarklet": "vitest run tests/bookmarklet.test.mjs",
     "check:dom": "vitest run tests/crush-paint.test.mjs tests/dom-collision.test.mjs tests/svg-viewport.test.mjs",
     "check:page-layers": "vitest run tests/page-layers.test.mjs",
-    "check:attractor": "vitest run tests/attractor.test.mjs",
-    "check:sparks": "vitest run tests/electric-sparks.test.mjs tests/sparks.test.mjs",
-    "check:electricity": "vitest run tests/electricity.test.ts",
-    "check:lightning": "vitest run tests/electrical-effects.test.ts tests/lightning.test.mjs",
+    "check:sparks": "vitest run tests/sparks.test.mjs",
     "check:damage": "vitest run tests/damage.test.mjs",
     "check:liquid": "vitest run tests/auto-paint.test.mjs tests/dom-paint.test.mjs tests/dom-liquid.test.mjs tests/liquid-shape-field.test.mjs tests/liquid-footprint.test.mjs tests/liquid.test.mjs tests/liquid-definition.test.mjs tests/liquid-fire.test.mjs tests/liquid-exit.test.mjs tests/liquid-pour.test.mjs",
     "check:handling": "vitest run tests/handling.test.mjs",
@@ -115,7 +112,6 @@
     "check:smoke": "vitest run tests/browser-toy-performance.test.mjs tests/smoke.test.mjs tests/vehicle-lighting.test.mjs",
     "check:skid": "vitest run tests/skid-style.test.mjs",
     "check:proximity": "vitest run tests/proximity.test.mjs",
-    "check:electric": "vitest run tests/electric-audio.test.mjs",
     "check:launch": "vitest run tests/boost-visual.test.mjs tests/launch.test.mjs",
     "check:logo": "vitest run tests/logo-destruction.test.mjs tests/svg-viewport.test.mjs",
     "check:vehicle-readout": "vitest run tests/vehicle-readout.test.mjs",
@@ -141,10 +137,11 @@
     "test:run": "vitest run",
     "docs:options": "node --import tsx scripts/sync-option-docs.ts",
     "prepack": "node -e \"throw new Error('Use npm pack ./packages/embed/dist or pnpm run publish:package.')\"",
-    "sync:audio": "node scripts/sync-audio-assets.ts",
+    "sync:audio": "node scripts/prepare-audio.ts && node scripts/sync-audio-assets.ts",
     "dev:fixtures": "node scripts/browser-fixtures.ts",
     "build:libraries": "pnpm --filter @joy-ride/engine build && pnpm --filter @joy-ride/browser build && pnpm --filter @joy-ride/ui build",
-    "generate:sfx": "node scripts/generate-sfx.ts"
+    "generate:sfx": "node scripts/generate-sfx.ts",
+    "prepare:audio": "node scripts/prepare-audio.ts"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

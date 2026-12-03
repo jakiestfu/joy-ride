@@ -413,7 +413,7 @@ Built-in vehicles are grouped as **Classics** (`porsche-911-997`, `toyota-supra-
 
 ### Slot assignments
 
-Slots are numbered 1–9. The default assignments are oil emission, machine gun, flamethrower, rocket, ghost, attractor, and lightning in slots 1–7. Slots 8–9 are unassigned. `false` disables an assignment. Available assignments keep their authored order, but their keyboard and `useSlot` numbers close gaps when a slot or tool is disabled. A key already held when assignments change must be released before it can activate its new tool. `handle.state.slots` retains the authored assignments.
+Slots are numbered 1–9. The default assignments are oil emission, machine gun, flamethrower, rocket, and ghost in slots 1–5. Slots 6–9 are unassigned. `false` disables an assignment. Available assignments keep their authored order, but their keyboard and `useSlot` numbers close gaps when a slot or tool is disabled. A key already held when assignments change must be released before it can activate its new tool. `handle.state.slots` retains the authored assignments.
 
 ```ts
 ride.player?.update({
@@ -423,52 +423,15 @@ ride.player?.update({ slots: { 1: { rate: 3 } } });
 ride.player?.useSlot(1);
 ```
 
-| Field        | Values                                                                                                       |
-| ------------ | ------------------------------------------------------------------------------------------------------------ |
-| `action`     | `'eject'`, `'machineGun'`, `'flamethrower'`, `'rocket'`, `'ghost'`, `'attractor'`, `'lightning'`, `'boost'`. |
-| `activation` | `'tap'` or `'hold'`; default hold.                                                                           |
-| `liquid`     | Required for eject; forbidden for other actions.                                                             |
-| `rate`       | Eject dose per second while held; positive; default 6.                                                       |
-| `amount`     | Eject pulse dose; positive; default 0.65.                                                                    |
+| Field        | Values                                                                         |
+| ------------ | ------------------------------------------------------------------------------ |
+| `action`     | `'eject'`, `'machineGun'`, `'flamethrower'`, `'rocket'`, `'ghost'`, `'boost'`. |
+| `activation` | `'tap'` or `'hold'`; default hold.                                             |
+| `liquid`     | Required for eject; forbidden for other actions.                               |
+| `rate`       | Eject dose per second while held; positive; default 6.                         |
+| `amount`     | Eject pulse dose; positive; default 0.65.                                      |
 
 Liquid doses are engine units, not litres. The `toolsEnabled` switch and ghost rules apply to player and JS-created vehicles. Tool use and liquid emission are unlimited. Direct `ride.pour` places liquid in the scene. There are no HTML vehicle/weapon-slot attributes.
-
-### Lightning and electrical fields
-
-Hold **7** to charge lightning; it fires after 1.1 seconds. Releasing early cancels it. Targets include nearby breakable, burnable, or pushable objects and vehicles, with a preference for targets ahead. The default range is one third of the viewport width; set `lightning.rangeM` for a fixed range or `forwardBias: 0` to target only by distance. Hold to repeat; each discharge keeps its charge time.
-
-A hit halves a vehicle’s current speed and its speed/drive-force limits for four seconds. Another hit refreshes the duration. The shooter and ghost vehicles are excluded, and shocks do not damage vehicle health. Reset and checkpoints include this status.
-
-Configure a vehicle's optional `lightning` profile in code:
-
-```ts
-const definitions = JoyRide.define({
-  vehicles: {
-    electric: {
-      base: 'porsche-911-997',
-      lightning: {
-        rangeM: 10,
-        forwardBias: 1.5,
-        chargeSeconds: 1.1,
-        statusSeconds: 4,
-        speedFactor: 0.5,
-        impactRadiusM: 1.6,
-        damage: 75,
-        impulse: 1,
-        ignite: true,
-      },
-    },
-  },
-});
-```
-
-`lightningDefaults`, `lightningProfile`, and `LightningProfile` are available from `@joy-ride/engine/vehicles`. Lightning pushes movable targets and respects their damage and burning capabilities. Advanced hosts can import `AreaImpact`, `rocketAreaImpact`, and `rocketImpactDefaults` from `@joy-ride/engine/physics`, and apply them through `SceneGeometry.applyAreaImpact`. Debug view shows the lightning range.
-
-Conductive liquid carries lightning to connected objects and vehicles, even beyond the initial range. Dry gaps and nonconductive material stop it. Set `conductive: true` or `false` in a liquid definition to override its base material.
-
-Hold **6** to attract loose pieces. A soft electrical field follows its pull radius; existing channels stay in place as the car moves.
-
-A connected strike flashes along its path and fades over 1.5 seconds. Camera shake respects `screenShake`; customize the `lightning` entry in `screenShakeProfiles` to change it.
 
 ### Vehicle definition fields
 
@@ -557,7 +520,7 @@ ride.bind('.paint-pad', { liquid: { kind: 'paint', color: '#5271ff', distanceM: 
 | `opacity`     | `data-jr-liquid-opacity`     | 0…1, multiplied by the recipe's opacity.                                      |
 | `deformation` | `data-jr-liquid-deformation` | 0…4.                                                                          |
 
-Liquids inherit their recipe’s handling, fire, and electrical properties. HTML liquids follow the element’s border, rounded corners, and transforms; SVG liquids follow the filled shape and supported clip paths. Tire contact can deform either without adding volume. Text and other HTML content stay above the liquid.
+Liquids inherit their recipe’s handling and fire properties. HTML liquids follow the element’s border, rounded corners, and transforms; SVG liquids follow the filled shape and supported clip paths. Tire contact can deform either without adding volume. Text and other HTML content stay above the liquid.
 
 With `game.autoPaint: true`, eligible colored HTML backgrounds and SVG fills become paint. Named colors, HSL, OKLCH, and Display P3 are supported. Neutral colors, pale tints, and nearly black backgrounds stay unchanged. Use `data-jr-auto-paint="false"` on an element or ancestor to exclude it. Unsupported SVG masks and clips remain ordinary artwork. Paint mixes with tire pigment. Use `ride.pour` or an emitter for liquid placed independently of an element.
 
@@ -565,20 +528,19 @@ With `game.autoPaint: true`, eligible colored HTML backgrounds and SVG fills bec
 
 Built-ins include `oil`, `water`, `mud`, `paint`, `iridescent-oil`, `clear-water`, `wet-clay`, and experimental `concept-water`, `concept-oil`, `concept-syrup`, `concept-clay`, `concept-lava`, `concept-acid`, and `concept-paint`.
 
-| Field           | Meaning                                                                                   |
-| --------------- | ----------------------------------------------------------------------------------------- |
-| `base`          | Existing built-in or catalog liquid name.                                                 |
-| `color`         | Six-digit hex or RGB tuple, 0…255 channels.                                               |
-| `thickness`     | Material thickness, 0…1.                                                                  |
-| `deformation`   | Tire-driven outline deformation, 0…4.                                                     |
-| `opacity`       | Material opacity, 0…1.                                                                    |
-| `burnLifetime`  | Positive seconds of fuel at an ignited location.                                          |
-| `conductive`    | Boolean; inherit the base material. Water conducts; oil, paint and mud do not by default. |
-| `burnable`      | Boolean; inherit the base material. Oil burns; water, paint and mud do not by default.    |
-| `fireSpreadMps` | Positive connected-surface fire-front speed.                                              |
-| `effect`        | Optional status-effect definition refreshed on wheel contact.                             |
+| Field           | Meaning                                                                                |
+| --------------- | -------------------------------------------------------------------------------------- |
+| `base`          | Existing built-in or catalog liquid name.                                              |
+| `color`         | Six-digit hex or RGB tuple, 0…255 channels.                                            |
+| `thickness`     | Material thickness, 0…1.                                                               |
+| `deformation`   | Tire-driven outline deformation, 0…4.                                                  |
+| `opacity`       | Material opacity, 0…1.                                                                 |
+| `burnLifetime`  | Positive seconds of fuel at an ignited location.                                       |
+| `burnable`      | Boolean; inherit the base material. Oil burns; water, paint and mud do not by default. |
+| `fireSpreadMps` | Positive connected-surface fire-front speed.                                           |
+| `effect`        | Optional status-effect definition refreshed on wheel contact.                          |
 
-`burnable` and `conductive` are independent and inherit from the base liquid. For example, `{ base: 'paint', burnable: true, conductive: true, burnLifetime: 8 }` both burns and carries electricity; `{ base: 'oil', burnable: false }` keeps oil's handling without catching fire. Flames, explosions, lightning heat, and connected fire spread all respect `burnable`. Newly burnable materials default to 12 seconds of fuel and 3.2 metres/second of fire spread unless overridden.
+`burnable` inherits from the base liquid. For example, `{ base: 'paint', burnable: true, burnLifetime: 8 }` makes paint flammable; `{ base: 'oil', burnable: false }` keeps oil's handling without catching fire. Flames, explosions, and connected fire spread all respect `burnable`. Newly burnable materials default to 12 seconds of fuel and 3.2 metres/second of fire spread unless overridden.
 
 Burning text, SVG artwork, painted HTML boxes, combustible objects, and burnable liquid can ignite nearby materials. Text and SVG spread through neighboring ink, liquids spread through connected wet cells, and combustible objects follow their health and explosion lifecycle. Heat crosses between those materials at nearby burning points; the same scene-fire renderer draws their flames and smoke. A colored element with `data-jr-burnable` burns as a surface; add `data-jr-combustible` when it should also have health and an explosion.
 
@@ -897,7 +859,7 @@ Quality defaults to `high`. Changing `game.quality` updates smoke, ghost vapor, 
 
 ### Tools
 
-`game.toolsEnabled` enables or disables vehicle tools. Boost stays available, including in the `sfw` preset. Tool use is unlimited. Tool IDs are `eject`, `machineGun`, `flamethrower`, `rocket`, `ghost`, `attractor`, `lightning`, and `boost`. See [Slot assignments](#jr-doc-slot-assignments) to assign them to a vehicle.
+`game.toolsEnabled` enables or disables vehicle tools. Boost stays available, including in the `sfw` preset. Tool use is unlimited. Tool IDs are `eject`, `machineGun`, `flamethrower`, `rocket`, `ghost`, and `boost`. See [Slot assignments](#jr-doc-slot-assignments) to assign them to a vehicle.
 
 ### Accent and dialog font
 

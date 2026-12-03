@@ -12,6 +12,7 @@ import { RocketAudio } from './rocket-audio';
 import { clampVolume } from './proximity';
 import { soundBank, disposeSoundBank } from './sound-bank';
 import { SampleLoop, SampleShot } from './sample-audio';
+import { NoiseLoop } from './noise-audio';
 import { weaponAudioConfig } from './weapon-audio-config';
 import { audioMixDb, gainFromDb } from './audio-mix';
 
@@ -28,15 +29,12 @@ export class EngineAudio {
   private boost: BoostAudio | null = null;
   private rockets: RocketAudio | null = null;
   private gunshot: SampleShot | null = null;
-  private ricochets: SampleShot[] = [];
+  private ricochet: SampleShot | null = null;
   private lastRicochetAt = -Infinity;
   private crunch: SampleShot | null = null;
   private combustibleExplosion: SampleShot | null = null;
   private burningFire: SampleLoop | null = null;
-  private electricCharge: SampleLoop | null = null;
-  private electricBolt: SampleShot | null = null;
-  private ghostMode: SampleLoop | null = null;
-  private attractor: SampleLoop | null = null;
+  private ghostMode: NoiseLoop | null = null;
   private fireOutput: GainNode | null = null;
   private hornPressed = false;
   private output: GainNode | null = null;
@@ -170,17 +168,20 @@ export class EngineAudio {
       this.gunshot = new SampleShot(
         engine.ctx,
         this.output,
-        'machine-gun',
+        'gunfire',
         gainFromDb(audioMixDb.machineGun),
       );
-      this.ricochets = ['bullet-ricochet-1', 'bullet-ricochet-2', 'bullet-ricochet-3'].map(
-        (id) => new SampleShot(engine.ctx, this.output!, id, gainFromDb(audioMixDb.ricochet)),
+      this.ricochet = new SampleShot(
+        engine.ctx,
+        this.output,
+        'ricochet',
+        gainFromDb(audioMixDb.ricochet),
       );
       this.crunch = new SampleShot(engine.ctx, this.output, 'crush', gainFromDb(audioMixDb.crush));
       this.combustibleExplosion = new SampleShot(
         engine.ctx,
         this.output,
-        'combustible-explosion',
+        'explosion',
         gainFromDb(audioMixDb.combustibleExplosion),
         { queueWhileLoading: true },
       );
@@ -190,7 +191,7 @@ export class EngineAudio {
       this.burningFire = new SampleLoop(
         engine.ctx,
         this.fireOutput,
-        'burning-fire',
+        'fire',
         gainFromDb(audioMixDb.burningFire),
         { followLevel: true },
       );
@@ -226,22 +227,16 @@ export class EngineAudio {
       this.rockets = null;
       this.gunshot?.dispose();
       this.gunshot = null;
-      this.ricochets.forEach((sound) => sound.dispose());
-      this.ricochets = [];
+      this.ricochet?.dispose();
+      this.ricochet = null;
       this.crunch?.dispose();
       this.crunch = null;
       this.combustibleExplosion?.dispose();
       this.combustibleExplosion = null;
       this.burningFire?.dispose();
       this.burningFire = null;
-      this.electricCharge?.dispose();
-      this.electricCharge = null;
-      this.electricBolt?.dispose();
-      this.electricBolt = null;
       this.ghostMode?.dispose();
       this.ghostMode = null;
-      this.attractor?.dispose();
-      this.attractor = null;
       this.fireOutput?.disconnect();
       this.fireOutput = null;
       if (this.engine) {
@@ -302,56 +297,15 @@ export class EngineAudio {
     this.burningFire?.setLevel(this.active && !this.stopping ? proximity : 0);
   }
 
-  setElectricCharge(level: number) {
-    if (
-      level > 0 &&
-      this.active &&
-      !this.stopping &&
-      !this.electricCharge &&
-      this.engine &&
-      this.output
-    )
-      this.electricCharge = new SampleLoop(
-        this.engine.ctx,
-        this.output,
-        'electric-charge',
-        gainFromDb(audioMixDb.electricCharge),
-      );
-    this.electricCharge?.setLevel(this.active && !this.stopping ? level : 0);
-  }
-
-  playElectricBolt(proximity = 1) {
-    if (!this.active || this.stopping || !this.engine || !this.output) return;
-    this.electricBolt ??= new SampleShot(
-      this.engine.ctx,
-      this.output,
-      'electric-bolt',
-      gainFromDb(audioMixDb.electricBolt),
-      { queueWhileLoading: true },
-    );
-    this.electricBolt.play(proximity);
-  }
-
   setGhostMode(active: boolean) {
     if (active && this.active && !this.stopping && !this.ghostMode && this.engine && this.output)
-      this.ghostMode = new SampleLoop(
+      this.ghostMode = new NoiseLoop(
         this.engine.ctx,
         this.output,
-        'ghost-mode',
+        'ghost',
         gainFromDb(audioMixDb.ghostMode),
       );
     this.ghostMode?.setLevel(this.active && !this.stopping && active ? 1 : 0);
-  }
-
-  setAttractor(active: boolean) {
-    if (active && this.active && !this.stopping && !this.attractor && this.engine && this.output)
-      this.attractor = new SampleLoop(
-        this.engine.ctx,
-        this.output,
-        'attractor',
-        gainFromDb(audioMixDb.attractor),
-      );
-    this.attractor?.setLevel(this.active && !this.stopping && active ? 1 : 0);
   }
 
   playCrush() {
@@ -376,7 +330,8 @@ export class EngineAudio {
     )
       return;
     this.lastRicochetAt = now;
-    this.ricochets[Math.floor(Math.random() * this.ricochets.length)]?.play(proximity);
+    const semitones = (Math.random() * 2 - 1) * weaponAudioConfig.bulletRicochetPitchSemitones;
+    this.ricochet?.play(proximity, 2 ** (semitones / 12));
   }
 
   private applyPreset(initialStart = false) {
@@ -418,14 +373,11 @@ export class EngineAudio {
       this.boost?.silence();
       this.rockets?.silence();
       this.gunshot?.silence();
-      this.ricochets.forEach((sound) => sound.silence());
+      this.ricochet?.silence();
       this.crunch?.silence();
       this.combustibleExplosion?.silence();
       this.burningFire?.silence();
-      this.electricCharge?.silence();
-      this.electricBolt?.silence();
       this.ghostMode?.silence();
-      this.attractor?.silence();
     } else this.horn?.setPressed(this.hornPressed && !this.stopping);
   }
 
@@ -495,14 +447,11 @@ export class EngineAudio {
     this.boost?.silence();
     this.rockets?.silence();
     this.gunshot?.silence();
-    this.ricochets.forEach((sound) => sound.silence());
+    this.ricochet?.silence();
     this.crunch?.silence();
     this.combustibleExplosion?.silence();
     this.burningFire?.silence();
-    this.electricCharge?.silence();
-    this.electricBolt?.silence();
     this.ghostMode?.silence();
-    this.attractor?.silence();
     this.engine?.setThrottle(0);
     this.engine?.stop();
     const tailSeconds = this.shutdown?.stop(this.preset) ?? 0;
@@ -542,22 +491,16 @@ export class EngineAudio {
     this.rockets = null;
     this.gunshot?.dispose();
     this.gunshot = null;
-    this.ricochets.forEach((sound) => sound.dispose());
-    this.ricochets = [];
+    this.ricochet?.dispose();
+    this.ricochet = null;
     this.crunch?.dispose();
     this.crunch = null;
     this.combustibleExplosion?.dispose();
     this.combustibleExplosion = null;
     this.burningFire?.dispose();
     this.burningFire = null;
-    this.electricCharge?.dispose();
-    this.electricCharge = null;
-    this.electricBolt?.dispose();
-    this.electricBolt = null;
     this.ghostMode?.dispose();
     this.ghostMode = null;
-    this.attractor?.dispose();
-    this.attractor = null;
     this.fireOutput?.disconnect();
     this.fireOutput = null;
     this.hornPressed = false;

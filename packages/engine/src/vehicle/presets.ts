@@ -14,7 +14,6 @@ import gtrR35Image from '../assets/vehicles/nissan-gtr-r35-top.webp?no-inline';
 import mclaren720sImage from '../assets/vehicles/mclaren-720s-top.webp?no-inline';
 import corvetteZ06Image from '../assets/vehicles/chevrolet-corvette-c8-z06-top.webp?no-inline';
 import ferrari812Image from '../assets/vehicles/ferrari-812-superfast-top.webp?no-inline';
-import type { LightningProfile } from './lightning';
 
 export type VehicleGeometry = {
   /** Layout/physics dimensions; image alpha defines DOM collision when supplied. */
@@ -214,7 +213,6 @@ export type VehiclePreset = {
   machineGuns?: MachineGunProfile;
   flamethrower?: FlamethrowerProfile;
   rockets?: RocketWeaponProfile;
-  lightning?: LightningProfile;
   /** Engine_Sim sound and drivetrain profiles. */
   sound: {
     engineId: string;

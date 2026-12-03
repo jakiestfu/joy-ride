@@ -60,13 +60,6 @@ export {
   vehicleSpriteMetrics,
 } from '../vehicle/image-footprint';
 export { VehicleStatusEffects, vehicleStatusEffects } from '../vehicle/status-effects';
-export {
-  lightningDefaults,
-  lightningProfile,
-  lightningRangeM,
-  lightningTargetScore,
-} from '../vehicle/lightning';
-export type { LightningProfile } from '../vehicle/lightning';
 export type { StatusEffectDefinition, VehicleModifier } from '../vehicle/status-effects';
 
 export type { PickupEffectInput } from '../vehicle/pickup-effect';

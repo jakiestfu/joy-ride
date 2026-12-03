@@ -1,6 +1,5 @@
 import type { SceneGeometry } from './scene-geometry';
 import type { Renderer } from '../rendering/renderer';
-import type { Vec2 } from '../vehicle/simulation';
 import { snapshotFireSource, type FireSource } from '../physics/combustion/fire-transfer';
 import { cloneState } from '../state/clone-state';
 
@@ -16,26 +15,6 @@ export type HeatDomain = {
   expose(sources: readonly FireSource[], dt: number): void;
   /** A domain with its own internal propagation can ignore its own published sources. */
   receivesOwnSources: boolean;
-  captureState?(): unknown;
-  restoreState?(state: unknown): void;
-  reset?(): void;
-};
-
-export type ConductivePath = {
-  points: Vec2[];
-  contains(point: Vec2, radius?: number): boolean;
-  intersects(
-    rect: { x: number; y: number; width: number; height: number },
-    padding?: number,
-  ): boolean;
-  pathTo(point: Vec2, radius?: number): Vec2[];
-};
-
-/** A substrate supplies its own connectivity and any heat response to a discharge. */
-export type ConductiveDomain = {
-  id: string;
-  conduct(sources: readonly Vec2[], radiusPx: number): ConductivePath | null;
-  ignite?(points: readonly Vec2[], radiusPx: number): void;
   captureState?(): unknown;
   restoreState?(state: unknown): void;
   reset?(): void;
@@ -82,7 +61,6 @@ class LiquidHeatDomain implements HeatDomain {
 /** World-owned contact phase: snapshot source domains, then expose each receiver. */
 export class MaterialInteractions {
   private readonly domains: HeatDomain[];
-  private readonly conductiveDomains: ConductiveDomain[];
   private readonly heatClocks = new Map<string, number>();
 
   constructor(scene: SceneGeometry, renderer: Renderer) {
@@ -96,16 +74,6 @@ export class MaterialInteractions {
         expose: (sources, dt) => scene.exposeToFire?.(sources, dt),
       },
       new LiquidHeatDomain(renderer),
-    ];
-    this.conductiveDomains = [
-      {
-        id: 'liquid',
-        conduct: (sources, radius) =>
-          renderer.hasConductiveLiquidNear?.(sources, radius) === false
-            ? null
-            : (renderer.conductLightning?.(sources, radius) ?? null),
-        ignite: (points, radius) => renderer.igniteConductedLiquids?.(points, radius),
-      },
     ];
   }
 
@@ -123,20 +91,8 @@ export class MaterialInteractions {
     };
   }
 
-  registerConductiveDomain(domain: ConductiveDomain) {
-    if (this.conductiveDomains.some((registered) => registered.id === domain.id))
-      throw new Error(`Conductive domain already registered: ${domain.id}`);
-    if (!!domain.captureState !== !!domain.restoreState)
-      throw new Error(`Conductive domain checkpoint methods must be paired: ${domain.id}`);
-    this.conductiveDomains.push(domain);
-    return () => {
-      const index = this.conductiveDomains.indexOf(domain);
-      if (index >= 0) this.conductiveDomains.splice(index, 1);
-    };
-  }
-
   captureState() {
-    const capture = (domains: readonly (HeatDomain | ConductiveDomain)[]) =>
+    const capture = (domains: readonly HeatDomain[]) =>
       domains.map((domain) => ({ id: domain.id, state: cloneState(domain.captureState?.()) }));
     return {
       heat: capture(this.domains),
@@ -144,22 +100,14 @@ export class MaterialInteractions {
         id: domain.id,
         elapsed: this.heatClocks.get(domain.id) ?? 0,
       })),
-      conductive: capture(this.conductiveDomains),
     };
   }
 
   validateState(state: ReturnType<MaterialInteractions['captureState']>) {
-    const matches = (
-      saved: readonly { id: string }[],
-      domains: readonly (HeatDomain | ConductiveDomain)[],
-    ) =>
+    const matches = (saved: readonly { id: string }[], domains: readonly HeatDomain[]) =>
       saved.length === domains.length &&
       saved.every((entry, index) => entry.id === domains[index].id);
-    if (
-      !matches(state.heat, this.domains) ||
-      !matches(state.heatClocks, this.domains) ||
-      !matches(state.conductive, this.conductiveDomains)
-    )
+    if (!matches(state.heat, this.domains) || !matches(state.heatClocks, this.domains))
       throw new Error('Material domain registry changed since the checkpoint');
   }
 
@@ -170,120 +118,11 @@ export class MaterialInteractions {
     );
     this.heatClocks.clear();
     for (const { id, elapsed } of state.heatClocks) this.heatClocks.set(id, elapsed);
-    this.conductiveDomains.forEach((domain, index) =>
-      domain.restoreState?.(cloneState(state.conductive[index].state)),
-    );
   }
 
   reset() {
     this.heatClocks.clear();
     for (const domain of this.domains) domain.reset?.();
-    for (const domain of this.conductiveDomains) domain.reset?.();
-  }
-
-  /** A discharge follows connected conductive liquid, using the same wet-cell topology as fire. */
-  conduct(sources: readonly Vec2[], radiusPx: number) {
-    type PathEntry = {
-      path: ConductivePath;
-      bridges: { point: Vec2; owner: PathEntry | null }[];
-    };
-    const paths: PathEntry[] = [];
-    const seen = new Set(sources.map((point) => `${point.x}:${point.y}`));
-    const visitedDomains = new Set<string>();
-    let frontier: { point: Vec2; origin: string | null; owner: PathEntry | null }[] = sources.map(
-      (point) => ({ point, origin: null, owner: null }),
-    );
-    for (let round = 0; round < 8 && frontier.length; round++) {
-      const next: typeof frontier = [];
-      for (const domain of this.conductiveDomains) {
-        const inputs = frontier.filter((entry) => entry.origin !== domain.id);
-        if (!inputs.length) continue;
-        const path = domain.conduct(
-          inputs.map((entry) => entry.point),
-          radiusPx,
-        );
-        if (!path?.points.length) continue;
-        const connected = inputs.filter((input) => path.contains(input.point, radiusPx));
-        const entry: PathEntry = {
-          path,
-          bridges: (connected.length ? connected : inputs).map(({ point, owner }) => ({
-            point,
-            owner,
-          })),
-        };
-        let discovered = false;
-        for (const point of path.points) {
-          const key = `${point.x}:${point.y}`;
-          if (seen.has(key)) continue;
-          seen.add(key);
-          next.push({ point, origin: domain.id, owner: entry });
-          discovered = true;
-        }
-        if (discovered || !visitedDomains.has(domain.id)) paths.push(entry);
-        visitedDomains.add(domain.id);
-      }
-      frontier = next;
-    }
-    return {
-      points: paths.flatMap(({ path }) => path.points),
-      contains: (point: Vec2, radius = 0) => paths.some(({ path }) => path.contains(point, radius)),
-      intersects: (rect: { x: number; y: number; width: number; height: number }, padding = 0) =>
-        paths.some(({ path }) => path.intersects(rect, padding)),
-      pathTo: (point: Vec2, radius = 0) => {
-        const candidates = paths
-          .map((entry) => ({ entry, local: entry.path.pathTo(point, radius) }))
-          .filter(({ local }) => local.length);
-        const selected = candidates.sort((a, b) => {
-          const endA = a.local[a.local.length - 1],
-            endB = b.local[b.local.length - 1];
-          return (
-            Math.hypot(endA.x - point.x, endA.y - point.y) -
-            Math.hypot(endB.x - point.x, endB.y - point.y)
-          );
-        })[0];
-        if (!selected) return [];
-        let route = [...selected.local];
-        let entry = selected.entry;
-        while (true) {
-          const bridge = entry.bridges
-            .filter((input) => input.owner)
-            .sort(
-              (a, b) =>
-                Math.hypot(a.point.x - route[0].x, a.point.y - route[0].y) -
-                Math.hypot(b.point.x - route[0].x, b.point.y - route[0].y),
-            )[0];
-          if (!bridge?.owner) break;
-          const upstream = bridge.owner.path.pathTo(bridge.point, radius);
-          if (
-            !route.length ||
-            Math.hypot(route[0].x - bridge.point.x, route[0].y - bridge.point.y) > 1e-6
-          )
-            route.unshift(bridge.point);
-          route = [...upstream, ...route];
-          entry = bridge.owner;
-        }
-        const start = sources.reduce<Vec2 | null>(
-          (nearest, source) =>
-            !nearest ||
-            Math.hypot(source.x - route[0].x, source.y - route[0].y) <
-              Math.hypot(nearest.x - route[0].x, nearest.y - route[0].y)
-              ? source
-              : nearest,
-          null,
-        );
-        if (start && Math.hypot(start.x - route[0].x, start.y - route[0].y) > 1e-6)
-          route.unshift(start);
-        return route.filter(
-          (point, index) =>
-            index === 0 ||
-            Math.hypot(point.x - route[index - 1].x, point.y - route[index - 1].y) > 1e-6,
-        );
-      },
-    };
-  }
-
-  igniteConducted(points: readonly Vec2[], radiusPx: number) {
-    for (const domain of this.conductiveDomains) domain.ignite?.(points, radiusPx);
   }
 
   stepFire(dt: number) {

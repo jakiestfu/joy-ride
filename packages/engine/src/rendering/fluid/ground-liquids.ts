@@ -14,7 +14,6 @@ import { LiquidFire, igniteLiquidFire } from './liquid-fire';
 import type { FireMask } from '../fire/fire-mask';
 import { cloneState } from '../../state/clone-state';
 import { recordDriveTiming } from '../performance';
-import { conductLiquidFields } from './liquid-conduction';
 import { connectedLiquidRegion } from './liquid-field-region';
 import { burningLiquidSources } from './liquid-burning-sources';
 import { sampleLiquidContact } from './liquid-contact-sampler';
@@ -215,17 +214,6 @@ export class GroundLiquids {
           height: size,
         };
       });
-  }
-
-  hasConductiveCandidate(points: readonly Vec2[], radius: number) {
-    return this.fields.some((field) => {
-      if (!liquidConfig[field.kind].conductive) return false;
-      const half = (field.extentM * field.pixelsPerMeter) / 2 + radius;
-      return points.some(
-        (point) =>
-          Math.abs(point.x - field.center.x) <= half && Math.abs(point.y - field.center.y) <= half,
-      );
-    });
   }
 
   reset() {
@@ -811,11 +799,6 @@ export class GroundLiquids {
       .map((field) => field.id);
   }
 
-  /** Snapshot connected conductive patches only on discharge, never during charging/rendering. */
-  conductAt(sources: readonly Vec2[], radius = 0) {
-    return conductLiquidFields(this.fields, sources, radius);
-  }
-
   densityAt(kind: LiquidKind, point: Vec2) {
     return Math.max(
       0,
@@ -852,7 +835,7 @@ export class GroundLiquids {
   }
 
   /** Fire follows the actual wet footprint, including disconnected islands within one patch. */
-  igniteConducted(points: readonly Vec2[], radius: number) {
+  igniteAtPoints(points: readonly Vec2[], radius: number) {
     if (!points.length) return;
     // One graph plan for the whole pulse, including disconnected flammable pools beside water.
     // Snapshot only nearby fuel; no point-by-point GPU sampling or per-frame readbacks.

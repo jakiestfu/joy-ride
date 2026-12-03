@@ -1,4 +1,5 @@
-import { test } from 'vitest';
+import { test, vi } from 'vitest';
+import { installAudioFetch } from './helpers/audio-fetch.mjs';
 import assert from 'node:assert/strict';
 test('sample audio regressions', async () => {
   {
@@ -9,9 +10,9 @@ test('sample audio regressions', async () => {
       { default: explosionUrl },
     ] = await Promise.all([
       import('../packages/engine/src/audio/sample-audio.ts'),
-      import('../packages/engine/src/assets/audio/default/burning-fire.mp3?inline'),
-      import('../packages/engine/src/assets/audio/default/crush.mp3?inline'),
-      import('../packages/engine/src/assets/audio/default/collision-hard.mp3?inline'),
+      import('../packages/engine/src/assets/audio/cleared/fire.opus?inline'),
+      import('../packages/engine/src/assets/audio/cleared/crush.opus?inline'),
+      import('../packages/engine/src/assets/audio/cleared/explosion.opus?inline'),
     ]);
     const sources = [];
     const param = () => ({
@@ -112,4 +113,73 @@ test('sample audio regressions', async () => {
     crush.dispose();
     console.log('Shared fire loop, crush cue, and queued explosion passed.');
   }
+});
+
+test('bullet impacts reuse one sample with pitch variation and retain impact limits', async () => {
+  installAudioFetch();
+  const [{ EngineAudio }, { SampleShot }] = await Promise.all([
+    import('../packages/engine/src/audio/engine-audio.ts'),
+    import('../packages/engine/src/audio/sample-audio.ts'),
+  ]);
+  const voices = [];
+  const node = () => ({
+    gain: { value: 0 },
+    playbackRate: { value: 1 },
+    connect(next) {
+      return next;
+    },
+    disconnect() {},
+    start() {},
+    stop() {
+      this.onended?.();
+    },
+  });
+  const context = {
+    currentTime: 0,
+    createGain: node,
+    createBufferSource() {
+      const source = node();
+      voices.push(source);
+      return source;
+    },
+    async decodeAudioData() {
+      return { duration: 0.38 };
+    },
+  };
+  const ricochet = new SampleShot(context, node(), 'ricochet');
+  await ricochet.loadComplete;
+  const audio = Object.assign(Object.create(EngineAudio.prototype), {
+    active: true,
+    stopping: false,
+    disposed: false,
+    engine: { ctx: context },
+    ricochet,
+    lastRicochetAt: -Infinity,
+  });
+  const random = vi
+    .spyOn(Math, 'random')
+    .mockReturnValueOnce(0)
+    .mockReturnValueOnce(0)
+    .mockReturnValueOnce(0)
+    .mockReturnValueOnce(1);
+  audio.playBulletImpact(1);
+  audio.playBulletImpact(1);
+  assert.equal(voices.length, 1, 'rapid impacts are still rate limited');
+  context.currentTime = 0.1;
+  audio.playBulletImpact(0.5);
+  assert.equal(voices.length, 2);
+  assert.equal(voices[0].buffer, voices[1].buffer, 'both impacts use the same decoded slice');
+  assert.ok(voices[0].playbackRate.value < 1);
+  assert.ok(voices[1].playbackRate.value > 1);
+  assert.ok(Math.abs(voices[0].playbackRate.value - 2 ** (-2 / 12)) < 1e-9);
+  assert.ok(Math.abs(voices[1].playbackRate.value - 2 ** (2 / 12)) < 1e-9);
+  context.currentTime = 0.2;
+  random.mockReturnValue(1);
+  audio.playBulletImpact();
+  assert.equal(voices.length, 2, 'the impact probability still applies');
+  random.mockReturnValue(0);
+  audio.active = false;
+  audio.playBulletImpact();
+  assert.equal(voices.length, 2, 'inactive audio stays silent');
+  ricochet.dispose();
 });

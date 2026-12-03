@@ -1,43 +1,71 @@
-# Game audio sets
+# Game audio
 
-The game loads MP3 effects from `audio/<set-name>/<file-name>.mp3`. The complete
-`default/` folder contains all 19 file-backed effects. Engine and horn remain
-live audio synthesis; every other game effect uses a file.
-Builds emit MP3s as separate assets. The browser fetches and decodes them
-asynchronously after audio starts, without delaying engine startup for the
-full effect library. The synthetic engine fades in over 300 ms; no starter
-recording is loaded or played.
+All eight approved recordings live in `cleared/`:
 
-Select a set in code when starting a game:
+| File             | Used for                                                                |
+| ---------------- | ----------------------------------------------------------------------- |
+| `boost.opus`     | Boost, with an intro and held tail.                                     |
+| `collision.opus` | All collision strengths; speed controls gain and subtle pitch.          |
+| `crush.opus`     | Crush impacts.                                                          |
+| `explosion.opus` | Combustible and rocket blasts; rocket launch is seven semitones higher. |
+| `fire.opus`      | A prepared, seamless burning loop.                                      |
+| `gunfire.opus`   | The approved MP38 shot, triggered per volley.                           |
+| `ricochet.opus`  | One recorded rebound with random pitch variation.                       |
+| `tires.opus`     | A prepared 0.4295-second loop; tire physics controls pitch and gain.    |
 
-```ts
-JoyRide.mount({ audioSet: 'default' });
-// or: JoyRide.mount({ audioSet: 'cc0-preview' });
-```
+Engine, horn, shutdown, flamethrower, rocket exhaust, and ghost mode use
+synthesis.
 
-`new EngineAudio(preset, { audioSet: 'cc0-preview' })` and
-`new CanvasWorld(canvas, level, { audioSet: 'cc0-preview' })` use the same
-selection. The set is fixed for the life of the audio engine; start a new game
-to switch it. `audioSet` is also saved in portable playground configurations.
+All audio licensing, source credits, and attribution are maintained in
+[THIRD_PARTY_NOTICES.md](../../../../../THIRD_PARTY_NOTICES.md).
+`cleared/processing.json` stores technical edit records, hashes, and AI
+generation provenance. There are no per-recording license files.
 
-To try a new set, create `audio/my-set/` and add same-named MP3 files for the
-effects you want to replace. Missing files automatically use `audio/default/`.
-The `cc0-preview/` folder demonstrates this with one alternative soft collision.
-Its [source and license record](cc0-preview/README.md) lives with the recording. The sound lab at
-`/audio/` can play default and selected files side by side.
+## Preparing audio
 
-The default folder preserves the previous production recordings and the MP3s
-rendered from earlier generated effects. These files are the audio source of
-truth; the retired synthesis models and render scripts are no longer maintained.
+Compressed source masters live in `cleared/source/` and are excluded from the
+browser bundle. `pnpm prepare:audio` prepares all eight runtime recordings. For
+tires, it also extracts seconds 0.981–1.4505, removes DC, and applies a 40 ms
+circular crossfade with level compensation.
 
-`default/tire-screech.mp3` also has a documented CC0 source. It is an MP3 of
-[Screeching Tires #1](https://bigsoundbank.com/screeching-tires-1-s2368.html)
-(BigSoundBank sound 2368) by Dorian Clair, released under
-[CC0](https://creativecommons.org/publicdomain/zero/1.0/). The original WAV is
-48 kHz, mono, 24-bit. Playback loops 0.981–1.4505 seconds of it with a 40 ms
-circular crossfade, DC removal, and correlation-based level compensation.
+Builds check preparation automatically. Prepared recordings are checked in, so
+unchanged builds need no encoder. FFmpeg is needed only to regenerate assets.
+Use `pnpm prepare:audio --force` to rebuild them, or
+`pnpm prepare:audio --check` to verify they are current. The browser fetches and
+decodes the finished files; it does not cut or crossfade audio.
 
-Generate new takes with `pnpm run generate:sfx "prompt" path/to/effect.mp3`.
-See [Generate sound effects](../../../README.md#generate-sound-effects) for API
-setup, audio-set registration, provenance, and the distinction between generated
-assets and explicitly CC0 sources.
+Playback-time pitch, gain, and
+filters remain dynamic so files are shared across effects.
+
+## Loudness and encoding
+
+Preparation measures each recording's integrated loudness and matches it to
+-20 LUFS. An oversampled limiter controls brief peaks; the encoded Opus file is then
+measured again. Preparation fails if loudness differs by more than 1.5 LU or
+true peak exceeds -1.5 dBTP. Results are recorded in `cleared/processing.json`.
+Runtime files are mono, 48 kHz, 64 kbps Opus with variable bitrate. Source
+masters use 80 kbps for mono and 96 kbps for stereo. Opus is lossy; original
+file hashes and AI generation records are retained. `processing.json` records
+source and runtime codec, container, channels, bitrate, hashes, and level results.
+
+`audio-mix.ts` sets the relative game mix after normalization. Proximity,
+collision strength, tire physics, and effect envelopes still adjust playback
+volume dynamically. Synthesis uses those mix trims too.
+
+## Audio sets
+
+`audioSet: 'default'` uses `cleared/`. A custom set can override individual
+same-named Opus files in another direct child folder. Missing files use `cleared/`.
+Run `pnpm sync:audio` after adding or removing files. Nested masters are excluded
+from the asset registry and bundles.
+
+Builds emit recordings as separate assets, fetched and decoded asynchronously
+after audio activation. No recording delays the procedural engine's startup.
+
+To generate a new take, see [Generate sound effects](../../../README.md#generate-sound-effects).
+
+## Browser support
+
+Opus decoding is checked in Chromium, Firefox, and WebKit. Safari supports
+Ogg Opus on macOS 15.4+, iOS 18.4+, iPadOS 18.4+, and visionOS 2.4+ with
+[Safari 18.4 or newer](https://webkit.org/blog/16574/webkit-features-in-safari-18-4/).

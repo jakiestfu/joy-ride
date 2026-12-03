@@ -8,7 +8,7 @@
 - `liquid/` defines liquid recipes and their physical properties.
 - `paint/` owns automatic paint discovery and paint transitions.
 - `vehicle/` contains vehicle masks, damage, vehicle-to-vehicle contact, and wall impact.
-- `zones/` contains attractors and enter/stop zone geometry.
+- `zones/` contains enter/stop zone geometry.
 - `dom-collisions/` adapts those rules to live page elements. Its `scene.ts` owns the step lifecycle; `object-selection.ts` owns capability selection. The `artwork/`, `combustion/`, `contact/`, `liquid/`, and `presentation/` folders hold DOM-specific implementations.
 - `dom-collisions.ts` is the single root-level re-export for the DOM scene adapter.
 
@@ -31,7 +31,7 @@ live in `dom-collisions/contact/projectile-hit.ts`; blast effects live in `dom-c
 vehicle-to-artwork contact geometry lives in `dom-collisions/artwork/vehicle-artwork-contact.ts`.
 Crushable target styling and paint bursts live in `dom-collisions/contact/crush-contact.ts`.
 `combustion/fire-transfer.ts` defines heat transfer between artwork, fuel objects, and liquid
-fire. `MaterialInteractions` registers heat and conductive domains, and each
+fire. `MaterialInteractions` registers heat domains, and each
 material retains its own propagation and burn state.
 `dom-collisions/liquid/liquid.ts` reads HTML liquid recipes and authored color; `dom-collisions/liquid/liquid-backing.ts`
 hides only the source fill while the ground-liquid field is active. The same

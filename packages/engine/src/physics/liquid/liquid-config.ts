@@ -26,7 +26,6 @@ export type LiquidPourOptions = {
 };
 export type LiquidProperties = {
   family: LiquidFamily;
-  conductive: boolean;
   burnable: boolean;
   thickness: number;
   /** Tire-driven deformation multiplier, 0–4. Zero leaves the liquid outline undisturbed. */
@@ -73,7 +72,7 @@ export function liquidKind(source: LiquidSource): LiquidKind {
 const classicLiquids = {
   oil: {
     family: 'oil',
-    conductive: false,
+
     burnable: true,
     deformation: 1,
     thickness: 0.86,
@@ -88,7 +87,7 @@ const classicLiquids = {
   },
   water: {
     family: 'water',
-    conductive: true,
+
     burnable: false,
     deformation: 1,
     thickness: 0.14,
@@ -100,7 +99,7 @@ const classicLiquids = {
   },
   paint: {
     family: 'paint',
-    conductive: false,
+
     burnable: false,
     deformation: 1,
     thickness: 0.78,
@@ -113,7 +112,7 @@ const classicLiquids = {
   },
   mud: {
     family: 'mud',
-    conductive: false,
+
     burnable: false,
     deformation: 1,
     thickness: 0.98,
@@ -473,8 +472,6 @@ export function liquidStatusEffect(kind: LiquidKind): StatusEffectDefinition | u
 }
 export type DefineLiquidOptions = {
   base: LiquidKind;
-  /** Carry a discharge across connected wet cells. Inherited from the base. */
-  conductive?: boolean;
   /** Accept ignition and consume fuel through the shared surface-fire system. */
   burnable?: boolean;
   color?: LiquidColorInput;
@@ -494,7 +491,7 @@ export function defineLiquid(name: string, options: DefineLiquidOptions): Liquid
   if (!/^[a-z][a-z0-9-]{0,63}$/.test(name))
     throw new Error('Liquid names use lowercase letters, digits and hyphens.');
   const kind: CustomLiquidKind = `custom:${name}`;
-  for (const property of ['conductive', 'burnable'] as const)
+  for (const property of ['burnable'] as const)
     if (options[property] !== undefined && typeof options[property] !== 'boolean')
       throw new TypeError(`Liquid ${property} must be a boolean.`);
   if (Object.hasOwn(liquidConfig, kind)) throw new Error(`Liquid already defined: ${name}`);
@@ -530,7 +527,7 @@ export function defineLiquid(name: string, options: DefineLiquidOptions): Liquid
   const burnable = options.burnable ?? base.burnable;
   const definition: LiquidProperties = {
     ...base,
-    conductive: options.conductive ?? base.conductive,
+
     burnable,
     color: liquidColor(options.color ?? base.color),
     thickness: options.thickness ?? base.thickness,

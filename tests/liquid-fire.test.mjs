@@ -96,16 +96,6 @@ test('liquid fire regressions', async () => {
     });
     const fuelWater = defineLiquid('fuel-water', { base: 'water', burnable: true });
     const safeOil = defineLiquid('safe-oil', { base: 'oil', burnable: false });
-    assert.equal(
-      liquidConfig[fuelPaint.kind].conductive,
-      false,
-      'Burnability does not imply conductivity',
-    );
-    assert.equal(
-      liquidConfig[fuelWater.kind].conductive,
-      true,
-      'A liquid can burn and conduct independently',
-    );
     assert.equal(liquidConfig[fuelWater.kind].burnLifetime, 12);
     assert.equal(liquidConfig[fuelWater.kind].fireSpreadMps, liquidConfig.oil.fireSpreadMps);
     assert.equal(
@@ -118,8 +108,8 @@ test('liquid fire regressions', async () => {
     for (const burnable of ['true', 1, null])
       assert.throws(() => defineLiquid('bad-burn-flag', { base: 'oil', burnable }), /boolean/);
     assert.equal(
-      definePlayground({ liquids: { fuel: { base: 'paint', burnable: true, conductive: false } } })
-        .liquids.fuel.burnable,
+      definePlayground({ liquids: { fuel: { base: 'paint', burnable: true } } }).liquids.fuel
+        .burnable,
       true,
     );
     assert.throws(
@@ -173,7 +163,7 @@ test('liquid fire regressions', async () => {
       fuelPools.burningSources().some((point) => Number.isFinite(point.x + point.y)),
       'Live liquid fire exposes active fuel cells to neighboring page materials',
     );
-    fuelPools.igniteConducted(
+    fuelPools.igniteAtPoints(
       [
         { x: 245, y: 5 },
         { x: 165, y: 5 },
@@ -182,9 +172,9 @@ test('liquid fire regressions', async () => {
     );
     assert(
       remoteField.fire.starts.some(Number.isFinite),
-      'Conducted lightning heat can ignite burnable non-oil liquids',
+      'Point heat can ignite burnable non-oil liquids',
     );
-    assert.equal(safeField.fire, undefined, 'Lightning heat also respects burnable:false');
+    assert.equal(safeField.fire, undefined, 'Point heat also respects burnable:false');
     const totals = [];
     for (const fps of [30, 60, 120]) {
       const liquid = new GroundLiquids();
@@ -250,7 +240,7 @@ test('liquid fire regressions', async () => {
     attrs.set('data-jr-breakable-burn-lifetime', '-1');
     assert.equal(objectBurnLifetime(element), undefined);
     console.log(
-      'Liquid fire passed: independent burnable/conductive flags, cross-family ignition/spread, nonburnable barriers, lightning heat, wet paths, full masks, continuous consumption and configurable lifetimes.',
+      'Liquid fire passed: burnable flags, cross-family ignition/spread, nonburnable barriers, point heat, wet paths, full masks, continuous consumption and configurable lifetimes.',
     );
   }
 });

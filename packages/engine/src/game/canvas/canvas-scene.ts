@@ -542,24 +542,6 @@ export class CanvasScene extends EmptySceneGeometry {
     this.applyAreaImpact(hit.point, rocketAreaImpact(strength));
     return hit.point;
   }
-  override arcTargets(center: Vec2, radius: number) {
-    return this.query({
-      x: center.x - radius,
-      y: center.y - radius,
-      width: radius * 2,
-      height: radius * 2,
-    })
-      .filter((o) => !o.destroyed && (o.definition.breakable || o.definition.burnable))
-      .map((o) => ({
-        key: o,
-        bounds: o.bounds,
-        point: v(
-          Math.max(o.bounds.x, Math.min(o.bounds.x + o.bounds.width, center.x)),
-          Math.max(o.bounds.y, Math.min(o.bounds.y + o.bounds.height, center.y)),
-        ),
-      }))
-      .filter((target) => magnitude(minus(target.point, center)) <= radius);
-  }
   override applyAreaImpact(point: Vec2, profile: AreaImpact, affected = new Set<unknown>()) {
     const reach = profile.radiusPx;
     for (const o of this.query({

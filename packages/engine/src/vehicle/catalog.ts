@@ -158,26 +158,6 @@ export function parseVehiclePreset(value: unknown): VehiclePreset {
   )
     throw Error('Invalid vehicle exhaust points.');
   const crop = car.image?.crop;
-  if (car.lightning !== undefined) {
-    if (!car.lightning || typeof car.lightning !== 'object' || Array.isArray(car.lightning))
-      throw Error('Invalid lightning settings.');
-    const bounds: Record<string, readonly [number, number]> = {
-      rangeM: [1, 30],
-      forwardBias: [0, 4],
-      chargeSeconds: [0.1, 10],
-      statusSeconds: [0.1, 30],
-      speedFactor: [0.1, 1],
-      impactRadiusM: [0.1, 10],
-      damage: [0, 10000],
-      impulse: [0, 4],
-    };
-    for (const [key, value] of Object.entries(car.lightning)) {
-      if (key === 'ignite') {
-        if (typeof value !== 'boolean') throw Error('Invalid lightning ignition.');
-      } else if (!bounds[key] || !finite(value, ...bounds[key]))
-        throw Error('Invalid lightning settings.');
-    }
-  }
   if (car.lights !== undefined) {
     if (!car.lights || typeof car.lights !== 'object' || Array.isArray(car.lights))
       throw Error('Invalid vehicle light points.');

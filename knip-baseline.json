@@ -1,5 +1,4 @@
 [
-  "binaries:tests/crash-audio.test.mjs:ffmpeg",
   "duplicates:packages/engine/src/vendor/engine-sim/engine-sim.js:EngineSim + default",
   "duplicates:packages/engine/src/vendor/engine-sim/physics.js:Drivetrain + default",
   "duplicates:packages/engine/src/vendor/engine-sim/shift.js:ShiftController + default",
@@ -74,11 +73,9 @@
   "types:packages/engine/src/authoring/config/contracts.ts:ToolSlot",
   "types:packages/engine/src/authoring/config/contracts.ts:VehicleSlot",
   "types:packages/engine/src/authoring/config/contracts.ts:VehicleSlots",
-  "types:packages/engine/src/game/material-interactions.ts:ConductivePath",
   "types:packages/engine/src/physics/dom-collisions/liquid/liquid-step.ts:DomLiquidZone",
   "types:packages/engine/src/rendering/marks/skid-tiles.ts:TreadStamp",
   "types:packages/engine/src/rendering/scene/element-shape.ts:ElementCorner",
   "types:packages/engine/src/rendering/vehicle/vehicle-shadow.ts:GroundLight",
-  "types:packages/engine/src/rendering/weapons/electrical-effects.ts:ElectricalWeaponVisual",
   "types:packages/ui/src/documentation/document.ts:DocumentationHeading"
 ]

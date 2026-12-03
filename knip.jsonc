@@ -10,6 +10,8 @@
         "tests/browser/fixtures/*.{ts,tsx}",
       ],
       "ignoreUnresolved": ["/@react-refresh"],
+      // System encoder, required only when rebuilding prepared audio.
+      "ignoreBinaries": ["ffmpeg"],
     },
     "apps/desktop": {
       // Electron loads the compiled preload by filename at runtime.

@@ -56,18 +56,6 @@ export const vehicleTools: readonly VehicleToolDefinition[] = [
     keys: ['5'],
     description: 'Phase while held',
   },
-  {
-    id: 'attractor',
-    label: 'Attractor',
-    keys: ['6'],
-    description: 'Pull nearby letters and debris',
-  },
-  {
-    id: 'lightning',
-    label: 'Lightning',
-    keys: ['7'],
-    description: 'Hold to charge and repeatedly discharge',
-  },
 ];
 
 /** Physical keys follow the enabled assignments in authored slot order. */
@@ -116,8 +104,6 @@ export function filterVehicleToolControls(input: Controls, toolsEnabled = true):
       effective.machineGun =
       effective.flamethrower =
       effective.rocket =
-      effective.attractor =
-      effective.lightning =
         false;
   }
   return effective;

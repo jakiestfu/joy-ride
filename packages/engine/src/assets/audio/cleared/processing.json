@@ -1,0 +1,527 @@
+{
+  "boost": {
+    "source": {
+      "file": "source/boost.opus",
+      "sha256": "3072e094f5ba9ce13a1d678b5ab6fcccf2c7dafe75ca3be5ee23cef9a61aefb4",
+      "encoding": {
+        "codec": "opus",
+        "container": "ogg",
+        "sampleRate": 48000,
+        "channels": 2,
+        "bitrateKbps": 96,
+        "vbr": true,
+        "compressionLevel": 10,
+        "application": "audio",
+        "bytes": 21794
+      },
+      "original": {
+        "format": "mp3",
+        "bytes": 50866,
+        "sha256": "e58b1e481eca872b858e0ccef4fc618b8a99503eb61f1985cdd62026b348689d"
+      },
+      "generation": {
+        "provider": "Stability AI",
+        "model": "stable-audio-3",
+        "generationId": "51248e66a430167591b3a127420f59ccc131c6f5937d15e9907996350017808b",
+        "generatedAt": "2026-12-02T22:42:56.139Z",
+        "prompt": "TrackType: SFX. Compressed air rushing continuously through a metal valve. A quick swelling onset becomes a rough low-mid airflow roar with a restrained fine hiss. The flow stays strong and steady through the end of the recording. Close dry recording.",
+        "durationSeconds": 2,
+        "requestedSeed": 42,
+        "seed": 42
+      }
+    },
+    "output": {
+      "file": "boost.opus",
+      "sha256": "cfd1b026bb6ac57f3b8e0c738052922b9468a0092d900f2787fd9aba2d271e00",
+      "bytes": 16225,
+      "durationSeconds": 2
+    },
+    "preparation": {
+      "version": 3,
+      "codec": "opus",
+      "container": "ogg",
+      "channels": 1,
+      "vbr": true,
+      "compressionLevel": 10,
+      "application": "audio",
+      "sampleRate": 48000,
+      "bitrateKbps": 64,
+      "targetLufs": -20,
+      "limiterPeakDb": -3,
+      "maximumTruePeakDb": -1.5,
+      "fingerprint": "8fd250b0f91acb27a27847be8d9f8e5e14c0420446e1f27491a18a8ef4199bab"
+    },
+    "loudness": {
+      "before": {
+        "lufs": -14.93,
+        "truePeakDb": -3.1
+      },
+      "after": {
+        "lufs": -20.02,
+        "truePeakDb": -8.14
+      },
+      "gainDb": -5.07,
+      "encoderTrimDb": 0
+    }
+  },
+  "collision": {
+    "source": {
+      "file": "source/collision.opus",
+      "sha256": "254c89b83bb8172b306edfdd2585f77281ec1f624b0cb93ea0f20c8c844970b6",
+      "encoding": {
+        "codec": "opus",
+        "container": "ogg",
+        "sampleRate": 48000,
+        "channels": 1,
+        "bitrateKbps": 80,
+        "vbr": true,
+        "compressionLevel": 10,
+        "application": "audio",
+        "bytes": 7200
+      },
+      "original": {
+        "format": "mp3",
+        "bytes": 19478,
+        "sha256": "5e71136af0f463ced74c9b06fba86cddc744e74561a6e88653eb27667f3f2dc4"
+      },
+      "originalEdit": {
+        "sourceSha256": "4b19e0e78a8cfab8246d7a2bfcb47b17295500b569a221fb00da17beb4d847f5",
+        "sliceStartSeconds": 17.63,
+        "processing": {
+          "channels": 1,
+          "sampleRate": 44100,
+          "gain": 0.5688293204621472,
+          "fadeOutSeconds": 0.04,
+          "bitrateKbps": 192
+        }
+      }
+    },
+    "output": {
+      "file": "collision.opus",
+      "sha256": "87cf3a55389726e5ccb8838c34ef202277616b6913491acdd360784d9c468c8b",
+      "bytes": 5700,
+      "durationSeconds": 0.75
+    },
+    "preparation": {
+      "version": 3,
+      "codec": "opus",
+      "container": "ogg",
+      "channels": 1,
+      "vbr": true,
+      "compressionLevel": 10,
+      "application": "audio",
+      "sampleRate": 48000,
+      "bitrateKbps": 64,
+      "targetLufs": -20,
+      "limiterPeakDb": -3,
+      "maximumTruePeakDb": -1.5,
+      "fingerprint": "99564140e49f4d27761504d0e173ac2bd9673a8d97f167ecc4b53cbfc984d552"
+    },
+    "loudness": {
+      "before": {
+        "lufs": -23.05,
+        "truePeakDb": -1.83
+      },
+      "after": {
+        "lufs": -20.13,
+        "truePeakDb": -2.68
+      },
+      "gainDb": 3.6000000000000014,
+      "encoderTrimDb": 0
+    }
+  },
+  "crush": {
+    "source": {
+      "file": "source/crush.opus",
+      "sha256": "ba9b6eb9d029dca59ab311156936b5ac286ac224e465dc86157a6213342a86f0",
+      "encoding": {
+        "codec": "opus",
+        "container": "ogg",
+        "sampleRate": 48000,
+        "channels": 2,
+        "bitrateKbps": 96,
+        "vbr": true,
+        "compressionLevel": 10,
+        "application": "audio",
+        "bytes": 11984
+      },
+      "original": {
+        "format": "mp3",
+        "bytes": 34984,
+        "sha256": "778718032a5fc477f4aa14b866f0b75f3fc6c0431bc06d6cb3a15aad9b41f9f2"
+      },
+      "generation": {
+        "provider": "Stability AI",
+        "model": "stable-audio-3",
+        "generationId": "0221f4c03984caaef1513feadbb6babc58406cacf27a961508b971861a27629a",
+        "generatedAt": "2026-12-02T22:47:13.032Z",
+        "prompt": "TrackType: SFX. A single heavy compact crushing impact into dense wet fibrous material. A low solid thud with a brief dense cracking crunch and a short damp squelch. The whole event ends quickly. Close dry foley recording.",
+        "durationSeconds": 1,
+        "requestedSeed": 42,
+        "seed": 42
+      }
+    },
+    "output": {
+      "file": "crush.opus",
+      "sha256": "408789322459a118e7f23b5ff82c4e6d4860d606e13bf02400604b0160368df2",
+      "bytes": 7831,
+      "durationSeconds": 1
+    },
+    "preparation": {
+      "version": 3,
+      "codec": "opus",
+      "container": "ogg",
+      "channels": 1,
+      "vbr": true,
+      "compressionLevel": 10,
+      "application": "audio",
+      "sampleRate": 48000,
+      "bitrateKbps": 64,
+      "targetLufs": -20,
+      "limiterPeakDb": -3,
+      "maximumTruePeakDb": -1.5,
+      "fingerprint": "0f369c2dc20f2d4f772ce4b25153ca2ef547dc02c1bbb2100b422d2dfe0f8bc1"
+    },
+    "loudness": {
+      "before": {
+        "lufs": -14.72,
+        "truePeakDb": 4.33
+      },
+      "after": {
+        "lufs": -20.24,
+        "truePeakDb": -2.33
+      },
+      "gainDb": 0.7099999999999991,
+      "encoderTrimDb": 0
+    }
+  },
+  "explosion": {
+    "source": {
+      "file": "source/explosion.opus",
+      "sha256": "da2de4aca95054d2563e9676e3d37814afa7201afc0a63de448bce4cdd0c19a4",
+      "encoding": {
+        "codec": "opus",
+        "container": "ogg",
+        "sampleRate": 48000,
+        "channels": 2,
+        "bitrateKbps": 96,
+        "vbr": true,
+        "compressionLevel": 10,
+        "application": "audio",
+        "bytes": 40450
+      },
+      "original": {
+        "format": "mp3",
+        "bytes": 83049,
+        "sha256": "96989729d2c1d99d931476e65fc2454ca76e5df9a2de451a22fc29420c86045d"
+      },
+      "generation": {
+        "provider": "Stability AI",
+        "model": "stable-audio-3",
+        "generationId": "5f7228e3ccdf5608d423174f4ac8f72611960ea9bde211c521b6e7f355e6ba84",
+        "generatedAt": "2026-12-02T22:52:54.310Z",
+        "prompt": "TrackType: SFX. A passenger car exploding outdoors. One powerful concussive blast with a deep heavy boom, sharp rupturing bodywork and a dense rushing roar. The initial explosion expands into a rough rolling rumble, followed by falling metal debris and a few scattered clatters. Realistic exterior sound-effects recording, with substantial vehicle-scale weight and a naturally fading tail.",
+        "durationSeconds": 4,
+        "requestedSeed": 42,
+        "seed": 42
+      }
+    },
+    "output": {
+      "file": "explosion.opus",
+      "sha256": "ec0bee94a7fa805713a9fae9ba278d6e0bbe70b012598cc18ff9fab45972505c",
+      "bytes": 26465,
+      "durationSeconds": 4
+    },
+    "preparation": {
+      "version": 3,
+      "codec": "opus",
+      "container": "ogg",
+      "channels": 1,
+      "vbr": true,
+      "compressionLevel": 10,
+      "application": "audio",
+      "sampleRate": 48000,
+      "bitrateKbps": 64,
+      "targetLufs": -20,
+      "limiterPeakDb": -3,
+      "maximumTruePeakDb": -1.5,
+      "fingerprint": "014baa818d9baac9221d006aeefcf52c1d583832ce48380fa8818b7fffd4f5fb"
+    },
+    "loudness": {
+      "before": {
+        "lufs": -16.89,
+        "truePeakDb": 1.4
+      },
+      "after": {
+        "lufs": -20.1,
+        "truePeakDb": -2.39
+      },
+      "gainDb": -3.1099999999999994,
+      "encoderTrimDb": 0
+    }
+  },
+  "fire": {
+    "source": {
+      "file": "source/fire.opus",
+      "sha256": "fd612382a572a037622fcf433e882d0ef60d5a1d77c68a5045126508c952f0ea",
+      "encoding": {
+        "codec": "opus",
+        "container": "ogg",
+        "sampleRate": 48000,
+        "channels": 1,
+        "bitrateKbps": 80,
+        "vbr": true,
+        "compressionLevel": 10,
+        "application": "audio",
+        "bytes": 97919
+      },
+      "original": {
+        "format": "mp3",
+        "bytes": 191259,
+        "sha256": "25889aa12ecd6497156d79a0f58cec6a3a2f76de2eabd078f7133002014b6c35"
+      },
+      "originalEdit": {
+        "sourceSha256": "f06ff554e43415d6fe1d83d00d964c93f8a3b1c1ec7c5b59e4e6c4383dd4c591",
+        "sliceStartSeconds": 4,
+        "sliceDurationSeconds": 8,
+        "processing": {
+          "channels": 1,
+          "sampleRate": 44100,
+          "crossfadeSeconds": 0.1,
+          "dcRemoved": true,
+          "correlation": 0,
+          "bitrateKbps": 192,
+          "gain": 1.006704508791787
+        }
+      }
+    },
+    "output": {
+      "file": "fire.opus",
+      "sha256": "77a93a6c99a9d8ac7747ef48db777af3befdede933e7176db0e321e411451404",
+      "bytes": 78320,
+      "durationSeconds": 7.9
+    },
+    "preparation": {
+      "version": 3,
+      "codec": "opus",
+      "container": "ogg",
+      "channels": 1,
+      "vbr": true,
+      "compressionLevel": 10,
+      "application": "audio",
+      "sampleRate": 48000,
+      "bitrateKbps": 64,
+      "targetLufs": -20,
+      "limiterPeakDb": -3,
+      "maximumTruePeakDb": -1.5,
+      "fingerprint": "6ca249e113ed612d36e4f1f73d67f9b8190899e8acee2a0d31b4430ed646ed7c"
+    },
+    "loudness": {
+      "before": {
+        "lufs": -42.89,
+        "truePeakDb": -0.75
+      },
+      "after": {
+        "lufs": -20.07,
+        "truePeakDb": -2.38
+      },
+      "gainDb": 26.54,
+      "encoderTrimDb": 0
+    }
+  },
+  "gunfire": {
+    "source": {
+      "file": "source/gunfire.opus",
+      "sha256": "3282302b393c4889f7beaa382fc893e6e47825d21a31d1fdc5310981905476b3",
+      "encoding": {
+        "codec": "opus",
+        "container": "ogg",
+        "sampleRate": 48000,
+        "channels": 1,
+        "bitrateKbps": 80,
+        "vbr": true,
+        "compressionLevel": 10,
+        "application": "audio",
+        "bytes": 5561
+      },
+      "original": {
+        "format": "mp3",
+        "bytes": 12581,
+        "sha256": "00a67caec1ac7136c30f17781af05b86b9594e5c8e6edeab158bd97afd49aeab"
+      },
+      "originalEdit": {
+        "sourceSha256": "4a8c041252f887d78cc0d694c4db6ee6b52a2cbfe1a75e59b0d290c55265780b",
+        "sliceStartSeconds": 1.375,
+        "processing": {
+          "channels": 1,
+          "sampleRate": 44100,
+          "fadeOutSeconds": 0.025,
+          "bitrateKbps": 192,
+          "gain": 0.804906694022402
+        }
+      }
+    },
+    "output": {
+      "file": "gunfire.opus",
+      "sha256": "df66cea50772863503b3b09afa801607a7e903cada676a651cd50ee2cb91a03d",
+      "bytes": 4258,
+      "durationSeconds": 0.45
+    },
+    "preparation": {
+      "version": 3,
+      "codec": "opus",
+      "container": "ogg",
+      "channels": 1,
+      "vbr": true,
+      "compressionLevel": 10,
+      "application": "audio",
+      "sampleRate": 48000,
+      "bitrateKbps": 64,
+      "targetLufs": -20,
+      "limiterPeakDb": -3,
+      "maximumTruePeakDb": -1.5,
+      "fingerprint": "a4adcbefb0717a7a7be1beb85aadca12a20a7554b3969d96e29020e38a729241"
+    },
+    "loudness": {
+      "before": {
+        "lufs": -24.25,
+        "truePeakDb": -1.61
+      },
+      "after": {
+        "lufs": -20.55,
+        "truePeakDb": -2.61
+      },
+      "gainDb": 14.95,
+      "encoderTrimDb": 0
+    }
+  },
+  "ricochet": {
+    "source": {
+      "file": "source/ricochet.opus",
+      "sha256": "ec070499c3104e8a92e85d41f185b78e7c93adf55506df6d4fab840dfe39ee1b",
+      "encoding": {
+        "codec": "opus",
+        "container": "ogg",
+        "sampleRate": 48000,
+        "channels": 1,
+        "bitrateKbps": 80,
+        "vbr": true,
+        "compressionLevel": 10,
+        "application": "audio",
+        "bytes": 8043
+      },
+      "original": {
+        "format": "mp3",
+        "bytes": 23866,
+        "sha256": "24d3c5f52861e7d246c5f054325c62866700e0ce5db376e87ae3bacbe215397f"
+      },
+      "originalEdit": {
+        "sourceSha256": "2c9d01c5968fde483fda62647181046728abaf6951eb84df413ade1f7cf6b374",
+        "sliceStartSeconds": 0,
+        "processing": {
+          "channels": 1,
+          "sampleRate": 44100,
+          "gain": 0.7932273663800465,
+          "fadeOutSeconds": 0.04,
+          "bitrateKbps": 192
+        }
+      }
+    },
+    "output": {
+      "file": "ricochet.opus",
+      "sha256": "f48f292498b655e1773dee4de67e443e156cb83224f0acfed520baa5da7c7d9a",
+      "bytes": 6289,
+      "durationSeconds": 0.9257083333333334
+    },
+    "preparation": {
+      "version": 3,
+      "codec": "opus",
+      "container": "ogg",
+      "channels": 1,
+      "vbr": true,
+      "compressionLevel": 10,
+      "application": "audio",
+      "sampleRate": 48000,
+      "bitrateKbps": 64,
+      "targetLufs": -20,
+      "limiterPeakDb": -3,
+      "maximumTruePeakDb": -1.5,
+      "fingerprint": "6169ea656a26947913a83c138ab20c1ead3067f72dfa47872dd2e89c07a1fc1b"
+    },
+    "loudness": {
+      "before": {
+        "lufs": -32.46,
+        "truePeakDb": -1.28
+      },
+      "after": {
+        "lufs": -20.09,
+        "truePeakDb": -2.85
+      },
+      "gainDb": 14.870000000000001,
+      "encoderTrimDb": 0
+    }
+  },
+  "tires": {
+    "source": {
+      "file": "source/tires.opus",
+      "sha256": "cf45089d77fc8649392c2b9f60d9d7d14cf288c2d1b84fcb4ef9516ffb3451fe",
+      "encoding": {
+        "codec": "opus",
+        "container": "ogg",
+        "sampleRate": 48000,
+        "channels": 1,
+        "bitrateKbps": 80,
+        "vbr": true,
+        "compressionLevel": 10,
+        "application": "audio",
+        "bytes": 21747
+      },
+      "original": {
+        "format": "mp3",
+        "bytes": 26036,
+        "sha256": "776ca2fa398da2bae6d29c3fb044af1efe5d42be5697a10ff17c481e797d16f4"
+      },
+      "originalEdit": {
+        "sourceSha256": "776ca2fa398da2bae6d29c3fb044af1efe5d42be5697a10ff17c481e797d16f4"
+      }
+    },
+    "output": {
+      "file": "tires.opus",
+      "sha256": "4bede6c6ce5868fb451bc60e38f4548b01a8a1ed657952aeb0351a14678e4000",
+      "bytes": 4082,
+      "durationSeconds": 0.4295
+    },
+    "preparation": {
+      "version": 3,
+      "codec": "opus",
+      "container": "ogg",
+      "channels": 1,
+      "vbr": true,
+      "compressionLevel": 10,
+      "application": "audio",
+      "sampleRate": 48000,
+      "bitrateKbps": 64,
+      "targetLufs": -20,
+      "limiterPeakDb": -3,
+      "maximumTruePeakDb": -1.5,
+      "loop": {
+        "start": 0.981,
+        "end": 1.4505,
+        "crossfade": 0.04
+      },
+      "fingerprint": "979aa2193968e6746d930f2dfff3201408fe39cfeb12a16c6a275672f1531d6c"
+    },
+    "loudness": {
+      "before": {
+        "lufs": -12.35,
+        "truePeakDb": -2.48
+      },
+      "after": {
+        "lufs": -19.95,
+        "truePeakDb": -10.12
+      },
+      "gainDb": -7.65,
+      "encoderTrimDb": 0
+    }
+  }
+}

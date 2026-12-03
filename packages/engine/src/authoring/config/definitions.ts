@@ -57,7 +57,7 @@ export function definePlayground(
             thickness: unit,
             opacity: unit,
             deformation: (v, p) => number(v, p, 0, 4),
-            conductive: boolean,
+
             burnable: boolean,
             burnLifetime: positive,
             fireSpreadMps: positive,
@@ -114,7 +114,6 @@ export function definePlayground(
           'machineGuns',
           'flamethrower',
           'rockets',
-          'lightning',
           'sound',
           'visual',
           'engineForceN',

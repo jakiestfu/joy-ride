@@ -17,9 +17,8 @@ type TouchState = {
   brake: boolean;
   boost: boolean;
   handbrake: boolean;
-  attractor: boolean;
 };
-type TouchKey = 'gas' | 'brake' | 'boost' | 'handbrake' | 'attractor';
+type TouchKey = 'gas' | 'brake' | 'boost' | 'handbrake';
 
 const initial: TouchState = {
   steer: 0,
@@ -27,7 +26,6 @@ const initial: TouchState = {
   brake: false,
   boost: false,
   handbrake: false,
-  attractor: false,
 };
 const shell: CSSProperties = {
   position: 'fixed',
@@ -74,7 +72,6 @@ export function TouchControls({ onChange }: { onChange: (controls: Controls) => 
       steer: next.steer,
       action: next.handbrake,
       boost: next.boost,
-      attractor: next.attractor,
     });
   };
 
@@ -120,8 +117,8 @@ export function TouchControls({ onChange }: { onChange: (controls: Controls) => 
       style={{
         ...control,
         gridArea,
-        width: key === 'attractor' ? '100%' : 62,
-        height: key === 'attractor' ? 44 : 62,
+        width: 62,
+        height: 62,
         borderRadius: 16,
         background: visual[key] ? 'rgba(90,94,98,.96)' : control.background,
         display: 'grid',
@@ -226,11 +223,10 @@ export function TouchControls({ onChange }: { onChange: (controls: Controls) => 
           ...shell,
           right: 'max(16px, env(safe-area-inset-right))',
           display: 'grid',
-          gridTemplateAreas: '"attractor attractor" "boost gas" "handbrake brake"',
+          gridTemplateAreas: '"boost gas" "handbrake brake"',
           gap: 8,
         }}
       >
-        {button('attractor', 'Attract', '◎', 'attractor')}
         {button(
           'boost',
           'Boost',

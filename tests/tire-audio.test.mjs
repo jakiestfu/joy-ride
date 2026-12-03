@@ -1,5 +1,6 @@
 import { test, vi } from 'vitest';
 import assert from 'node:assert/strict';
+import { statSync } from 'node:fs';
 test('tire audio regressions', async () => {
   const originalFetch = globalThis.fetch;
   function buffer(channels, length, sampleRate) {
@@ -23,6 +24,13 @@ test('tire audio regressions', async () => {
           ? 0.8
           : 0.2 * Math.sin(t * 950 * Math.PI * 2) + 0.08 * Math.sin(t * 1837 * Math.PI * 2) + 0.01;
     }
+    return clip;
+  }
+  function preparedRecording(sampleRate = 48000) {
+    const clip = buffer(1, Math.round(0.4295 * sampleRate), sampleRate);
+    const data = clip.getChannelData(0);
+    for (let i = 0; i < data.length; i++)
+      data[i] = 0.2 * Math.sin((i / sampleRate) * 950 * Math.PI * 2);
     return clip;
   }
   function mockContext() {
@@ -59,7 +67,9 @@ test('tire audio regressions', async () => {
       destination: node(),
       createGain: node,
       createBiquadFilter: node,
-      createBuffer: buffer,
+      createBuffer() {
+        throw new Error('Runtime tire playback must use the prepared buffer directly.');
+      },
       createBufferSource() {
         const source = Object.assign(node(), {
           playbackRate: param(),
@@ -78,7 +88,7 @@ test('tire audio regressions', async () => {
       },
       async decodeAudioData() {
         this.decoded++;
-        return recording();
+        return preparedRecording();
       },
     };
     const advance = (seconds) => {
@@ -90,15 +100,21 @@ test('tire audio regressions', async () => {
     return { context, sources, nodes, advance };
   }
   try {
-    const [{ TireAudio, createTireLoop, sampleTireAudioContacts, tireLoopRegion }, { Simulation }] =
-      await Promise.all([
-        import('../packages/engine/src/audio/tire-audio.ts'),
-        import('../packages/engine/src/vehicle/simulation.ts'),
-      ]);
+    const [
+      { TireAudio, sampleTireAudioContacts },
+      { Simulation },
+      { createTireLoop, tireLoopRegion },
+    ] = await Promise.all([
+      import('../packages/engine/src/audio/tire-audio.ts'),
+      import('../packages/engine/src/vehicle/simulation.ts'),
+      import('../scripts/prepare-audio.ts'),
+    ]);
     // Check the circular construction at both common browser sample rates.
     for (const sampleRate of [44100, 48000]) {
       const original = recording(sampleRate);
-      const loop = createTireLoop({ createBuffer: buffer }, original);
+      const samples = createTireLoop(original.getChannelData(0), sampleRate);
+      const loop = buffer(1, samples.length, sampleRate);
+      loop.getChannelData(0).set(samples);
       assert.ok(Math.abs(loop.duration - 0.4295) < 1 / sampleRate);
       const data = loop.getChannelData(0);
       assert.ok(
@@ -116,6 +132,12 @@ test('tire audio regressions', async () => {
       const mean = data.reduce((sum, value) => sum + value, 0) / data.length;
       assert.ok(Math.abs(mean) < 0.001, 'the cut removes DC offset');
     }
+    const audioRoot = new URL('../packages/engine/src/assets/audio/cleared/', import.meta.url);
+    assert.ok(
+      statSync(new URL('tires.opus', audioRoot)).size <
+        statSync(new URL('source/tires.opus', audioRoot)).size / 2,
+      'the downloaded tire loop is less than half the source size',
+    );
     const sim = new Simulation();
     sim.body.mass = 1200;
     sim.body.velocity = { x: 12, y: 3 };
@@ -287,7 +309,7 @@ test('tire audio regressions', async () => {
     const cancelled = new TireAudio(late.context);
     await new Promise((resolve) => setImmediate(resolve));
     cancelled.dispose();
-    decode(recording());
+    decode(preparedRecording());
     await cancelled.ready;
     assert.equal(cancelled.clip, null, 'a late decode cannot revive disposed audio');
     console.log(

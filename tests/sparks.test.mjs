@@ -75,7 +75,7 @@ test('pickup motes preserve independent colors, momentum, checkpoints, and round
     rendered.every(
       (particle) => particle.start.x === particle.end.x && particle.start.y === particle.end.y,
     ),
-    'fast inherited momentum does not stretch round motes into electrical needles',
+    'fast inherited momentum does not stretch round motes into streaks',
   );
   assert.deepEqual(rendered[0].color, [0.1, 0.55, 1]);
   assert.deepEqual(rendered[count].color, violet);

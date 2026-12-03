@@ -7,12 +7,7 @@ import {
   type MaskRect,
 } from '../../physics/vehicle/vehicle-mask';
 import type { FireMask } from '../fire/fire-mask';
-import {
-  WebGLSparks,
-  defaultElectricalSparkPalette,
-  type ElectricalSparkPalette,
-  type SparkRenderParticle,
-} from './webgl-sparks';
+import { WebGLSparks, type SparkRenderParticle } from './webgl-sparks';
 import { cloneState } from '../../state/clone-state';
 
 export type SparkImpact = {
@@ -39,7 +34,7 @@ type Spark = {
   age: number;
   life: number;
   size: number;
-  kind: 0 | 1 | 2 | 3 | 4 | 5;
+  kind: 0 | 1 | 2 | 3 | 5;
   seed: number;
   color?: readonly [number, number, number];
 };
@@ -191,7 +186,6 @@ export class Sparks {
   private elapsed = 0;
   private lastEmission = -Infinity;
   private enabled = true;
-  private electricalPalette: ElectricalSparkPalette = defaultElectricalSparkPalette;
   private airflow: { point: Vec2; velocity: Vec2; radius: number } | null = null;
 
   constructor(private readonly random: () => number = Math.random) {}
@@ -204,7 +198,6 @@ export class Sparks {
       elapsed: this.elapsed,
       lastEmission: this.lastEmission,
       enabled: this.enabled,
-      electricalPalette: this.electricalPalette,
       airflow: this.airflow,
     });
   }
@@ -217,7 +210,6 @@ export class Sparks {
     this.elapsed = restored.elapsed;
     this.lastEmission = restored.lastEmission;
     this.enabled = restored.enabled;
-    this.electricalPalette = restored.electricalPalette;
     this.airflow = restored.airflow;
   }
 
@@ -244,64 +236,6 @@ export class Sparks {
     this.walls = [];
     this.airflow = null;
     this.gpu?.clear();
-  }
-
-  /** Palette affects only electrical needles; metal sparks and embers retain their colors. */
-  setElectricalPalette(palette: Partial<ElectricalSparkPalette>) {
-    const channel = (value: number, fallback: number) =>
-      Number.isFinite(value) ? clamp(value, 0, 1) : fallback;
-    const color = palette.color ?? this.electricalPalette.color;
-    const corona = palette.corona ?? this.electricalPalette.corona;
-    this.electricalPalette = {
-      color: [0, 1, 2].map((i) => channel(color[i], this.electricalPalette.color[i])) as [
-        number,
-        number,
-        number,
-      ],
-      corona: [0, 1, 2].map((i) => channel(corona[i], this.electricalPalette.corona[i])) as [
-        number,
-        number,
-        number,
-      ],
-    };
-  }
-
-  /** Brief electrical needles from an attachment point, in document pixels. */
-  electric(point: Vec2, direction: Vec2, strength = 1): number {
-    if (
-      !this.enabled ||
-      !Number.isFinite(strength) ||
-      strength <= 0 ||
-      !Number.isFinite(point.x) ||
-      !Number.isFinite(point.y) ||
-      !Number.isFinite(direction.x) ||
-      !Number.isFinite(direction.y)
-    )
-      return 0;
-    const power = clamp(strength, 0.1, 3);
-    const directional = magnitude(direction) > 0.001;
-    const heading = directional ? Math.atan2(direction.y, direction.x) : 0;
-    const count = Math.round(3 + power * 5);
-    for (let index = 0; index < count; index++) {
-      const angle = directional
-        ? heading + (this.random() - 0.5) * 1.6
-        : this.random() * Math.PI * 2;
-      const ray = v(Math.cos(angle), Math.sin(angle));
-      const origin = plus(point, times(ray, this.random() * 1.6));
-      this.particles.push({
-        point: origin,
-        previous: { ...origin },
-        velocity: times(ray, (220 + this.random() * 460) * Math.sqrt(power)),
-        plane: null,
-        age: 0,
-        life: 0.06 + this.random() * 0.16,
-        size: 0.65 + this.random() * 0.7,
-        kind: 4,
-        seed: this.random(),
-      });
-    }
-    this.trim();
-    return count;
   }
 
   /** Scene-space pickup motes; scale is scene units/metre (document pixels or world metres). */
@@ -588,19 +522,10 @@ export class Sparks {
       spark.previous = { ...spark.point };
       for (let substep = 0; substep < 2; substep++) {
         const previous = { ...spark.point };
-        const electrical = spark.kind === 4;
         const pickup = spark.kind === 5;
-        const drag = electrical ? 8 + spark.seed * 8 : pickup ? 0.7 : 3.2 + spark.seed * 6.3;
+        const drag = pickup ? 0.7 : 3.2 + spark.seed * 6.3;
         spark.velocity = times(spark.velocity, Math.exp((-drag * step) / 2));
-        if (electrical) {
-          const turn = (spark.seed - 0.5) * 9 * step * 0.5;
-          const cosine = Math.cos(turn),
-            sine = Math.sin(turn);
-          spark.velocity = v(
-            spark.velocity.x * cosine - spark.velocity.y * sine,
-            spark.velocity.x * sine + spark.velocity.y * cosine,
-          );
-        } else if (!pickup) spark.velocity.y += (38 + spark.seed * 84) * step * 0.5;
+        if (!pickup) spark.velocity.y += (38 + spark.seed * 84) * step * 0.5;
         spark.point = plus(spark.point, times(spark.velocity, step / 2));
         if (spark.plane) {
           const penetration = dot(minus(spark.point, spark.plane.origin), spark.plane.normal);
@@ -647,15 +572,12 @@ export class Sparks {
       const end = toScreen(spark.point);
       const direction = toScreen(plus(spark.point, spark.velocity));
       const motion = minus(direction, end);
-      const streaked = spark.kind < 2 || spark.kind === 4;
+      const streaked = spark.kind < 2;
       const start = streaked ? toScreen(spark.previous) : end;
       if (streaked) {
         const streak = minus(end, start);
         const length = magnitude(streak);
-        const desired =
-          spark.kind === 4
-            ? Math.min(20, magnitude(motion) * 0.04)
-            : Math.min(18, magnitude(motion) * (spark.kind === 1 ? 0.032 : 0.038));
+        const desired = Math.min(18, magnitude(motion) * (spark.kind === 1 ? 0.032 : 0.038));
         if (length > 0.001 && length < desired) {
           start.x = end.x - (streak.x / length) * desired;
           start.y = end.y - (streak.y / length) * desired;
@@ -715,16 +637,6 @@ export class Sparks {
           ),
         }
       : undefined;
-    this.gpu.draw(
-      context,
-      particles,
-      fade,
-      visible,
-      pixelRatio,
-      host,
-      walls,
-      airflow,
-      this.electricalPalette,
-    );
+    this.gpu.draw(context, particles, fade, visible, pixelRatio, host, walls, airflow);
   }
 }

@@ -24,8 +24,6 @@ export type Controls = {
   flamethrower?: boolean;
   rocket?: boolean;
   ghost?: boolean;
-  attractor?: boolean;
-  lightning?: boolean;
 };
 
 export const v = (x = 0, y = 0): Vec2 => ({ x, y });

@@ -2,12 +2,7 @@ import type { Vec2 } from '../../vehicle/simulation';
 import { cloneState } from '../../state/clone-state';
 
 export type ScreenShakeEvent =
-  | 'crashLow'
-  | 'crashMedium'
-  | 'crashFast'
-  | 'rocketExplosion'
-  | 'combustibleExplosion'
-  | 'lightning';
+  'crashLow' | 'crashMedium' | 'crashFast' | 'rocketExplosion' | 'combustibleExplosion';
 export type ScreenShakeProfile = {
   /** Peak camera displacement, in CSS pixels. */
   amplitudePx: number;
@@ -26,7 +21,6 @@ export const defaultScreenShakeProfiles: ScreenShakeProfiles = {
   crashMedium: { amplitudePx: 1.35, durationMs: 125, frequencyHz: 19 },
   crashFast: { amplitudePx: 2.35, durationMs: 165, frequencyHz: 21 },
   rocketExplosion: { amplitudePx: 2.8, durationMs: 190, frequencyHz: 16 },
-  lightning: { amplitudePx: 3.1, durationMs: 210, frequencyHz: 26 },
   combustibleExplosion: { amplitudePx: 3.3, durationMs: 215, frequencyHz: 17 },
 };
 

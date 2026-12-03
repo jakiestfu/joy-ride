@@ -3,7 +3,7 @@ import { SampleShot } from './sample-audio';
 import { FlamethrowerAudio } from './flamethrower-audio';
 import { audioMixDb, gainFromDb } from './audio-mix';
 
-/** File-backed launch and blast, with the flame loop following rockets in flight. */
+/** Shared explosion recording for launch and blast, with synthesized exhaust in flight. */
 export class RocketAudio {
   private readonly output: GainNode;
   private readonly launch: SampleShot;
@@ -23,13 +23,13 @@ export class RocketAudio {
     this.launch = new SampleShot(
       context,
       this.output,
-      'rocket-launch',
+      'explosion',
       gainFromDb(audioMixDb.rocketLaunch),
     );
     this.explosion = new SampleShot(
       context,
       this.output,
-      'rocket-explosion',
+      'explosion',
       gainFromDb(audioMixDb.rocketExplosion),
     );
     this.ready = Promise.all([this.launch.loadComplete, this.explosion.loadComplete]).then(
@@ -45,7 +45,7 @@ export class RocketAudio {
     this.output.gain.setTargetAtTime(clampVolume(volume), this.context.currentTime, 0.055);
   }
   playLaunch(proximity: number) {
-    if (!this.disposed) this.launch.play(clampVolume(proximity));
+    if (!this.disposed) this.launch.play(clampVolume(proximity), 2 ** (7 / 12));
   }
   playExplosion(proximity: number) {
     if (!this.disposed) this.explosion.play(clampVolume(proximity));

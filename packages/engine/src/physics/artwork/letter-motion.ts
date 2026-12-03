@@ -10,8 +10,6 @@ export type LetterMotion = {
   spin: number;
   detached: boolean;
   impactCooldown: number;
-  /** True only while a held attractor is currently applying force. */
-  attractorInfluenced?: boolean;
 };
 
 /** The collision box follows the same center, translation, and rotation as canvas text. */
@@ -76,7 +74,7 @@ export function hitLetter(glyph: LetterMotion, carVelocity: Vec2, outward: Vec2,
 export function advanceLetter(glyph: LetterMotion, dt: number) {
   glyph.impactCooldown = Math.max(0, glyph.impactCooldown - dt);
   if (!glyph.detached) return;
-  glyph.velocity = times(glyph.velocity, Math.exp(-(glyph.attractorInfluenced ? 0.35 : 1.6) * dt));
+  glyph.velocity = times(glyph.velocity, Math.exp(-1.6 * dt));
   glyph.offset = plus(glyph.offset, times(glyph.velocity, dt));
   glyph.angle += glyph.spin * dt;
   glyph.spin *= Math.exp(-1.25 * dt);

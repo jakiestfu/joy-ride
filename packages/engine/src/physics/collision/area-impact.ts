@@ -1,4 +1,4 @@
-/** Shared object response for rockets, lightning and host-authored area impacts. */
+/** Shared object response for rockets and host-authored area impacts. */
 export type AreaImpact = {
   radiusPx: number;
   coreRadiusPx: number;

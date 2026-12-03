@@ -54,6 +54,9 @@ try {
     'index.d.ts',
     'react.d.ts',
     'bookmarklet.d.ts',
+    'README.md',
+    'LICENSE.md',
+    'THIRD_PARTY_NOTICES.md',
     'package.json',
   ]) {
     if (!paths.has(required)) throw new Error(`Packed package is missing ${required}`);

@@ -43,22 +43,6 @@ const tools = [
     target: 'solid',
     targetName: 'the wall',
   },
-  {
-    key: 6,
-    action: 'attractor',
-    name: 'Attractor',
-    description: 'Pull loose pieces toward the car.',
-    target: 'pushable',
-    targetName: 'loose letters',
-  },
-  {
-    key: 7,
-    action: 'lightning',
-    name: 'Lightning',
-    description: 'Send loose pieces flying.',
-    target: 'pushable',
-    targetName: 'loose letters',
-  },
 ] as const;
 
 export function ToolPlayground({ props }: { props: HomeContentProps }) {

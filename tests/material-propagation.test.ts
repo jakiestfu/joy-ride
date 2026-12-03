@@ -1,7 +1,6 @@
 import { afterEach, test, vi } from 'vitest';
 import assert from 'node:assert/strict';
 import { connectedLiquidRegion } from '../packages/engine/src/rendering/fluid/liquid-field-region';
-import { conductLiquidFields } from '../packages/engine/src/rendering/fluid/liquid-conduction';
 import { LiquidFire, igniteLiquidFire } from '../packages/engine/src/rendering/fluid/liquid-fire';
 import { burningLiquidSources } from '../packages/engine/src/rendering/fluid/liquid-burning-sources';
 import { DomBurnSurfaces } from '../packages/engine/src/physics/dom-collisions/combustion/burn-surfaces';
@@ -18,7 +17,6 @@ import { SkidTrackSystem } from '../packages/engine/src/rendering/marks/skid-tra
 import { RenderCamera } from '../packages/engine/src/rendering/scene/render-camera';
 import { LiquidAuthoring } from '../packages/engine/src/rendering/fluid/liquid-authoring';
 import { GroundLiquids } from '../packages/engine/src/rendering/fluid/ground-liquids';
-import { MaterialInteractions } from '../packages/engine/src/game/material-interactions';
 
 afterEach(() => vi.unstubAllGlobals());
 
@@ -181,114 +179,6 @@ test('moving an authored source leaves its deposited liquid and fire in world sp
   liquids.reset();
 });
 
-test('registered conductive materials join discharges and checkpoint validation', () => {
-  const ignited: number[] = [];
-  const empty = {
-    points: [],
-    contains: () => false,
-    intersects: () => false,
-    pathTo: () => [],
-  };
-  const materials = new MaterialInteractions(
-    {} as never,
-    {
-      conductLightning: (sources: readonly { x: number; y: number }[]) =>
-        sources.some((point) => point.x === 20 || point.x === 120)
-          ? {
-              points: [
-                { x: 30, y: 0 },
-                { x: 130, y: 0 },
-              ],
-              contains: (point: { x: number; y: number }) => [20, 30, 120, 130].includes(point.x),
-              intersects: () => false,
-              pathTo: (point: { x: number; y: number }) =>
-                point.x > 80
-                  ? [
-                      { x: 120, y: 0 },
-                      { x: 130, y: 0 },
-                    ]
-                  : [
-                      { x: 20, y: 0 },
-                      { x: 30, y: 0 },
-                    ],
-            }
-          : empty,
-      igniteConductedLiquids: () => {},
-    } as never,
-  );
-  const previous = materials.captureState();
-  const unregister = materials.registerConductiveDomain({
-    id: 'metal',
-    conduct: () => ({
-      points: [{ x: 20, y: 0 }],
-      contains: (point) => point.x === 20,
-      intersects: (rect) => rect.x <= 20 && rect.x + rect.width >= 20,
-      pathTo: () => [{ x: 20, y: 0 }],
-    }),
-    ignite: (points) => ignited.push(points.length),
-  });
-  const unregisterOther = materials.registerConductiveDomain({
-    id: 'metal-other',
-    conduct: () => ({
-      points: [{ x: 120, y: 0 }],
-      contains: (point) => point.x === 120,
-      intersects: () => false,
-      pathTo: () => [{ x: 120, y: 0 }],
-    }),
-  });
-  assert.throws(() => materials.validateState(previous), /registry changed/);
-  const connection = materials.conduct([{ x: 0, y: 0 }], 1);
-  assert.equal(connection.contains({ x: 20, y: 0 }), true);
-  assert.equal(connection.contains({ x: 30, y: 0 }), true, 'electricity crosses into liquid');
-  assert.equal(connection.contains({ x: 130, y: 0 }), true);
-  assert.deepEqual(
-    connection.pathTo({ x: 30, y: 0 }).map((point) => point.x),
-    [0, 20, 30],
-    'the visible discharge includes its metal and liquid segments',
-  );
-  assert.deepEqual(
-    connection.pathTo({ x: 130, y: 0 }).map((point) => point.x),
-    [0, 120, 130],
-    'disconnected wet patches keep their own upstream bridge',
-  );
-  materials.igniteConducted(connection.points, 1);
-  assert.deepEqual(ignited, [4]);
-  unregister();
-  unregisterOther();
-  materials.validateState(previous);
-});
-
-test('conductive relays keep a small contact reached after more than 2048 wet cells', () => {
-  const wetPoints = Array.from({ length: 4096 }, (_, x) => ({ x, y: 0 }));
-  const materials = new MaterialInteractions(
-    {} as never,
-    {
-      conductLightning: () => {
-        return {
-          points: wetPoints,
-          contains: (point: { x: number; y: number }) => point.x <= 4095,
-          intersects: () => true,
-          pathTo: () => [wetPoints[0], wetPoints[4095]],
-        };
-      },
-    } as never,
-  );
-  materials.registerConductiveDomain({
-    id: 'small-metal-contact',
-    conduct: (sources) =>
-      sources.some((point) => point.x === 4095)
-        ? {
-            points: [{ x: 5000, y: 0 }],
-            contains: (point) => point.x === 5000,
-            intersects: () => false,
-            pathTo: () => [wetPoints[4095], { x: 5000, y: 0 }],
-          }
-        : null,
-  });
-  const connection = materials.conduct([{ x: 0, y: 0 }], 1);
-  assert.equal(connection.contains({ x: 5000, y: 0 }), true);
-});
-
 test('wet propagation crosses more than 24 connected patches without bridging a dry gap', () => {
   const fields = Array.from({ length: 32 }, (_, id) => ({
     id,
@@ -301,8 +191,6 @@ test('wet propagation crosses more than 24 connected patches without bridging a 
   }));
   const source = { x: 5, y: 20 };
   assert.equal(connectedLiquidRegion(fields, [source]).length, 32);
-  const electric = conductLiquidFields(fields as never, [source]);
-  assert.equal(electric.contains({ x: 1275, y: 20 }), true);
   const fire = fields.map(
     (field) =>
       new LiquidFire(
@@ -318,7 +206,6 @@ test('wet propagation crosses more than 24 connected patches without bridging a 
   assert.ok(fire[31].starts.some(Number.isFinite));
   fields[16].center.y += 120;
   assert.equal(connectedLiquidRegion(fields, [source]).length, 16);
-  assert.equal(conductLiquidFields(fields as never, [source]).contains({ x: 1275, y: 20 }), false);
 });
 
 test('a burning liquid field exposes its outer edge without heating distant objects', () => {

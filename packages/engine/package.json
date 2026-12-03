@@ -1,6 +1,6 @@
 {
   "name": "@joy-ride/engine",
-  "version": "0.26.1",
+  "version": "0.27.0",
   "type": "module",
   "private": true,
   "dependencies": {
@@ -73,8 +73,9 @@
   },
   "sideEffects": false,
   "scripts": {
-    "build": "vite build",
-    "dev": "vite build --watch --emptyOutDir false"
+    "build": "pnpm run prepare:audio && vite build",
+    "dev": "pnpm run prepare:audio && vite build --watch --emptyOutDir false",
+    "prepare:audio": "node ../../scripts/prepare-audio.ts && node ../../scripts/sync-audio-assets.ts"
   },
   "devDependencies": {
     "vite": "8.3.5"

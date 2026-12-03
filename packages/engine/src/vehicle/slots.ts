@@ -10,8 +10,6 @@ export const vehicleSlotActions = [
   'flamethrower',
   'rocket',
   'ghost',
-  'attractor',
-  'lightning',
   'boost',
 ] as const;
 export type VehicleSlotAction = (typeof vehicleSlotActions)[number];
@@ -43,8 +41,6 @@ export const defaultVehicleSlots: Readonly<VehicleSlots> = Object.freeze({
   3: Object.freeze({ action: 'flamethrower', activation: 'hold' }),
   4: Object.freeze({ action: 'rocket', activation: 'hold' }),
   5: Object.freeze({ action: 'ghost', activation: 'hold' }),
-  6: Object.freeze({ action: 'attractor', activation: 'hold' }),
-  7: Object.freeze({ action: 'lightning', activation: 'hold' }),
 });
 
 export function slotNumber(value: number): SlotNumber {

@@ -8,7 +8,7 @@ export type BoundedLiquidField = {
   pixelsPerMeter: number;
 };
 
-export function liquidFieldRect(field: BoundedLiquidField): Rect {
+function liquidFieldRect(field: BoundedLiquidField): Rect {
   const size = field.extentM * field.pixelsPerMeter;
   return {
     x: field.center.x - size / 2,

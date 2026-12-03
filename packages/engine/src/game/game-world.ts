@@ -10,9 +10,7 @@ import { Odometer } from '../vehicle/odometer';
 import { flamethrowerProfile, type VehiclePreset } from '../vehicle/presets';
 import { normalizeVehicleSlots, type VehicleSlots } from '../vehicle/slots';
 import type { Appearance } from '../authoring/config/schema';
-import { attractorRadiusM } from '../physics/zones/attractor';
-import { lightningProfile, lightningRangeM, lightningTargetScore } from '../vehicle/lightning';
-import { rocketAreaImpact, type AreaImpact } from '../physics/collision/area-impact';
+import { rocketAreaImpact } from '../physics/collision/area-impact';
 import {
   magnitude,
   minus,
@@ -32,11 +30,7 @@ import {
 import { GameEvents, type GameEvent } from './game-events';
 import { cloneState } from '../state/clone-state';
 import { resolveCoreOptions } from '../options/runtime-options';
-import {
-  MaterialInteractions,
-  type ConductiveDomain,
-  type HeatDomain,
-} from './material-interactions';
+import { MaterialInteractions, type HeatDomain } from './material-interactions';
 
 export type GameState = {
   mode: VehicleMode;
@@ -189,10 +183,6 @@ export class GameWorld {
   }
   registerHeatDomain(domain: HeatDomain) {
     return this.materialInteractions.registerHeatDomain(domain);
-  }
-
-  registerConductiveDomain(domain: ConductiveDomain) {
-    return this.materialInteractions.registerConductiveDomain(domain);
   }
   /** All live configuration paths commit here, including editor and page commands. */
   configureVehicle(
@@ -415,152 +405,6 @@ export class GameWorld {
     return target.point;
   };
 
-  /** Input, targeting, area response and water propagation share the normal fixed step. */
-  private stepLightning() {
-    const { renderer, collisions } = this;
-    const scale = renderer.documentScale();
-    for (const shooter of this.vehicleRegistry.values()) {
-      const weapon = shooter.weapons.lightning;
-      const fire = weapon.takeDischarge();
-      if (
-        (!weapon.charging && !fire) ||
-        shooter.sim.mode !== 'car' ||
-        shooter.isGhost ||
-        shooter.lifecycleState !== 'drivable'
-      )
-        continue;
-      const profile = lightningProfile(shooter.sim.car.preset);
-      const center = renderer.documentPoint(shooter.sim.body.position),
-        range =
-          lightningRangeM(shooter.sim.car.preset, renderer.viewportSize?.().width, scale) * scale;
-      const vehicles = [...this.vehicleRegistry.values()].filter(
-        (vehicle) =>
-          vehicle !== shooter &&
-          vehicle.sim.mode === 'car' &&
-          !vehicle.isGhost &&
-          vehicle.lifecycleState === 'drivable',
-      );
-      const candidates = [
-        ...(collisions.arcTargets?.(center, range) ?? []),
-        ...vehicles.map((vehicle) => ({
-          key: vehicle,
-          point: renderer.documentPoint(vehicle.sim.body.position),
-        })),
-      ]
-        .map((target) => ({
-          ...target,
-          distance: magnitude(minus(target.point, center)),
-          score: lightningTargetScore(
-            center,
-            target.point,
-            shooter.sim.body.angle,
-            profile.forwardBias,
-          ),
-        }))
-        .filter((target) => target.distance <= range)
-        .sort((a, b) => a.score - b.score || a.distance - b.distance);
-      const target = candidates[0];
-      weapon.target = target ? { ...target.point } : null;
-      if (!fire) continue;
-      const radius = profile.impactRadiusM * scale;
-      const impact: AreaImpact = {
-        radiusPx: radius,
-        coreRadiusPx: radius * 0.35,
-        damage: profile.damage,
-        impulse: profile.impulse,
-        ignite: profile.ignite,
-      };
-      const affected = new Set<unknown>();
-      const targets: Vec2[] = [];
-      const paths: Vec2[][] = [];
-      const retainPath = (path: Vec2[], endpoint?: Vec2) => {
-        if (path.length < 2 || paths.length >= 8) return;
-        const stride = Math.max(1, Math.ceil(path.length / 24));
-        const samples = path.filter((_, i) => i % stride === 0);
-        if (endpoint) samples.push(endpoint);
-        else samples.push(path[path.length - 1]);
-        paths.push(samples);
-      };
-      const strikeObject = (point: Vec2, direct = true) => {
-        collisions.setSourceVehicle?.(shooter.id);
-        const delta = minus(point, center),
-          length = magnitude(delta);
-        collisions.applyAreaImpact?.(
-          point,
-          {
-            ...impact,
-            impulseDirection:
-              length > 0.001
-                ? { x: delta.x / length, y: delta.y / length }
-                : { x: Math.cos(shooter.sim.body.angle), y: -Math.sin(shooter.sim.body.angle) },
-          },
-          affected,
-        );
-        if (profile.ignite) renderer.igniteLiquidAt?.(point, radius);
-        if (direct) targets.push({ ...point });
-      };
-      if (target) strikeObject(target.point);
-      const connection = this.materialInteractions.conduct(
-        target ? [center, target.point] : [center],
-        scale * 0.4,
-      );
-      if (connection?.points.length) {
-        if (profile.ignite)
-          this.materialInteractions.igniteConducted(connection.points, scale * 0.7);
-        let reach = range;
-        for (const point of connection.points)
-          reach = Math.max(reach, magnitude(minus(point, center)) + scale);
-        for (const object of collisions.arcTargets?.(center, reach) ?? []) {
-          const reached =
-            object.bounds && connection.intersects
-              ? connection.intersects(object.bounds, scale * 0.7)
-              : connection.contains(object.point, scale * 0.7);
-          if (affected.has(object.key) || !reached) continue;
-          strikeObject(object.point, false);
-          const bounds = object.bounds;
-          retainPath(
-            connection.pathTo(
-              bounds
-                ? { x: bounds.x + bounds.width / 2, y: bounds.y + bounds.height / 2 }
-                : object.point,
-              bounds ? Math.hypot(bounds.width, bounds.height) / 2 + scale * 0.7 : scale * 0.7,
-            ),
-            object.point,
-          );
-          if (affected.size >= 64) break;
-        }
-        if (!paths.length)
-          retainPath(connection.pathTo(connection.points[connection.points.length - 1]));
-      }
-      for (const vehicle of vehicles) {
-        const point = renderer.documentPoint(vehicle.sim.body.position);
-        if (
-          magnitude(minus(point, center)) > range &&
-          !connection?.contains(point, scale * (0.7 + vehicle.sim.car.preset.geometry.widthM * 0.5))
-        )
-          continue;
-        const effects = vehicle.sim.car.statusEffects;
-        if (effects.remaining('electrified') <= 0) {
-          vehicle.sim.body.velocity.x *= profile.speedFactor;
-          vehicle.sim.body.velocity.y *= profile.speedFactor;
-        }
-        effects.apply('electrified', {
-          lifetime: { unit: 'seconds', amount: profile.statusSeconds },
-          modifiers: { speed: profile.speedFactor, driveForce: profile.speedFactor },
-          intensity: 'constant',
-        });
-        if (magnitude(minus(point, center)) <= range) targets.push(point);
-        else if (connection)
-          retainPath(
-            connection.pathTo(point, scale * (0.7 + vehicle.sim.car.preset.geometry.widthM * 0.5)),
-            point,
-          );
-      }
-      weapon.discharge(targets, paths);
-      this.sound().playElectricBolt(shooter === this.focusVehicle ? 1 : 0.55);
-    }
-  }
-
   private flameContact = (
     shooter: VehicleEntity,
     from: Vec2,
@@ -714,21 +558,7 @@ export class GameWorld {
       vehicle.synchronizeLifecycle();
     }
     recordDriveTiming('collisions.vehicles', vehicleContactsStarted);
-    const attractor =
-      sim.mode === 'car' &&
-      sim.car.explodedAt === null &&
-      primaryVehicle.controls.attractor &&
-      !primaryVehicle.isGhost
-        ? {
-            center: renderer.documentPoint(sim.body.position),
-            velocity: {
-              x: sim.body.velocity.x * renderer.documentScale(),
-              y: -sim.body.velocity.y * renderer.documentScale(),
-            },
-            radiusPx: attractorRadiusM * renderer.documentScale(),
-          }
-        : null;
-    collisions.endStep(seconds, attractor);
+    collisions.endStep(seconds);
     const pairContactsStarted = performance.now();
     if (this.vehicleRegistry.size > 1) {
       resolveVehicleContacts(
@@ -740,7 +570,6 @@ export class GameWorld {
       for (const vehicle of this.vehicleRegistry.values()) vehicle.synchronizeLifecycle();
     }
     recordDriveTiming('collisions.pairs', pairContactsStarted);
-    this.stepLightning();
     recordDriveTiming('collisions.step', contactsStarted);
     // Contact sparks must enter the effects pass in the same fixed step.
     this.events.drain(this.consumeEvent);
@@ -828,14 +657,6 @@ export class GameWorld {
       sound.setActive(sim.mode === 'car' && audioEnabled);
       if (focus.isGhost) sound.silenceTires();
       sound.setGhostMode(!sim.paused && focus.isGhost);
-      sound.setAttractor(!sim.paused && !!focus.controls.attractor && !focus.isGhost);
-      let electricalLevel = 0;
-      if (!sim.paused && !focus.isGhost) {
-        if (focus.weapons.lightning.charging)
-          electricalLevel = 0.3 + focus.weapons.lightning.charge * 0.7;
-        else if (sim.car.statusEffects.remaining('electrified') > 0) electricalLevel = 0.35;
-      }
-      sound.setElectricCharge(electricalLevel);
       sound.setFlamethrowerFiring(!sim.paused && renderer.flamethrowerFiring);
       sound.setBoosting(!sim.paused && sim.car.boostActive);
       const interacting =
