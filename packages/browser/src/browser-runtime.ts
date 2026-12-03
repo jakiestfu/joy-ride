@@ -14,10 +14,11 @@ export class BrowserRuntime {
   constructor(
     readonly world: GameWorld,
     registry?: PlaygroundRegistry | null,
+    pageActive = true,
   ) {
     this.resources.own(() => world.dispose());
     try {
-      this.page = registry ? new PagePlayground(registry, world) : null;
+      this.page = registry ? new PagePlayground(registry, world, pageActive) : null;
       if (this.page) this.resources.own(() => this.page!.dispose());
     } catch (error) {
       this.resources.dispose();

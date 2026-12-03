@@ -1,7 +1,7 @@
 import { SampleLoop } from './sample-audio';
 import { audioMixDb, gainFromDb } from './audio-mix';
 
-/** Rising boost clip: the first 0.75 seconds play once, then its held tail loops. */
+/** One rising burst per press; the recording ends naturally without repeating. */
 export class BoostAudio {
   private readonly loop: SampleLoop;
 
@@ -9,7 +9,7 @@ export class BoostAudio {
     this.loop = new SampleLoop(context, destination, 'boost', gainFromDb(audioMixDb.boost), {
       attackSeconds: 0.12,
       releaseSeconds: 0.055,
-      loopStartSeconds: 0.75,
+      loop: false,
       stopWhenSilent: true,
     });
   }

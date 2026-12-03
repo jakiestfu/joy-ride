@@ -24,7 +24,7 @@ export const vehicleTools: readonly VehicleToolDefinition[] = [
     id: 'boost',
     label: 'Boost',
     keys: ['Shift'],
-    description: 'Burn rear tracks while held',
+    description: 'Boost once per press',
   },
   {
     id: 'eject',

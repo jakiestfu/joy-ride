@@ -114,7 +114,7 @@ function normalize(pcm: Buffer) {
 }
 
 async function prepareAudio() {
-  const root = new URL('../packages/engine/src/assets/audio/cleared/', import.meta.url);
+  const root = new URL('../packages/engine/src/assets/audio/default/', import.meta.url);
   const manifestUrl = new URL('processing.json', root);
   const records = JSON.parse(await readFile(manifestUrl, 'utf8'));
   let changed = false;

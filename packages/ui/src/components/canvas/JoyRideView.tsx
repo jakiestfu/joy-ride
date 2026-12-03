@@ -5,8 +5,17 @@ import {
   type BrowserState,
 } from '@joy-ride/browser';
 import { sessionOptionDefaults } from '@joy-ride/browser/session-options';
+import { defaultClickToStartHint } from '@joy-ride/engine/playground';
+import { VehicleHint } from '../overlays/VehicleHint';
 import { overlayZIndex } from '@joy-ride/engine/rendering';
-import { useImperativeHandle, useLayoutEffect, useRef, type CSSProperties, type Ref } from 'react';
+import {
+  useImperativeHandle,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type CSSProperties,
+  type Ref,
+} from 'react';
 import { createPortal } from 'react-dom';
 import { TouchControls } from '../../input/TouchControls';
 import { useBrowserPresentation } from './useBrowserPresentation';
@@ -38,7 +47,30 @@ export const createJoyRide = (
 ) => {
   const JoyRide = (props: JoyRideProps) => {
     const options = props;
-    const runtimeOptions = browserOptions(props);
+    const [hasStarted, setHasStarted] = useState(!props.clickToStartHint);
+    const [hintDismissed, setHintDismissed] = useState(false);
+    const runtimeOptions = {
+      ...browserOptions(props),
+      ...(props.clickToStartHint
+        ? {
+            onDriveInput: () => {
+              if (props.hint && (props.hint.dismiss ?? 'move') === 'move') setHintDismissed(true);
+              props.onDriveInput?.();
+            },
+            onCarClick: (
+              anchor: Parameters<NonNullable<BrowserSessionOptions['onCarClick']>>[0],
+            ) => {
+              if (props.hint && props.hint.dismiss === 'click') setHintDismissed(true);
+              props.onCarClick?.(anchor);
+            },
+          }
+        : {}),
+      onPlayStart: () => {
+        setHasStarted(true);
+        setHintDismissed(false);
+        props.onPlayStart?.();
+      },
+    };
     const {
       ref,
       overlay = sessionOptionDefaults.overlay,
@@ -68,6 +100,30 @@ export const createJoyRide = (
     useLayoutEffect(() => {
       session.current?.update(runtimeOptions);
     });
+    const displayedHint = hasStarted
+      ? options.hint
+      : options.clickToStartHint && { ...defaultClickToStartHint, ...options.clickToStartHint };
+    const startHint = options.clickToStartHint && displayedHint && (
+      <VehicleHint
+        key={hasStarted ? 'playing' : 'waiting'}
+        hint={displayedHint}
+        active={!hasStarted || !hintDismissed}
+        getAnchor={() => {
+          if (overlay) return session.current?.handle.getCarAnchor() ?? null;
+          const rect = canvas.current?.getBoundingClientRect();
+          return rect
+            ? {
+                x: rect.x + window.scrollX,
+                y: rect.y + window.scrollY,
+                width: rect.width,
+                height: rect.height,
+              }
+            : null;
+        }}
+        onActivate={hasStarted ? undefined : () => session.current?.handle.startPlaying()}
+        overlayRoot={overlayRoot}
+      />
+    );
     const content = (
       <canvas
         ref={canvas}
@@ -87,9 +143,18 @@ export const createJoyRide = (
               }
             : {}),
         }}
+        onClick={() => {
+          if (!overlay && !hasStarted && options.clickToStartHint)
+            session.current?.handle.startPlaying();
+        }}
         data-jr-overlay={overlay ? '' : undefined}
-        tabIndex={overlay ? -1 : 0}
-        aria-label="Joy Ride vehicle simulation"
+        data-jr-play-area={options.clickToStartHint ? '' : undefined}
+        tabIndex={overlay && !(hasStarted && options.clickToStartHint) ? -1 : 0}
+        aria-label={
+          options.clickToStartHint
+            ? 'Joy Ride driving area. Use arrow keys or WASD to drive. Tab returns to the page.'
+            : 'Joy Ride vehicle simulation'
+        }
       />
     );
     return overlay && typeof document !== 'undefined' ? (
@@ -97,16 +162,20 @@ export const createJoyRide = (
         {createPortal(
           <>
             {content}
-            {showTouchControls && !paused && (mode ?? initialMode) === 'car' && (
+            {hasStarted && showTouchControls && !paused && (mode ?? initialMode) === 'car' && (
               <TouchControls onChange={(controls) => session.current?.touchChange(controls)} />
             )}
           </>,
           overlayRoot ?? document.body,
         )}
         {presentation.toolbar}
+        {startHint}
       </>
     ) : (
-      content
+      <>
+        {content}
+        {startHint}
+      </>
     );
   };
   return JoyRide;

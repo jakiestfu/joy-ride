@@ -70,6 +70,9 @@ test('reset regressions', async () => {
       scene: () => scene,
       options: () => ({ paused: false }),
       audio: () => null,
+      hasStarted: () => true,
+      startPlaying: () => {},
+      acceptsKeyboard: () => true,
     });
     const cleanKey = new Event('keydown', { cancelable: true });
     Object.assign(cleanKey, { code: 'KeyC' });

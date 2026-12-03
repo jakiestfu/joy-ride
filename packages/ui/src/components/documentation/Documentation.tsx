@@ -118,7 +118,9 @@ export const DocumentationChapterContent = memo(function DocumentationChapterCon
             compact
             maxHeight={320}
             propertyLinks={
-              /\bhint:\s*\{/.test(props.children) ? hintPropertyLinks : optionPropertyLinks
+              /\b(?:hint|clickToStartHint):\s*\{/.test(props.children)
+                ? hintPropertyLinks
+                : optionPropertyLinks
             }
             onLocalLink={onLocalLink}
           />

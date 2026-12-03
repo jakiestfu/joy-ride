@@ -178,8 +178,8 @@ test('launch regressions', async () => {
         `${preset.id}: driving boost speed gain ${boostGain.toFixed(2)} m/s is out of range`,
       );
       check(
-        boostedDrive.sim.car.boostActive,
-        `${preset.id}: held boost should remain active without a reserve`,
+        !boostedDrive.sim.car.boostActive,
+        `${preset.id}: held boost continued beyond its recorded burst`,
       );
       stepEntity(boostedDrive, { ...drive, boost: false }, 1.1);
       check(
@@ -189,7 +189,7 @@ test('launch regressions', async () => {
       stepEntity(boostedDrive, drive, 1 / 120);
       check(
         boostedDrive.sim.car.boostActive,
-        `${preset.id}: a refilled reserve did not permit another boost`,
+        `${preset.id}: releasing and pressing Shift did not permit another boost`,
       );
       cruising.dispose();
       boostedDrive.dispose();

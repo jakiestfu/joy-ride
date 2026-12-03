@@ -132,7 +132,7 @@ test('tire audio regressions', async () => {
       const mean = data.reduce((sum, value) => sum + value, 0) / data.length;
       assert.ok(Math.abs(mean) < 0.001, 'the cut removes DC offset');
     }
-    const audioRoot = new URL('../packages/engine/src/assets/audio/cleared/', import.meta.url);
+    const audioRoot = new URL('../packages/engine/src/assets/audio/default/', import.meta.url);
     assert.ok(
       statSync(new URL('tires.opus', audioRoot)).size <
         statSync(new URL('source/tires.opus', audioRoot)).size / 2,

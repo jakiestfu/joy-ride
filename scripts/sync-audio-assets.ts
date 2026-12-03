@@ -1,4 +1,4 @@
-import { readdir, writeFile } from 'node:fs/promises';
+import { readFile, readdir, writeFile } from 'node:fs/promises';
 import { format } from 'prettier';
 
 const audio = new URL('../packages/engine/src/assets/audio/', import.meta.url);
@@ -23,4 +23,17 @@ const source = [
 await writeFile(
   new URL('../packages/engine/src/audio/audio-files.ts', import.meta.url),
   await format(source, { parser: 'typescript', singleQuote: true, printWidth: 100 }),
+);
+
+const prepared = JSON.parse(await readFile(new URL('default/processing.json', audio), 'utf8'));
+const boostDurationSeconds: unknown = prepared.boost?.output?.durationSeconds;
+if (
+  typeof boostDurationSeconds !== 'number' ||
+  !Number.isFinite(boostDurationSeconds) ||
+  boostDurationSeconds <= 0
+)
+  throw new Error('Prepared boost audio must have a positive duration.');
+await writeFile(
+  new URL('../packages/engine/src/vehicle/boost-duration.ts', import.meta.url),
+  `// Generated from prepared audio by scripts/sync-audio-assets.ts; do not edit.\nexport const boostDurationSeconds = ${boostDurationSeconds};\n`,
 );

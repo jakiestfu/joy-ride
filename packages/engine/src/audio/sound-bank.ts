@@ -23,7 +23,7 @@ export const audioSetNames = [
 
 const filePath = (set: string, id: SoundId) => `../assets/audio/${set}/${id}.opus`;
 const defaultFiles = Object.fromEntries(
-  soundIds.map((id) => [id, audioFiles[filePath('cleared', id)]]),
+  soundIds.map((id) => [id, audioFiles[filePath('default', id)]]),
 ) as Record<SoundId, string>;
 for (const id of soundIds) {
   if (!defaultFiles[id]) throw new Error(`Missing default audio file: ${id}`);

@@ -32,8 +32,8 @@ submit another generation. Keep API keys out of source control.
 
 Generate new takes outside the bundled asset folder. Once approved, use the
 short filenames in the [audio guide](src/assets/audio/README.md), place the
-recording as an Opus source master in `src/assets/audio/cleared/source/`, and retain its technical generation
-record in `cleared/processing.json`. Run `pnpm sync:audio` to prepare the runtime Opus files and refresh the registry.
+recording as an Opus source master in `src/assets/audio/default/source/`, and retain its technical generation
+record in `default/processing.json`. Run `pnpm sync:audio` to prepare the runtime Opus files and refresh the registry.
 
 All audio licenses and source credits belong in the root
 [THIRD_PARTY_NOTICES.md](../../THIRD_PARTY_NOTICES.md). A generated recording's

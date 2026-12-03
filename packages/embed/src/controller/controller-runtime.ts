@@ -115,7 +115,12 @@ export function createEmbedRuntime({
     if (volumeExplicit && persist.audio)
       saveAudioPreference({ masterVolume: settings.masterVolume, lastAudibleVolume });
     audio.setMasterVolume(settings.masterVolume);
-    if (wasMuted && settings.masterVolume > 0) void audio.start();
+    if (
+      wasMuted &&
+      settings.masterVolume > 0 &&
+      (settings.clickToStartHint === false || getDrive()?.hasStarted)
+    )
+      void audio.start();
     audio.setIdleSound(settings.idleSound);
     render();
   };
@@ -203,7 +208,8 @@ export function createEmbedRuntime({
     },
     startAudio: () => {
       scene();
-      return audio.start();
+      if (settings.clickToStartHint === false || getDrive()?.hasStarted) return audio.start();
+      return Promise.resolve();
     },
     async setSlowMo(active, options) {
       await ready;

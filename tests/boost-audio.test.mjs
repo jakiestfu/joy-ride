@@ -49,18 +49,22 @@ function context() {
   };
 }
 
-test('boost loads a file, plays its intro once and releases each held voice', async () => {
+test('boost loads a file, plays once without looping and releases each held voice', async () => {
   const audio = context();
   const boost = new BoostAudio(audio);
   boost.setBoosting(true);
   await soundBank(audio).load('boost');
   assert.equal(audio.sources.length, 1);
-  assert.equal(audio.sources[0].loopStart, 0.75);
-  assert.equal(audio.sources[0].loop, true);
-  boost.setBoosting(false);
-  assert.equal(audio.sources[0].stopped, true);
+  assert.equal(audio.sources[0].loop, false);
+  audio.sources[0].onended();
   boost.setBoosting(true);
-  assert.equal(audio.sources.length, 2);
+  assert.equal(audio.sources.length, 1, 'holding after the recording ends cannot restart it');
+  boost.setBoosting(false);
+  boost.setBoosting(true);
+  assert.equal(audio.sources.length, 2, 'release rearms a new burst');
+  boost.setBoosting(false);
+  assert.equal(audio.sources[1].stopped, true, 'early release stops the current burst');
+  boost.setBoosting(true);
   boost.dispose();
-  assert.equal(audio.sources[1].stopped, true);
+  assert.equal(audio.sources[2].stopped, true);
 });

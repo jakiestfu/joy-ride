@@ -16,6 +16,8 @@ Tests use native imports, Node assertions or Vitest matchers, and `vi.stubGlobal
 
 ## Browser checks
 
+`pnpm bench:browsers --visual-only` checks vehicle shadows and opt-in play across browsers, including native page controls, vehicle activation, audio preferences, and keyboard focus handoff.
+
 Automated regression and scene-capture fixtures live in `tests/browser/fixtures/`.
 Their scripts use TypeScript and are checked by `tsconfig.scripts.json`; keep fixture
 logic in `.ts` or `.tsx` files so CI catches syntax and API errors.

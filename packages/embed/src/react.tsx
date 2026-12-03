@@ -72,6 +72,8 @@ export type { PageDebrisTarget, PageDebrisHandle } from '@joy-ride/browser';
 export type { PickupEffectInput } from '@joy-ride/engine/vehicles';
 
 export type JoyRideProps = {
+  /** Initial opt-in hint; shorthand for initialOptions.game.clickToStartHint. */
+  clickToStartHint?: NonNullable<MountOptions['game']>['clickToStartHint'];
   /** Initial preset defaults; initialOptions override them. Change key to apply a new preset. */
   preset?: MountPreset;
   /** Initial configuration; change the component's key to start a new experience. */
@@ -103,12 +105,13 @@ class RideErrorBoundary extends Component<
 export const JoyRide = ({
   preset,
   initialOptions,
+  clickToStartHint,
   settings,
   ref,
   onReady,
   onError,
 }: JoyRideProps) => {
-  const initial = useRef({ preset, options: initialOptions });
+  const initial = useRef({ preset, options: initialOptions, clickToStartHint });
   const callbacks = useRef({ onReady, onError });
   callbacks.current = { onReady, onError };
   const [presentation, setPresentation] = useState<ReactNode>(null);
@@ -131,6 +134,13 @@ export const JoyRide = ({
         );
         // Saved configurations already specify every runtime setting; their values win.
         if (!('format' in options)) resolved = inherited;
+      }
+      if (initial.current.clickToStartHint !== undefined) {
+        const clickToStartHint = initial.current.clickToStartHint;
+        resolved = {
+          ...resolved,
+          game: { ...resolved.game, clickToStartHint },
+        } as typeof resolved;
       }
       ride = createMountedRide(resolved, (target, onRenderError) => ({
         render: (children) =>

@@ -7,6 +7,7 @@ import {
   vehicleCombustionConfig,
 } from '../physics/combustion/combustible';
 import { cloneState } from '../state/clone-state';
+import { boostDurationSeconds } from './boost-duration';
 export type Vec2 = { x: number; y: number };
 export type VehicleMode = 'car' | 'ship' | 'brick';
 export type Controls = {
@@ -208,6 +209,7 @@ export class Car extends Burnable {
   private longitudinalAcceleration = 0;
   private burnoutSeconds = 0;
   private boostChargeSeconds = 0;
+  private boostUsed = false;
   private launchPeakRpm = 0;
   private launchAssistElapsed = 0;
   private launchAssistGainMps = 0;
@@ -253,6 +255,7 @@ export class Car extends Burnable {
       longitudinalAcceleration: this.longitudinalAcceleration,
       burnoutSeconds: this.burnoutSeconds,
       boostChargeSeconds: this.boostChargeSeconds,
+      boostUsed: this.boostUsed,
       launchPeakRpm: this.launchPeakRpm,
       launchAssistElapsed: this.launchAssistElapsed,
       launchAssistGainMps: this.launchAssistGainMps,
@@ -295,6 +298,7 @@ export class Car extends Burnable {
     this.longitudinalAcceleration = restored.longitudinalAcceleration;
     this.burnoutSeconds = restored.burnoutSeconds;
     this.boostChargeSeconds = restored.boostChargeSeconds;
+    this.boostUsed = restored.boostUsed;
     this.launchPeakRpm = restored.launchPeakRpm;
     this.launchAssistElapsed = restored.launchAssistElapsed;
     this.launchAssistGainMps = restored.launchAssistGainMps;
@@ -376,6 +380,7 @@ export class Car extends Burnable {
     this.burnoutSeconds = 0;
     this.launchPeakRpm = 0;
     this.boostChargeSeconds = 0;
+    this.boostUsed = false;
     this.boostCharge = 0;
     this.boostReady = false;
     this.launchSpinSeconds = 0;
@@ -439,18 +444,25 @@ export class Car extends Burnable {
 
   private tickForces(body: Body, input: Controls, dt: number, engineRpm?: number | null) {
     const wasBurnout = this.burnout;
-    const chargedLaunch = this.boostReady && !!input.boost;
+    const chargedLaunch = this.boostReady && !!input.boost && !this.boostUsed;
     const braking = input.action || (input.brake ?? 0) > 0.5;
-    if (input.boost && input.throttle > 0.5 && !braking && !this.fastDrifting)
-      this.statusEffects.apply(
-        'boost',
-        boostStatusEffect(this.preset.driveBoost.gainMps, this.preset.driveBoost.durationSeconds),
-      );
-    else this.statusEffects.remove('boost');
+    if (!input.boost) this.boostUsed = false;
+    if (input.boost && input.throttle > 0.5 && !braking && !this.fastDrifting) {
+      if (!this.boostUsed) {
+        this.boostUsed = true;
+        this.statusEffects.apply(
+          'boost',
+          boostStatusEffect(
+            this.preset.driveBoost.gainMps,
+            Math.min(this.preset.driveBoost.durationSeconds, boostDurationSeconds),
+          ),
+        );
+      }
+    } else this.statusEffects.remove('boost');
     this.burnout = braking && input.throttle > 0.5 && magnitude(body.velocity) < 1.2;
     if (this.burnout) {
       this.burnoutSeconds += dt;
-      this.boostChargeSeconds = input.boost ? this.boostChargeSeconds + dt : 0;
+      this.boostChargeSeconds = input.boost && !this.boostUsed ? this.boostChargeSeconds + dt : 0;
       const ramp = Math.max(0.1, this.preset.launch.burnoutRampSeconds);
       this.boostCharge = clamp(this.boostChargeSeconds / ramp, 0, 1);
       this.boostReady = this.boostChargeSeconds >= ramp && this.burnoutSeconds >= ramp;

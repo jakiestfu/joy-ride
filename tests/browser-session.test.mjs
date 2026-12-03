@@ -218,6 +218,46 @@ test('browser session regressions', async () => {
       );
       entering.dispose();
 
+      let playStarts = 0;
+      const optIn = createSession(new HostCanvas(), {
+        overlay: true,
+        paused: true,
+        clickToStartHint: { text: 'Play' },
+        audioEnabled: false,
+        onPlayStart: () => playStarts++,
+      });
+      const waitingSound = optIn.sound;
+      assert.equal(optIn.handle.hasStarted, false);
+      assert.equal(
+        window.listeners.get('keydown')?.size ?? 0,
+        0,
+        'waiting registers no driving keyboard listener',
+      );
+      assert.equal(optIn.playground.active, false, 'the ready playground stays passive');
+      optIn.handle.startAudio();
+      optIn.touchChange({ throttle: 1, steer: 0, action: false, boost: true });
+      optIn.update({ audioEnabled: true });
+      assert.equal(
+        optIn.sound,
+        waitingSound,
+        'audio preference updates do not recreate a passive engine',
+      );
+      assert.equal(sounds.get(waitingSound)?.starts ?? 0, 0, 'no audio path starts before consent');
+      optIn.handle.startPlaying();
+      assert.equal(optIn.handle.hasStarted, true);
+      assert.equal(optIn.playground.active, true);
+      assert.equal(window.listeners.get('keydown')?.size, 1);
+      assert.equal(sounds.get(waitingSound)?.starts, 1);
+      optIn.handle.startPlaying();
+      assert.equal(playStarts, 1, 'activation is idempotent');
+      assert.equal(
+        window.listeners.get('keydown')?.size,
+        1,
+        'activation never duplicates listeners',
+      );
+      optIn.dispose();
+      assert.equal(window.listeners.get('keydown')?.size, 0);
+
       let audioInteractions = 0;
       const owned = createSession(new HostCanvas(), {
         paused: true,

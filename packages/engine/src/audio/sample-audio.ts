@@ -16,6 +16,7 @@ export class SampleLoop {
     sound: string,
     private volume = 1,
     private envelope: {
+      loop?: boolean;
       attackSeconds?: number;
       releaseSeconds?: number;
       /** The caller supplies the lifecycle fade; only bridge adjacent simulation frames. */
@@ -48,7 +49,7 @@ export class SampleLoop {
     if (this.source || !this.buffer) return;
     const source = timeScaled(this.context.createBufferSource());
     source.buffer = this.buffer;
-    source.loop = true;
+    source.loop = this.envelope.loop ?? true;
     if (this.envelope.loopStartSeconds !== undefined)
       source.loopStart = Math.min(this.envelope.loopStartSeconds, this.buffer.duration);
     source.connect(this.gain);

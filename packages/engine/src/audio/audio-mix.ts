@@ -4,7 +4,7 @@ export const audioMixDb = {
   engineShutdown: -8.4,
   tire: -12,
   horn: -26,
-  boost: -16,
+  boost: -20,
   flamethrower: -20,
   // Additional trim after the shared flame voice.
   rocketFlight: -3,

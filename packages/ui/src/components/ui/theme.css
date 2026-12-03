@@ -23,6 +23,24 @@
 @source "./textarea.tsx";
 @custom-variant dark (&:is(.dark *));
 
+.jr-play-start {
+  appearance: none;
+  padding: 0;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+[data-jr-play-area]:focus-visible {
+  outline: 2px solid var(--foreground, #737373) !important;
+  outline-offset: -4px;
+}
+.jr-play-start:focus-visible {
+  outline: 2px solid var(--foreground, #737373);
+  outline-offset: 6px;
+}
+
 .jr-vehicle-hint {
   position: absolute;
   width: max-content;

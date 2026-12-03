@@ -12,14 +12,14 @@ export type StatusEffectDefinition = {
   intensity?: 'linear' | 'pulse' | 'constant';
 };
 
-/** Held boost grants extra drive force and adds speed over the configured duration. */
+/** A single boost burst grants extra drive force and its configured speed gain. */
 export function boostStatusEffect(
   gainMps: number,
   capacitySeconds: number,
 ): StatusEffectDefinition {
   return {
-    // The held input refreshes this every physics step; release removes it.
-    lifetime: { unit: 'seconds', amount: 1 },
+    lifetime: { unit: 'seconds', amount: capacitySeconds },
+    intensity: 'constant',
     modifiers: { driveForce: 1.08, grip: 1.04 },
     additiveModifiers: { forwardAccelerationMps2: gainMps / Math.max(0.1, capacitySeconds) },
   };

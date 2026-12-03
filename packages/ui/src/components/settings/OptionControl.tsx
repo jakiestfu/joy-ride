@@ -1,5 +1,6 @@
 import {
   defaultVehicleHint,
+  defaultClickToStartHint,
   vehicleHintPlacements,
   vehicleHintDismissModes,
   type OptionEntry,
@@ -90,6 +91,8 @@ export function OptionControl({
   }
   if (entry.control === 'hint') {
     const hint = value as false | VehicleHintOptions;
+    const defaults =
+      entry.key === 'clickToStartHint' ? defaultClickToStartHint : defaultVehicleHint;
     const change = (patch: VehicleHintOptions) => onChange({ ...(hint || {}), ...patch });
     return (
       <fieldset id={id} aria-label={entry.label} className="w-full space-y-3">
@@ -98,14 +101,16 @@ export function OptionControl({
             checked={hint !== false}
             onCheckedChange={(checked) => onChange(checked ? {} : false)}
           />
-          Show after arrival
+          {entry.key === 'clickToStartHint'
+            ? 'Require explicit play activation'
+            : 'Show after arrival'}
         </label>
         {hint !== false && (
           <div className="grid grid-cols-2 gap-3">
             <label className="grid gap-1">
               Text
               <Input
-                value={hint.text ?? defaultVehicleHint.text}
+                value={hint.text ?? defaults.text}
                 onChange={(e) => change({ text: e.target.value })}
               />
             </label>
@@ -114,14 +119,14 @@ export function OptionControl({
               <Input
                 type="number"
                 min={0}
-                value={hint.showAfter ?? defaultVehicleHint.showAfter}
+                value={hint.showAfter ?? defaults.showAfter}
                 onChange={(e) => change({ showAfter: Number(e.target.value) })}
               />
             </label>
             <label className="grid gap-1">
               Placement
               <select
-                value={hint.placement ?? defaultVehicleHint.placement}
+                value={hint.placement ?? defaults.placement}
                 onChange={(e) =>
                   change({ placement: e.target.value as VehicleHintOptions['placement'] })
                 }
@@ -131,19 +136,21 @@ export function OptionControl({
                 ))}
               </select>
             </label>
-            <label className="grid gap-1">
-              Dismiss on
-              <select
-                value={hint.dismiss ?? defaultVehicleHint.dismiss}
-                onChange={(e) =>
-                  change({ dismiss: e.target.value as VehicleHintOptions['dismiss'] })
-                }
-              >
-                {vehicleHintDismissModes.map((v) => (
-                  <option key={v}>{v}</option>
-                ))}
-              </select>
-            </label>
+            {entry.key !== 'clickToStartHint' && (
+              <label className="grid gap-1">
+                Dismiss on
+                <select
+                  value={hint.dismiss ?? defaults.dismiss}
+                  onChange={(e) =>
+                    change({ dismiss: e.target.value as VehicleHintOptions['dismiss'] })
+                  }
+                >
+                  {vehicleHintDismissModes.map((v) => (
+                    <option key={v}>{v}</option>
+                  ))}
+                </select>
+              </label>
+            )}
           </div>
         )}
       </fieldset>

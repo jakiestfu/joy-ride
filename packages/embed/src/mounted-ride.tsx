@@ -91,6 +91,7 @@ export const createMountedRide = (
     let arrivalAbort: AbortController | undefined;
     resources.own(() => arrivalAbort?.abort());
     let hintActive = false;
+    let playStarted = !options.game?.clickToStartHint;
     let hasInteracted = false;
     let stopFollowingArrival = () => {};
     resources.own(() => stopFollowingArrival());
@@ -165,6 +166,11 @@ export const createMountedRide = (
             paused={!!popover.anchor}
             onLightingChange={(lighting) => runtime.applySettings({ lighting })}
             onAudioInteraction={runtime.onAudioInteraction}
+            onPlayStart={() => {
+              playStarted = true;
+              hintActive = true;
+              render();
+            }}
             onDriveInput={() => {
               stopFollowingArrival();
               let changed = !hasInteracted;
@@ -200,7 +206,7 @@ export const createMountedRide = (
           />
           <VehicleHint
             hint={presentation.settings.hint}
-            active={hintActive}
+            active={playStarted && hintActive && !presentation.settings.clickToStartHint}
             getAnchor={() => driveRef.current?.getCarAnchor() ?? null}
             overlayRoot={shadow ?? undefined}
           />
@@ -232,7 +238,14 @@ export const createMountedRide = (
                 }}
                 onSelectPreset={(next) => runtime.selectPreset(next.id)}
                 onChange={(changes) => runtime.applySettings(changes)}
-                onClose={() => runtime.updateUi({ popoverAnchor: null })}
+                onClose={() => {
+                  runtime.updateUi({ popoverAnchor: null });
+                  if (
+                    runtime.presentation().settings.clickToStartHint &&
+                    driveRef.current?.hasStarted
+                  )
+                    driveRef.current.startPlaying();
+                }}
                 onReset={() => driveRef.current?.reset()}
                 onQuit={() => queueMicrotask(() => controller.dispose())}
               />

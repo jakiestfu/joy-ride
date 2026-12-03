@@ -8,7 +8,7 @@ beforeEach(installAudioFetch);
 
 test('one car-body sample covers collision strengths with restrained speed-based pitch', async () => {
   const { CrashAudio, crashPlayback } = await import('../packages/engine/src/audio/crash-audio.ts');
-  const path = 'packages/engine/src/assets/audio/cleared/collision.opus';
+  const path = 'packages/engine/src/assets/audio/default/collision.opus';
   const size = statSync(path).size;
   assert.ok(size > 2500);
   const decodedFile = spawnSync(

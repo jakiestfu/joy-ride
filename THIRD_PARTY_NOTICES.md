@@ -137,11 +137,11 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 
 ## Audio
 
-Shipped recordings live in `packages/engine/src/assets/audio/cleared/`.
+Shipped recordings live in `packages/engine/src/assets/audio/default/`.
 This section is the single source for their licensing and attribution. The
 project's MIT license does not replace a recording's separate license.
 All shipped derivatives are also converted to mono, loudness matched, peak
-limited, and encoded as 64 kbps Opus. Source masters in `cleared/source/` are
+limited, and encoded as 64 kbps Opus. Source masters in `default/source/` are
 also compressed as Opus (80 kbps mono or 96 kbps stereo), are excluded from
 bundles, and retain the same licenses.
 
@@ -162,7 +162,7 @@ AI's hosted Stable Audio 3 service. Their use is subject to the applicable
 [Stability AI terms](https://stability.ai/terms-of-service) and
 [hosted-audio usage policy](https://kb.stability.ai/knowledge-base/stable-audio-commerical-and-usage-licensing).
 They are not labelled CC0. The original prompts, seeds, generation IDs, dates,
-and file hashes are preserved in `cleared/processing.json`.
+and file hashes are preserved in `default/processing.json`.
 
 The approved recordings are stored as compressed Opus masters. Original input
 hashes and generation provenance are retained. Shipped derivatives receive the

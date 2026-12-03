@@ -411,9 +411,11 @@ Built-in vehicles are grouped as **Classics** (`porsche-911-997`, `toyota-supra-
 
 `appearance` is `'auto'`, `'light'`, or `'dark'`. Auto samples the actual ground beneath each car, including translucent layers; explicit values override it. This is independent of the page/UI theme, background styling, and individual light switches. An explicitly disabled headlight stays disabled.
 
+Holding Shift starts one boost burst, capped at the boost recording's duration (currently 2 seconds). Release and press again for another burst. Ending a burst by braking or releasing the throttle also requires a fresh press. Custom `driveBoost.durationSeconds` values may shorten the burst; longer values cannot extend it past the recording.
+
 ### Slot assignments
 
-Slots are numbered 1–9. The default assignments are oil emission, machine gun, flamethrower, rocket, and ghost in slots 1–5. Slots 6–9 are unassigned. `false` disables an assignment. Available assignments keep their authored order, but their keyboard and `useSlot` numbers close gaps when a slot or tool is disabled. A key already held when assignments change must be released before it can activate its new tool. `handle.state.slots` retains the authored assignments.
+Slots are numbered 1–9. The default assignments are oil slick, machine gun, flamethrower, rocket, and ghost in slots 1–5. Slots 6–9 are unassigned. `false` disables an assignment. Available assignments keep their authored order, but their keyboard and `useSlot` numbers close gaps when a slot or tool is disabled. A key already held when assignments change must be released before it can activate its new tool. `handle.state.slots` retains the authored assignments.
 
 ```ts
 ride.player?.update({
@@ -972,6 +974,9 @@ JoyRide.mount({
     // Show quick controls when hovering over the vehicle.
     showToolbar: true,
 
+    // Show a start hint and wait for explicit activation before replacing page objects, enabling sound, or capturing driving keys. The entrance can still play.
+    clickToStartHint: false,
+
     // Show a hint after arrival, or false to keep it hidden.
     hint: false,
 
@@ -1013,31 +1018,32 @@ JoyRide.mount({
 
 ### Game settings
 
-| Option                                                                | Default  | Meaning                                                                             |
-| --------------------------------------------------------------------- | -------- | ----------------------------------------------------------------------------------- |
-| [`game.masterVolume`](#jr-doc-option-game-mastervolume)               | `1`      | Set the master audio volume. 0–1.                                                   |
-| [`game.idleSound`](#jr-doc-option-game-idlesound)                     | `true`   | Play engine audio while the vehicle is idle.                                        |
-| [`game.quality`](#jr-doc-option-game-quality)                         | `"high"` | Choose the rendering quality for smoke, fire, and liquids. `high`, `medium`, `low`. |
-| [`game.tireSmoke`](#jr-doc-option-game-tiresmoke)                     | `true`   | Show smoke from the tires.                                                          |
-| [`game.vehicleShadows`](#jr-doc-option-game-vehicleshadows)           | `true`   | Draw shadows beneath vehicles.                                                      |
-| [`game.sparks`](#jr-doc-option-game-sparks)                           | `true`   | Show sparks when vehicles collide.                                                  |
-| [`game.deform`](#jr-doc-option-game-deform)                           | `true`   | Visual body deformation from collisions.                                            |
-| [`game.screenShake`](#jr-doc-option-game-screenshake)                 | `true`   | Shake the view during impacts and tool effects.                                     |
-| [`game.surfaceTone`](#jr-doc-option-game-surfacetone)                 | `"auto"` | Adapt tire marks to light or dark page backgrounds. `auto`, `light`, `dark`.        |
-| [`game.debug`](#jr-doc-option-game-debug)                             | `false`  | Show renderer diagnostics.                                                          |
-| [`game.showHealthBars`](#jr-doc-option-game-showhealthbars)           | `true`   | Show vehicle health bars.                                                           |
-| [`game.showVehicleMarkers`](#jr-doc-option-game-showvehiclemarkers)   | `true`   | Point toward vehicles outside the view.                                             |
-| [`game.underglow`](#jr-doc-option-game-underglow)                     | Unset    | Set a six-digit hex glow color, or leave unset to disable it.                       |
-| [`game.underglowOpacity`](#jr-doc-option-game-underglowopacity)       | `0.6`    | Set the strength of the underglow. 0–1.                                             |
-| [`game.headlights`](#jr-doc-option-game-headlights)                   | `true`   | Enable the front lights.                                                            |
-| [`game.taillights`](#jr-doc-option-game-taillights)                   | `true`   | Enable the rear lights.                                                             |
-| [`game.brakeLights`](#jr-doc-option-game-brakelights)                 | `true`   | Brighten the rear lights while braking.                                             |
-| [`game.vehicleDestructible`](#jr-doc-option-game-vehicledestructible) | `true`   | Allow vehicles to take damage.                                                      |
-| [`game.toolsEnabled`](#jr-doc-option-game-toolsenabled)               | `true`   | Enable or disable vehicle tools. Boost stays available.                             |
-| [`game.viewportWalls`](#jr-doc-option-game-viewportwalls)             | `true`   | Keep vehicles inside the visible screen.                                            |
-| [`game.autoPaint`](#jr-doc-option-game-autopaint)                     | `false`  | Turn small colored page elements into paint.                                        |
-| [`game.showToolbar`](#jr-doc-option-game-showtoolbar)                 | `true`   | Show quick controls when hovering over the vehicle.                                 |
-| [`game.hint`](#jr-doc-option-game-hint)                               | `false`  | Show a hint after arrival, or false to keep it hidden.                              |
+| Option                                                                | Default  | Meaning                                                                                                                                                   |
+| --------------------------------------------------------------------- | -------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [`game.masterVolume`](#jr-doc-option-game-mastervolume)               | `1`      | Set the master audio volume. 0–1.                                                                                                                         |
+| [`game.idleSound`](#jr-doc-option-game-idlesound)                     | `true`   | Play engine audio while the vehicle is idle.                                                                                                              |
+| [`game.quality`](#jr-doc-option-game-quality)                         | `"high"` | Choose the rendering quality for smoke, fire, and liquids. `high`, `medium`, `low`.                                                                       |
+| [`game.tireSmoke`](#jr-doc-option-game-tiresmoke)                     | `true`   | Show smoke from the tires.                                                                                                                                |
+| [`game.vehicleShadows`](#jr-doc-option-game-vehicleshadows)           | `true`   | Draw shadows beneath vehicles.                                                                                                                            |
+| [`game.sparks`](#jr-doc-option-game-sparks)                           | `true`   | Show sparks when vehicles collide.                                                                                                                        |
+| [`game.deform`](#jr-doc-option-game-deform)                           | `true`   | Visual body deformation from collisions.                                                                                                                  |
+| [`game.screenShake`](#jr-doc-option-game-screenshake)                 | `true`   | Shake the view during impacts and tool effects.                                                                                                           |
+| [`game.surfaceTone`](#jr-doc-option-game-surfacetone)                 | `"auto"` | Adapt tire marks to light or dark page backgrounds. `auto`, `light`, `dark`.                                                                              |
+| [`game.debug`](#jr-doc-option-game-debug)                             | `false`  | Show renderer diagnostics.                                                                                                                                |
+| [`game.showHealthBars`](#jr-doc-option-game-showhealthbars)           | `true`   | Show vehicle health bars.                                                                                                                                 |
+| [`game.showVehicleMarkers`](#jr-doc-option-game-showvehiclemarkers)   | `true`   | Point toward vehicles outside the view.                                                                                                                   |
+| [`game.underglow`](#jr-doc-option-game-underglow)                     | Unset    | Set a six-digit hex glow color, or leave unset to disable it.                                                                                             |
+| [`game.underglowOpacity`](#jr-doc-option-game-underglowopacity)       | `0.6`    | Set the strength of the underglow. 0–1.                                                                                                                   |
+| [`game.headlights`](#jr-doc-option-game-headlights)                   | `true`   | Enable the front lights.                                                                                                                                  |
+| [`game.taillights`](#jr-doc-option-game-taillights)                   | `true`   | Enable the rear lights.                                                                                                                                   |
+| [`game.brakeLights`](#jr-doc-option-game-brakelights)                 | `true`   | Brighten the rear lights while braking.                                                                                                                   |
+| [`game.vehicleDestructible`](#jr-doc-option-game-vehicledestructible) | `true`   | Allow vehicles to take damage.                                                                                                                            |
+| [`game.toolsEnabled`](#jr-doc-option-game-toolsenabled)               | `true`   | Enable or disable vehicle tools. Boost stays available.                                                                                                   |
+| [`game.viewportWalls`](#jr-doc-option-game-viewportwalls)             | `true`   | Keep vehicles inside the visible screen.                                                                                                                  |
+| [`game.autoPaint`](#jr-doc-option-game-autopaint)                     | `false`  | Turn small colored page elements into paint.                                                                                                              |
+| [`game.showToolbar`](#jr-doc-option-game-showtoolbar)                 | `true`   | Show quick controls when hovering over the vehicle.                                                                                                       |
+| [`game.clickToStartHint`](#jr-doc-option-game-clicktostarthint)       | `false`  | Show a start hint and wait for explicit activation before replacing page objects, enabling sound, or capturing driving keys. The entrance can still play. |
+| [`game.hint`](#jr-doc-option-game-hint)                               | `false`  | Show a hint after arrival, or false to keep it hidden.                                                                                                    |
 
 ### Dialog settings
 
@@ -1103,6 +1109,30 @@ await ride.setSlowMo(false);
 React refs, browser session handles, and `CanvasWorld` also expose `setSlowMo(active, options)`. Custom engine hosts can use `world.slowMo.start()` / `stop()` and advance time through `world.advanceTime()`.
 
 `speedFactor` is greater than 0 and at most 1; `rampMs` is nonnegative; `zoomFactor` is 0–4, with 0 disabling extra zoom. Curves are `linear`, `ease-in`, `ease-out`, and `ease-in-out`. Options persist. Changes begin a new transition from the current speed and zoom. Pausing freezes it; losing focus releases the keyboard action.
+
+### Opt-in play
+
+Use `game.clickToStartHint` to let visitors choose when to play. It is `false` by default. Pass a hint to keep the entrance decorative until the visitor activates the vehicle:
+
+```ts
+JoyRide.mount({
+  game: {
+    clickToStartHint: {
+      // Shown beside the vehicle until the visitor chooses to play.
+      text: 'Click the vehicle to play',
+      // Optional hint position and delay in milliseconds.
+      placement: 'bottom',
+      showAfter: 0,
+    },
+    // Optional ordinary hint, shown after activation.
+    hint: { text: 'Drive with WASD' },
+  },
+});
+```
+
+The vehicle itself is the click target; no extra button is shown. Visitors can also Tab to the vehicle and use Enter or Space. Until then, page objects stay native, driving keys are not captured, and audio stays inactive. The authored entrance can still run. `ride.ready` still resolves so the host can configure that entrance.
+
+After activation, the ordinary `game.hint` takes over if supplied. Sound respects the visitor's audio preference. Driving keys work while the game canvas is focused; Tab returns to the page and releases held controls. Tab back to the driving area to resume. Hint text reuses the ordinary hint styling; `dismiss` cannot bypass explicit activation. The React `JoyRide` component also accepts `clickToStartHint` as an initial prop, or accepts the same configuration through `initialOptions.game`. Set the gate when mounting; hint updates can use `settings.game.clickToStartHint`. Once started, the visitor stays opted in for that mount.
 
 ### Vehicle hint
 

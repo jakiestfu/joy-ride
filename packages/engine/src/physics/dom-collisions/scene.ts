@@ -100,6 +100,7 @@ import type { CollisionImpact, SceneGeometry } from '../../game/scene-geometry';
 import type { GameEvents } from '../../game/game-events';
 
 type DomCollisionsOptions = {
+  active?: boolean;
   onImpact?: (impact: CollisionImpact) => void;
   sceneOffset?: () => Vec2;
   damage?: VehicleDamage;
@@ -128,6 +129,10 @@ const viewportAnchoredWall = (element: Element) => {
 
 /** Optional DOM collisions. Text keeps its layout but its visible glyphs live on the canvas. */
 export class DomCollisions implements SceneGeometry {
+  private active = true;
+  activate() {
+    this.active = true;
+  }
   private onImpact?: DomCollisionsOptions['onImpact'];
   private readonly sceneOffset: () => Vec2;
   private readonly projection: DocumentProjection;
@@ -341,6 +346,7 @@ export class DomCollisions implements SceneGeometry {
             onCombustibleExplosion,
             onDestructibleDestroyed,
           };
+    this.active = options.active ?? true;
     this.onImpact = options.onImpact;
     this.sceneOffset = options.sceneOffset ?? (() => v());
     this.damage = options.damage ?? new VehicleDamage();
@@ -748,6 +754,7 @@ export class DomCollisions implements SceneGeometry {
   }
 
   private scan(now: number) {
+    if (!this.active) return;
     if (!this.dirty || now - this.lastScan < 250) return;
     const scanStarted = performance.now();
     this.lastScan = now;
@@ -1171,6 +1178,7 @@ export class DomCollisions implements SceneGeometry {
 
   /** Advance page objects once before resolving any vehicle contacts. */
   beginStep(renderer: Renderer, dt: number) {
+    if (!this.active) return;
     const now = performance.now();
     this.stepSeconds = dt;
     this.advanceCrushSpills(renderer, dt);
@@ -1213,6 +1221,7 @@ export class DomCollisions implements SceneGeometry {
     vehicleId = 'player',
     intangible = false,
   ) {
+    if (!this.active) return;
     this.sourceVehicleId = vehicleId;
     if (sim.mode !== 'car') return;
     if (sim.car.explodedAt !== null) return;
@@ -1275,6 +1284,7 @@ export class DomCollisions implements SceneGeometry {
 
   /** Advance loose text once, after all cars have had a chance to strike it. */
   endStep(dt: number) {
+    if (!this.active) return;
     const started = performance.now();
     const wallRects = this.walls.map((wall) => wall.rect);
     const advance = (body: LetterMotion) => {

@@ -30,7 +30,7 @@ test('every named effect resolves to a selected recording', () => {
   for (const id of soundIds) {
     assert.equal(
       existsSync(
-        new URL(`../packages/engine/src/assets/audio/cleared/${id}.opus`, import.meta.url),
+        new URL(`../packages/engine/src/assets/audio/default/${id}.opus`, import.meta.url),
       ),
       true,
       id,
@@ -42,8 +42,8 @@ test('every named effect resolves to a selected recording', () => {
   }
 });
 
-test('every cleared asset matches its measured loudness record and approved master', () => {
-  const root = new URL('../packages/engine/src/assets/audio/cleared/', import.meta.url);
+test('every prepared asset matches its measured loudness record and approved master', () => {
+  const root = new URL('../packages/engine/src/assets/audio/default/', import.meta.url);
   const records = JSON.parse(readFileSync(new URL('processing.json', root), 'utf8'));
   assert.deepEqual(Object.keys(records).sort(), [...soundIds].sort());
   for (const id of soundIds) {
@@ -67,19 +67,19 @@ test('every cleared asset matches its measured loudness record and approved mast
   }
 });
 
-test('cleared is the complete baseline and unknown sets fall back to it', () => {
-  assert.deepEqual(audioSetNames, ['default', 'cleared']);
+test('default is the complete baseline and unknown sets fall back to it', () => {
+  assert.deepEqual(audioSetNames, ['default']);
   for (const id of soundIds) {
-    assert.equal(resolveSoundUrl(id, 'cleared'), resolveSoundUrl(id));
+    assert.equal(resolveSoundUrl(id, 'default'), resolveSoundUrl(id));
     assert.equal(resolveSoundUrl(id, 'custom-set'), resolveSoundUrl(id));
-    assert.match(resolveSoundUrl(id), /\/cleared\//);
+    assert.match(resolveSoundUrl(id), /\/default\//);
   }
   assert.throws(() => resolveSoundUrl('crush', '../other'), /Invalid audio set/);
 });
 
 test('one bank per context and set decodes each sound only once', async () => {
   const audio = context();
-  const bank = soundBank(audio, 'cleared');
+  const bank = soundBank(audio, 'custom-set');
   assert.equal(soundBank(audio), bank);
   const first = bank.load('gunfire');
   assert.equal(bank.load('gunfire'), first);

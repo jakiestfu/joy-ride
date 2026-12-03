@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Opt-in play accessibility</title>
+    <link rel="icon" href="data:," />
+    <style>
+      body {
+        min-height: 2200px;
+        margin: 40px;
+        background: #fafafa;
+        color: #222;
+        font: 16px system-ui;
+      }
+      #arrival {
+        position: absolute;
+        left: 330px;
+        top: 250px;
+        width: 100px;
+        height: 60px;
+      }
+      #artwork {
+        position: absolute;
+        left: 650px;
+        top: 280px;
+        font-size: 32px;
+      }
+      #menu {
+        margin-top: 15px;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Ordinary page controls</h1>
+    <button id="native">Native action</button>
+    <input aria-label="Page input" value="Still editable" />
+    <div id="menu" role="menu"><button role="menuitem">Host menu item</button></div>
+    <div id="arrival"></div>
+    <h2 id="artwork" data-jr-breakable="">Native artwork</h2>
+    <script type="module">
+      import RefreshRuntime from '/@react-refresh';
+      RefreshRuntime.injectIntoGlobalHook(window);
+      window.$RefreshReg$ = () => {};
+      window.$RefreshSig$ = () => (type) => type;
+      window.__vite_plugin_react_preamble_installed__ = true;
+    </script>
+    <script type="module" src="./opt-in.ts"></script>
+  </body>
+</html>

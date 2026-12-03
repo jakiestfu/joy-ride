@@ -280,3 +280,11 @@ test('an unknown React preset reaches onError before any ride or host is created
   expect(mounts).toHaveLength(0);
   expect(document.querySelector('[data-test-ride]')).toBeNull();
 });
+
+test('initial clickToStartHint prop maps to the shared game option without mutating authored options', async () => {
+  const initialOptions = { game: { masterVolume: 0.25 } };
+  const hint = { text: 'Click the vehicle to play' };
+  await act(() => root.render(createElement(JoyRide, { initialOptions, clickToStartHint: hint })));
+  expect(mounts[0].options.game).toEqual({ masterVolume: 0.25, clickToStartHint: hint });
+  expect(initialOptions.game).toEqual({ masterVolume: 0.25 });
+});

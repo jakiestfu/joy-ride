@@ -24,6 +24,12 @@ export const defaultVehicleHint: Required<VehicleHintOptions> = Object.freeze({
   text: '↑  ←  ↓  →',
   dismiss: 'move',
 });
+export const defaultClickToStartHint: Required<VehicleHintOptions> = Object.freeze({
+  ...defaultVehicleHint,
+  showAfter: 0,
+  text: 'Click the vehicle to play',
+  dismiss: 'click',
+});
 export type OptionCategory = keyof typeof optionDefinitions;
 export const optionGroups = ['game', 'dialog'] as const;
 type Storage = 'field' | 'lighting';
@@ -248,6 +254,16 @@ export const optionDefinitions = {
       description: 'Show quick controls when hovering over the vehicle.',
       visitor: false,
     }),
+    clickToStartHint: {
+      storage: 'field',
+      default: false as false | VehicleHintOptions,
+      control: 'hint',
+      label: 'Opt-in play',
+      description:
+        'Show a start hint and wait for explicit activation before replacing page objects, enabling sound, or capturing driving keys. The entrance can still play.',
+      visitor: false,
+      valid: validHint,
+    } satisfies Definition<false | VehicleHintOptions, 'field'>,
     hint: {
       storage: 'field',
       default: false as false | VehicleHintOptions,

@@ -146,7 +146,7 @@ For vehicle tuning and JSON import/export, run `pnpm run vehicle-editor`. See th
 
 For transparent vehicle scene PNGs, run `pnpm screenshots`; its independent test fixture server starts automatically. Run `pnpm screenshots --readme --animate` to refresh both the framed README stills and animated WebP scenes in one pass. See [scene captures](tests/README.md#scene-captures) for options.
 
-The site uses Next.js App Router with a static export. Its [Open Graph image](apps/site/src/app/opengraph-image.tsx) uses `next/og` and the dark README scene, and is generated automatically during the site build. Approved audio lives in `packages/engine/src/assets/audio/cleared/`. Builds check prepared loops automatically; run `pnpm sync:audio` after adding or removing recordings to refresh the shared asset registry.
+The site uses Next.js App Router with a static export. Its [Open Graph image](apps/site/src/app/opengraph-image.tsx) uses `next/og` and the dark README scene, and is generated automatically during the site build. Approved audio lives in `packages/engine/src/assets/audio/default/`. Builds check prepared loops automatically; run `pnpm sync:audio` after adding or removing recordings to refresh the shared asset registry.
 
 For contributor details, see the [package map](docs/package-architecture.md), [testing guide](tests/README.md), [audio guide](packages/engine/src/assets/audio/README.md), and [publishing guide](docs/npm-publishing.md).
 

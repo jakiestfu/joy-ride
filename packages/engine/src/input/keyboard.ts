@@ -17,7 +17,7 @@ export const keyboardControls = [
   { id: 'handbrake', label: 'Handbrake', keys: ['Space'], codes: ['Space'] },
   {
     id: 'boost',
-    label: 'Hold boost / charge burnout launch',
+    label: 'Boost / charge burnout launch',
     keys: ['Shift'],
     codes: ['ShiftLeft', 'ShiftRight'],
   },

@@ -10,9 +10,9 @@ test('sample audio regressions', async () => {
       { default: explosionUrl },
     ] = await Promise.all([
       import('../packages/engine/src/audio/sample-audio.ts'),
-      import('../packages/engine/src/assets/audio/cleared/fire.opus?inline'),
-      import('../packages/engine/src/assets/audio/cleared/crush.opus?inline'),
-      import('../packages/engine/src/assets/audio/cleared/explosion.opus?inline'),
+      import('../packages/engine/src/assets/audio/default/fire.opus?inline'),
+      import('../packages/engine/src/assets/audio/default/crush.opus?inline'),
+      import('../packages/engine/src/assets/audio/default/explosion.opus?inline'),
     ]);
     const sources = [];
     const param = () => ({
