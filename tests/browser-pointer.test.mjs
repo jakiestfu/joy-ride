@@ -209,6 +209,34 @@ test('browser pointer regressions', async () => {
     );
     sim.body.position = { x: 120, y: 100 };
     win.emit('pointermove', event(120, 100));
+    const touchMove = {
+      touches: [{}],
+      prevented: false,
+      preventDefault() {
+        this.prevented = true;
+      },
+    };
+    win.emit('touchmove', touchMove);
+    assert.equal(touchMove.prevented, false, 'ordinary page touches can scroll');
+    win.emit('pointerdown', { ...event(120, 100), pointerType: 'touch' });
+    const touchFollows = follows;
+    win.emit('touchmove', touchMove);
+    assert.equal(touchMove.prevented, true, 'a vehicle touch prevents native scrolling');
+    win.emit('pointermove', { ...event(120, 160), pointerType: 'touch' });
+    assert.equal(follows, touchFollows, 'touch dragging does not scroll the camera');
+    const pinch = {
+      touches: [{}, {}],
+      prevented: false,
+      preventDefault() {
+        this.prevented = true;
+      },
+    };
+    win.emit('touchmove', pinch);
+    assert.equal(pinch.prevented, false, 'multiple fingers retain native zoom gestures');
+    win.emit('pointerup', { ...event(120, 160), pointerType: 'touch' });
+    touchMove.prevented = false;
+    win.emit('touchmove', touchMove);
+    assert.equal(touchMove.prevented, false, 'page scrolling resumes when the vehicle is released');
     marker = vehicle;
     sim.body.position = { x: 100, y: -4000 };
     const beforeReveal = { ...sim.body.position };

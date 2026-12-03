@@ -105,11 +105,10 @@ export const createJoyRide = (
         ? { ...defaultFocusHint, ...options.requireFocus }
         : false;
     const displayedHint = focused ? options.hint : focusHint;
-    const hint = options.requireFocus && displayedHint && (
+    const hint = (
       <VehicleHint
-        key={focused ? 'focused' : 'unfocused'}
-        hint={displayedHint}
-        active={!focused || !hintDismissed}
+        hint={options.requireFocus ? displayedHint || false : false}
+        active={!!options.requireFocus && (!focused || !hintDismissed)}
         getAnchor={() => {
           if (overlay) return session.current?.handle.getCarAnchor() ?? null;
           const rect = canvas.current?.getBoundingClientRect();

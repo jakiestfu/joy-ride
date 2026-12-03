@@ -53,6 +53,7 @@ export function createBrowserPointer(
     polarRotation: boolean;
     mode: 'move' | 'rotate';
     moved: boolean;
+    touch: boolean;
     marker?: VehicleEntity;
     lastTime: number;
   };
@@ -244,6 +245,7 @@ export function createBrowserPointer(
       polarRotation: magnitude(offset) > 20,
       mode: !marker && event.shiftKey && magnitude(sim.body.velocity) < 0.45 ? 'rotate' : 'move',
       moved: false,
+      touch: event.pointerType === 'touch',
       marker: marker ?? undefined,
       lastTime: event.timeStamp,
     };
@@ -260,7 +262,7 @@ export function createBrowserPointer(
     if (!manual.moved) {
       manual.moved = true;
       host.beginPlacement();
-      if (manual.marker) renderer.interruptFollow();
+      if (manual.marker || manual.touch) renderer.interruptFollow();
       else renderer.resumeFollow();
       previousCursor = carCursorOwned ? hoverCursorBefore : document.documentElement.style.cursor;
       setCarCursor(false);
@@ -326,7 +328,7 @@ export function createBrowserPointer(
     }
     sim.body.velocity = v();
     sim.body.spin = 0;
-    if (!manual.marker) renderer.followDocument(sim);
+    if (!manual.marker && !manual.touch) renderer.followDocument(sim);
   };
   const manualPointerUp = (event: PointerEvent) => {
     if (!manual || event.pointerId !== manual.pointerId) return;
@@ -457,7 +459,15 @@ export function createBrowserPointer(
       resources.listen(window, 'pointercancel', manualPointerUp, true);
       resources.listen(window, 'click', carClick, true);
       resources.listen(window, 'wheel', manualScroll, { passive: true });
-      resources.listen(window, 'touchmove', manualScroll, { passive: true });
+      resources.listen(
+        window,
+        'touchmove',
+        (event: TouchEvent) => {
+          if (manual && event.touches.length === 1) event.preventDefault();
+          else manualScroll(event);
+        },
+        { capture: true, passive: false },
+      );
       resources.listen(canvas, 'pointerdown', pointerDown);
       resources.listen(canvas, 'pointermove', pointerMove);
       resources.listen(canvas, 'pointerup', pointerUp);

@@ -37,7 +37,7 @@ export function EmbedSettings({
   };
   return (
     <section
-      aria-label="Embed options"
+      aria-label="Installation options"
       className="space-y-3 py-2 text-xs"
       ref={(node) => {
         const root = node?.getRootNode();
@@ -46,7 +46,7 @@ export function EmbedSettings({
     >
       <Card size="sm" className="gap-0 bg-muted/30">
         <CardHeader className="grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3">
-          <CardTitle>Configure your embed</CardTitle>
+          <CardTitle>Configure installation</CardTitle>
           <CardDescription>Choose the experience and what visitors can change.</CardDescription>
           <CardAction>
             <Button variant="outline" size="sm" onClick={applySfw}>

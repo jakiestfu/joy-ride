@@ -41,7 +41,7 @@
   pointer-events: none;
   user-select: none;
   opacity: 0;
-  transition: opacity 350ms ease;
+  transition: opacity var(--jr-hint-fade-duration, 350ms) ease;
   transform: translate(-50%, 0);
 }
 .jr-vehicle-hint-text {
@@ -77,7 +77,6 @@
   to { background-position: -50% 0, 0 0; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .jr-vehicle-hint { transition: none; }
   .jr-vehicle-hint[data-visible] .jr-vehicle-hint-text { animation: none; }
 }
 @theme inline {

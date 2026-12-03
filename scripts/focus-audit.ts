@@ -66,6 +66,8 @@ export async function auditFocusedDriving(browser: Browser, origin: string) {
       assert.equal(await capturesArrow(page.locator('#menu button')), false);
       await page.getByRole('textbox', { name: 'Page input' }).fill('Native input still works');
       stage = 'focus handoff';
+      // Finish initial artwork discovery before checking focus for mutations.
+      await page.locator('#artwork [data-jr-text-run]').waitFor({ state: 'attached' });
       const artwork = await page.locator('#artwork').innerHTML();
       if (variant === '') {
         const anchor = await page.evaluate<{ x: number; y: number; width: number; height: number }>(

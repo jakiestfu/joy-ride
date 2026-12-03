@@ -2,6 +2,12 @@
 @import '@joy-ride/ui/styles.css';
 @source '../';
 
+@media (max-width: 760px), (hover: none) {
+  .home-clear-screen {
+    display: none;
+  }
+}
+
 /* Caveat by Pablo Impallari; license: public/licenses/Caveat-OFL.txt. */
 @font-face {
   font-family: 'Caveat';

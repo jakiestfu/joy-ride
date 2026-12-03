@@ -6,6 +6,10 @@ import type { Page } from 'playwright';
 export async function auditHintShimmer(page: Page) {
   const text = page.locator('.jr-vehicle-hint-text');
   const original = await text.textContent();
+  await page.waitForFunction(
+    (element) => !!element && getComputedStyle(element.parentElement!).opacity === '1',
+    await text.elementHandle(),
+  );
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   await page.evaluate(() => document.fonts.ready);
   await text.evaluate((element) => {

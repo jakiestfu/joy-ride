@@ -78,7 +78,7 @@ const navigation = {
   weapons: { title: 'Tools', icon: CrosshairIcon },
   settings: { title: 'Settings', icon: GearIcon },
   controls: { title: 'Controls', icon: KeyboardIcon },
-  embed: { title: 'Embed', icon: CodeIcon },
+  embed: { title: 'Install', icon: CodeIcon },
   documentation: { title: 'Documentation', icon: BookOpenTextIcon },
 } as const;
 
@@ -193,7 +193,7 @@ function VehiclePopoverContent({
             inset: 0,
             zIndex: overlayZIndex('dialogBackdrop'),
             pointerEvents: 'auto',
-            background: '#11182766',
+            background: 'rgba(0, 0, 0, 0.4)',
           }}
         />,
         document.body,
@@ -250,9 +250,9 @@ function VehiclePopoverContent({
                     </SidebarGroup>
                   </SidebarContent>
                   <div
-                    className={`joy-pause-version px-4 py-2 font-mono text-[10px] text-muted-foreground ${appearance.showGithub ? 'border-b border-sidebar-border' : ''}`}
+                    className={`joy-pause-version px-4 py-2 font-mono text-[9px] text-muted-foreground ${appearance.showGithub ? 'border-b border-sidebar-border' : ''}`}
                   >
-                    {packageManifest.version}
+                    v{packageManifest.version}
                   </div>
                   {appearance.showGithub && (
                     <SidebarFooter className="joy-pause-sidebar-footer">
@@ -354,7 +354,7 @@ function VehiclePopoverContent({
                           <Suspense
                             fallback={
                               <p role="status" className="p-5 text-muted-foreground">
-                                Loading embed options…
+                                Loading installation options…
                               </p>
                             }
                           >

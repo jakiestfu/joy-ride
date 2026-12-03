@@ -338,15 +338,11 @@ export const HomePage = () => {
             }}
           />
         )}
-        {driveEnabled && showHint && (
-          <VehicleHint
-            hint={
-              settings.hint === false ? false : { ...settings.hint, text: 'Click to configure' }
-            }
-            active={showHint}
-            getAnchor={() => driveRef.current?.getCarAnchor() ?? null}
-          />
-        )}
+        <VehicleHint
+          hint={settings.hint === false ? false : { ...settings.hint, text: 'Click to configure' }}
+          active={driveEnabled && showHint}
+          getAnchor={() => driveRef.current?.getCarAnchor() ?? null}
+        />
         {driveEnabled && popoverAnchor && (
           <HomeConfigurationDialog
             objects={sceneObjects}

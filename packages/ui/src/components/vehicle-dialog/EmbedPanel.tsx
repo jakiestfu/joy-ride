@@ -4,12 +4,9 @@ import { CodeBlock } from '../documentation/CodeBlock';
 import { Tabs, TabsList, TabsTrigger } from '../ui/tabs';
 import type { VehiclePopoverProps } from './types';
 export function EmbedPanel({ embed }: { embed: NonNullable<VehiclePopoverProps['embed']> }) {
-  const [codeTab, setCodeTab] = useState<'html' | 'async' | 'npm' | 'react' | 'bookmarklet'>(
-    'html',
-  );
+  const [codeTab, setCodeTab] = useState<'npm' | 'html' | 'react' | 'bookmarklet'>('npm');
   const formats = {
     html: { code: embed.html, language: 'html', title: 'HTML embed' },
-    async: { code: embed.async, language: 'javascript', title: 'CDN' },
     npm: { code: embed.npm, language: 'javascript', title: 'JavaScript' },
     react: { code: embed.react ?? '', language: 'tsx', title: 'React' },
     bookmarklet: { code: embed.bookmarklet, language: 'javascript', title: 'Bookmarklet URL' },
@@ -26,15 +23,12 @@ export function EmbedPanel({ embed }: { embed: NonNullable<VehiclePopoverProps['
             onValueChange={(value) => setCodeTab(value as typeof codeTab)}
             className="my-2.5 gap-0"
           >
-            <TabsList className="w-full" aria-label="Embed format">
-              <TabsTrigger value="html" className="text-sm">
-                HTML
-              </TabsTrigger>
-              <TabsTrigger value="async" className="text-sm">
-                CDN
-              </TabsTrigger>
+            <TabsList className="w-full" aria-label="Installation format">
               <TabsTrigger value="npm" className="text-sm">
                 JavaScript
+              </TabsTrigger>
+              <TabsTrigger value="html" className="text-sm">
+                HTML
               </TabsTrigger>
               <TabsTrigger value="react" className="text-sm" disabled={!embed.react}>
                 React

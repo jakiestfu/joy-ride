@@ -1,6 +1,6 @@
 import { createPortal } from 'react-dom';
 import { JoyRideLogo } from '@joy-ride/ui/brand';
-import { Button, Kbd, buttonVariants } from '@joy-ride/ui/controls';
+import { Button, buttonVariants } from '@joy-ride/ui/controls';
 import { ArrowUpRightIcon, CheckIcon, CopyIcon, GithubLogoIcon } from '@phosphor-icons/react';
 import { SiteNavbar } from '../../components/site-navbar';
 import { GetStarted } from './get-started';
@@ -240,19 +240,14 @@ export function HomeContent(props: Props) {
           <Button
             type="button"
             variant="ghost"
-            className="fixed [right:max(18px,_env(safe-area-inset-right))] [bottom:max(18px,_env(safe-area-inset-bottom))] h-auto py-2 px-[14px] gap-[9px] [font:600_24px/1_'Caveat',_'Segoe_Print',_cursive] bg-transparent text-foreground shadow-none [&_kbd]:[font:inherit] hover:[background:color-mix(in_srgb,_var(--foreground)_7%,_transparent)] max-[640px]:[right:max(10px,_env(safe-area-inset-right))] max-[640px]:[bottom:max(10px,_env(safe-area-inset-bottom))] max-[640px]:py-[7px] max-[640px]:px-[11px] max-[640px]:text-[21px]"
+            className="home-clear-screen fixed [right:max(18px,_env(safe-area-inset-right))] [bottom:max(18px,_env(safe-area-inset-bottom))] h-auto py-2 px-[14px] gap-[9px] [font:600_24px/1_'Caveat',_'Segoe_Print',_cursive] bg-transparent text-foreground shadow-none hover:[background:color-mix(in_srgb,_var(--foreground)_7%,_transparent)]"
             data-jr-ui=""
             data-jr-foreground=""
             onClick={props.onClear}
             aria-label="Clear screen (C)"
             title="Clear effects and restore the playground without moving your car"
           >
-            <span>
-              <span className="">
-                <Kbd>C</Kbd> to{' '}
-              </span>
-              clear screen
-            </span>
+            <span>C to clear screen</span>
           </Button>,
           document.body,
         )}
