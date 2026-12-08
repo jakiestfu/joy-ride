@@ -145,7 +145,7 @@ Open `http://127.0.0.1:5173/`. Run `corepack pnpm check` for tests and performan
 
 For vehicle tuning and JSON import/export, run `pnpm run vehicle-editor`. See the [vehicle editor guide](docs/vehicle-editor.md).
 
-For transparent vehicle scene PNGs, run `pnpm screenshots`; its independent test fixture server starts automatically. Run `pnpm screenshots --readme --animate` to refresh both the framed README stills and animated WebP scenes in one pass. See [scene captures](tests/README.md#scene-captures) for options.
+For transparent vehicle scene PNGs, run `pnpm screenshots`; its independent test fixture server starts automatically. Run `pnpm screenshots --readme --once` to refresh both the framed README stills and one-shot WebP scenes in one pass. The animation ends after the car stops and the smoke clears. See [scene captures](tests/README.md#scene-captures) for options.
 
 The site uses Next.js App Router with a static export. Its [Open Graph image](apps/site/src/app/opengraph-image.tsx) uses `next/og` and the dark README scene, and is generated automatically during the site build. Approved audio lives in `packages/engine/src/assets/audio/default/`. Builds check prepared loops automatically; run `pnpm sync:audio` after adding or removing recordings to refresh the shared asset registry.
 

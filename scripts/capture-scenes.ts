@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { execFile } from 'node:child_process';
-import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { copyFile, mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -20,6 +20,7 @@ const { values } = parseArgs({
     output: { type: 'string' },
     readme: { type: 'boolean', default: false },
     animate: { type: 'boolean', default: false },
+    once: { type: 'boolean', default: false },
     'animation-ms': { type: 'string', default: '1200' },
     fps: { type: 'string', default: '20' },
     help: { type: 'boolean', short: 'h' },
@@ -27,7 +28,7 @@ const { values } = parseArgs({
 });
 if (values.help) {
   console.log(
-    'Capture real vehicle scenes as transparent PNGs. Browser fixtures start automatically.\n\npnpm screenshots [--theme both|light|dark] [--scene scene-1]\n  [--at-ms 360] [--seed 42] [--vehicle porsche-911-997] [--output screenshots]\n  [--readme]  Frame the scene for README use and save to docs/images.\n  [--animate] [--animation-ms 1200] [--fps 20]  Also create animated WebP (requires ImageMagick).',
+    'Capture real vehicle scenes as transparent PNGs. Browser fixtures start automatically.\n\npnpm screenshots [--theme both|light|dark] [--scene scene-1]\n  [--at-ms 360] [--seed 42] [--vehicle porsche-911-997] [--output screenshots]\n  [--readme]  Frame the scene for README use and save to docs/images.\n  [--once] [--fps 20]  Animate through the stop and smoke fading, then hold the final frame.\n  [--animate] [--animation-ms 1200] [--fps 20]  Create a fixed-duration loop instead.\n  Animation encoding requires ImageMagick. One-shot captures must settle within 20 seconds.',
   );
   process.exit(0);
 }
@@ -45,9 +46,11 @@ assert.ok(
 assert.ok(Number.isInteger(animationMs) && animationMs >= 100 && animationMs <= 5000);
 assert.ok(Number.isInteger(fps) && fps >= 1 && fps <= 30);
 const frameIntervalMs = 1000 / fps;
-const frameTimes = values.animate
-  ? Array.from({ length: Math.ceil(animationMs / frameIntervalMs) }, (_, index) =>
-      Math.round(16 + index * frameIntervalMs),
+const animated = values.animate || values.once;
+const frameTimes = animated
+  ? Array.from(
+      { length: Math.ceil((values.once ? 20_000 : animationMs) / frameIntervalMs) },
+      (_, index) => Math.round(16 + index * frameIntervalMs),
     )
   : [];
 const output = resolve(root, values.output ?? (values.readme ? 'docs/images' : 'screenshots'));
@@ -114,11 +117,10 @@ try {
     await page.clock.pauseAt(new Date(epoch.getTime() + 30_000));
     await page.clock.runFor(96);
     await page.evaluate((scene) => window.sceneCapture.start(scene), values.scene);
-    const frameDirectory = values.animate
-      ? await mkdtemp(join(tmpdir(), 'joy-ride-scene-'))
-      : undefined;
+    const frameDirectory = animated ? await mkdtemp(join(tmpdir(), 'joy-ride-scene-')) : undefined;
     const frames: string[] = [];
     let snapshot: ReturnType<NonNullable<Window['sceneCapture']>['snapshot']> | undefined;
+    let finalStatus: ReturnType<NonNullable<Window['sceneCapture']>['status']> | undefined;
     try {
       let elapsedMs = 0;
       for (const time of [...new Set([...frameTimes, atMs])].sort((a, b) => a - b)) {
@@ -139,7 +141,18 @@ try {
             values.readme,
           );
         }
+        if (values.once && snapshot && frameTimes.includes(time)) {
+          finalStatus = await page.evaluate(() => window.sceneCapture.status());
+          if (finalStatus.settled) {
+            await page.evaluate(() => window.sceneCapture.stop());
+            break;
+          }
+        }
       }
+      assert.ok(
+        !values.once || finalStatus?.settled,
+        `Scene did not stop and clear its smoke within 20 seconds: ${JSON.stringify(finalStatus)}`,
+      );
       if (frameDirectory) {
         const animatedFile = resolve(
           output,
@@ -147,20 +160,27 @@ try {
         );
         const frameArgs = frames.flatMap((frame, index) => [
           '-delay',
-          String(index === frames.length - 1 ? 60 : Math.round(frameIntervalMs / 10)),
+          String(
+            !values.once && index === frames.length - 1 ? 60 : Math.round(frameIntervalMs / 10),
+          ),
           frame,
         ]);
+        const encodedFile = join(frameDirectory, 'animation.webp');
         await execFileAsync('magick', [
           ...frameArgs,
           '-loop',
-          '0',
+          values.once ? '1' : '0',
           '-quality',
           '84',
           '-define',
           'webp:method=5',
-          animatedFile,
+          encodedFile,
         ]);
-        console.log(`${animatedFile}\n  ${frames.length} frames, ${fps} fps, transparent WebP`);
+        await copyFile(encodedFile, animatedFile);
+        console.log(
+          `${animatedFile}\n  ${frames.length} frames, ${fps} fps, transparent WebP${values.once ? `, one shot, settled at ${elapsedMs} ms` : ', looping'}`,
+        );
+        if (values.once) console.log(`  Final state: ${JSON.stringify(finalStatus)}`);
       }
     } finally {
       if (frameDirectory) await rm(frameDirectory, { recursive: true, force: true });

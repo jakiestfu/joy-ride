@@ -10,6 +10,7 @@ if (!preset) throw new Error('Unknown vehicle preset');
 document.body.dataset.theme = dark ? 'dark' : 'light';
 
 let world: GameWorld | undefined;
+let arrivalComplete = false;
 const canvas = document.querySelector<HTMLCanvasElement>('#canvas')!;
 const session = new BrowserSession(canvas, {
   overlay: true,
@@ -53,7 +54,29 @@ const sceneCapture = {
     if (!Object.hasOwn(scenes, scene))
       throw new Error(`Unknown scene: ${scene}. Available: ${Object.keys(scenes).join(', ')}`);
     session.update({ paused: false });
-    void scenes[scene as keyof typeof scenes]();
+    arrivalComplete = false;
+    void scenes[scene as keyof typeof scenes]().then((result) => {
+      arrivalComplete = result === 'completed';
+    });
+  },
+  status() {
+    if (!world) throw new Error('Scene is not ready');
+    const vehicle = world.primaryVehicle;
+    const speedMps = Math.hypot(vehicle.sim.body.velocity.x, vehicle.sim.body.velocity.y);
+    const spin = Math.abs(vehicle.sim.body.spin);
+    const smokeBytes =
+      world.renderer.managedMemoryGroups.find((group) => group.label === 'Smoke')?.bytes ?? 0;
+    return {
+      arrivalComplete,
+      pose: session.handle.getPose(),
+      speedMps,
+      spin,
+      smokeBytes,
+      settled: arrivalComplete && speedMps < 0.01 && spin < 0.01 && smokeBytes === 0,
+    };
+  },
+  stop() {
+    session.update({ paused: true });
   },
   frame(readme = false) {
     return captureCanvas(readme).toDataURL('image/png').split(',')[1];
