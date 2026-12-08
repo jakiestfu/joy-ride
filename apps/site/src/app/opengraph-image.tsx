@@ -3,7 +3,7 @@ import { readFile } from 'node:fs/promises';
 import { ImageResponse } from 'next/og';
 import { joyRideLogo } from '@joy-ride/ui/brand/logo';
 
-export const alt = 'Joy Ride logo beside a Porsche drifting through smoke and skid marks.';
+export const alt = 'A Porsche drifting through smoke and skid marks beside the Joy Ride logo.';
 export const size = { width: 1200, height: 630 };
 export const contentType = 'image/png';
 export const dynamic = 'force-static';
@@ -30,7 +30,7 @@ const Image = async () => {
         style={{ position: 'absolute', left: -13, top: 51 }}
       />
       <svg
-        style={{ position: 'absolute', left: 65, top: 134 }}
+        style={{ position: 'absolute', left: 665, top: 134 }}
         width="470"
         height="302"
         viewBox={joyRideLogo.viewBox}

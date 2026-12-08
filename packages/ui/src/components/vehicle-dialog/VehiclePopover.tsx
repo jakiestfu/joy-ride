@@ -98,6 +98,7 @@ export function VehiclePopover(props: VehiclePopoverProps) {
 function VehiclePopoverContent({
   appearance,
   dialogTheme,
+  focusScope,
   frame,
   preset,
   slots,
@@ -142,6 +143,7 @@ function VehiclePopoverContent({
   const activeTab = tabs.includes(selectedTab) ? selectedTab : (tabs[0] ?? 'vehicle');
   const { portalRoot, dialogRef, placement, dragging, headerProps } = useDialogSurface({
     styles: dialogStyles,
+    focusScope,
     theme: dialogTheme,
     size:
       activeTab === 'documentation' ? { width: 1040, height: 720 } : { width: 760, height: 650 },

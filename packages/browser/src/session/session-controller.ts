@@ -399,15 +399,18 @@ export class SessionController {
     const { simulation: sim, world: game, collisions } = scene;
     const renderer = game.renderer,
       held = this.held;
-    // Menu navigation (notably Shift+Tab) must never become driving/boost input.
+    const path = event.composedPath();
+    const toolbar = path.some(
+      (node) => node instanceof Element && node.matches('[data-jr-toolbar]'),
+    );
+    // Dialogs and touch widgets own their keys; toolbar buttons retain native activation.
     if (
       event.defaultPrevented ||
-      event
-        .composedPath()
-        .some(
+      (!toolbar &&
+        path.some(
           (node) =>
             node instanceof Element && node.matches('[data-jr-ui],[data-jr-touch-controls]'),
-        )
+        ))
     )
       return;
     if (event.metaKey || event.ctrlKey || event.altKey || isEditableTarget(event)) return;
@@ -428,8 +431,11 @@ export class SessionController {
     if (this.options.paused) {
       const activatingControl =
         event.code === 'Space' &&
-        event.target instanceof Element &&
-        !!event.target.closest('button,a,summary,[role="button"],[role="link"]');
+        path.some(
+          (node) =>
+            node instanceof Element &&
+            !!node.closest('button,a,summary,[role="button"],[role="link"]'),
+        );
       if (
         this.options.onStartRequest &&
         !activatingControl &&
@@ -446,8 +452,11 @@ export class SessionController {
     }
     if (
       event.code === 'Space' &&
-      event.target instanceof Element &&
-      event.target.closest('button,a,summary,[role="button"],[role="link"]')
+      path.some(
+        (node) =>
+          node instanceof Element &&
+          !!node.closest('button,a,summary,[role="button"],[role="link"]'),
+      )
     )
       return;
     if (movementKeys.has(event.code) || shortcutKeys.has(event.code) || event.code === 'KeyH')

@@ -47,7 +47,13 @@ const control: CSSProperties = {
 };
 
 /** Viewport controls shown only on narrow, touch-first screens. */
-export function TouchControls({ onChange }: { onChange: (controls: Controls) => void }) {
+export function TouchControls({
+  onChange,
+  focusScope,
+}: {
+  onChange: (controls: Controls) => void;
+  focusScope?: string;
+}) {
   const [visible, setVisible] = useState(false);
   const [visual, setVisual] = useState(initial);
   const value = useRef<TouchState>(initial);
@@ -140,7 +146,11 @@ export function TouchControls({ onChange }: { onChange: (controls: Controls) => 
   );
 
   return (
-    <div data-jr-touch-controls="" aria-label="Touch driving controls">
+    <div
+      data-jr-touch-controls=""
+      data-jr-focus-scope={focusScope}
+      aria-label="Touch driving controls"
+    >
       <div style={{ ...shell, left: 'max(16px, env(safe-area-inset-left))' }}>
         <div
           role="slider"

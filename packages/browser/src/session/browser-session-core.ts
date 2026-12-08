@@ -39,6 +39,21 @@ export class BrowserSessionCore {
     const root = this.playground?.registry.root ?? this.canvas;
     root.dispatchEvent(new CustomEvent(`joyride:${event}`, { bubbles: true, detail }));
   });
+  private ownsFocus = (target: EventTarget | null): boolean => {
+    const scope = this.canvas.dataset.jrFocusScope;
+    for (let node = target; node instanceof Element;) {
+      if (node === this.canvas || (scope && node.getAttribute('data-jr-focus-scope') === scope))
+        return true;
+      const root = node.getRootNode();
+      node = node.parentElement ?? ('host' in root ? (root as ShadowRoot).host : null);
+    }
+    return false;
+  };
+  private activeFocus = () => {
+    let active = document.activeElement;
+    while (active?.shadowRoot?.activeElement) active = active.shadowRoot.activeElement;
+    return this.ownsFocus(active);
+  };
   private focusCanvas = () => {
     if (!this.disposed) this.canvas.focus({ preventScroll: true });
   };
@@ -79,7 +94,7 @@ export class BrowserSessionCore {
       audio: () => this.sound,
       hasInputFocus: () => !this.options.requireFocus || this.focused,
       acceptsKeyboard: (event) =>
-        !this.options.requireFocus || (this.focused && event.composedPath().includes(canvas)),
+        !this.options.requireFocus || (this.focused && event.composedPath().some(this.ownsFocus)),
       focus: () => this.focusCanvas(),
       activity: this.engagement.activity,
       exit: () => this.engagement.stop('exit'),
@@ -360,6 +375,7 @@ export class BrowserSessionCore {
           toolbar: () => this.host(this.presentation.toolbar),
           paintedCar: this.controller.paintedCar,
           activity: this.engagement.activity,
+          hasFocus: () => this.focused,
           beginPlacement: () => {
             if (this.options.requireFocus) this.focusCanvas();
             this.controller.beginPlacement();
@@ -474,8 +490,38 @@ export class BrowserSessionCore {
       resources.listen(window, 'keydown', this.controller.keyDown);
       resources.listen(window, 'keyup', this.controller.keyUp);
       resources.listen(canvas, 'focus', () => this.setFocused(true));
-      resources.listen(canvas, 'blur', () => this.setFocused(false));
-      resources.listen(window, 'focus', () => this.setFocused(canvas.matches(':focus')));
+      resources.listen(canvas, 'blur', (event: FocusEvent) =>
+        this.setFocused(this.ownsFocus(event.relatedTarget)),
+      );
+      resources.listen(
+        document,
+        'focusin',
+        (event: FocusEvent) => {
+          this.setFocused(event.composedPath().some(this.ownsFocus));
+        },
+        true,
+      );
+      resources.listen(
+        document,
+        'focusout',
+        (event: FocusEvent) => {
+          if (this.ownsFocus(event.relatedTarget)) return;
+          queueMicrotask(() => {
+            if (!this.disposed) this.setFocused(this.activeFocus());
+          });
+        },
+        true,
+      );
+      resources.listen(
+        window,
+        'pointerdown',
+        (event: PointerEvent) => {
+          if (event.composedPath().some(this.ownsFocus)) this.setFocused(true);
+          else if (!pointer.hitsVehicle(event)) this.setFocused(false);
+        },
+        true,
+      );
+      resources.listen(window, 'focus', () => this.setFocused(this.activeFocus()));
       resources.listen(window, 'blur', blur);
       resources.listen(window, 'pagehide', saveOdometer);
       resources.listen(document, 'visibilitychange', visibility);

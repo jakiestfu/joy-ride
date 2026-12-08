@@ -33,6 +33,7 @@ const VehiclePopover = lazy(() =>
   import('@joy-ride/ui/vehicle-popover').then((module) => ({ default: module.VehiclePopover })),
 );
 let active: RideController | undefined;
+let focusScopeSequence = 0;
 export const getActive = () => active;
 type RidePresentation = { render: (children: ReactNode) => void; unmount: () => void };
 type CreatePresentation = (
@@ -109,6 +110,8 @@ export const createMountedRide = (
     const host = document.createElement('div');
     resources.own(() => host.remove());
     host.dataset.jrEmbed = '';
+    const focusScope = `joy-ride-embed-${++focusScopeSequence}`;
+    host.dataset.jrFocusScope = focusScope;
     host.style.display = 'contents';
     const shadow = options.host?.shadowDom === false ? null : host.attachShadow({ mode: 'open' });
     if (shadow) {
@@ -136,6 +139,7 @@ export const createMountedRide = (
           <JoyRide
             {...presentation.settings}
             ref={driveRef}
+            focusScope={focusScope}
             playground={registry}
             initialArrivalPending
             onReady={(world) => {
@@ -218,6 +222,7 @@ export const createMountedRide = (
           {popover.anchor && (
             <Suspense fallback={null}>
               <VehiclePopover
+                focusScope={focusScope}
                 objects={driveRef.current?.getPlayground()?.objects}
                 onDriveToObject={(target) => {
                   const origin = driveRef.current?.getPose() ?? null;

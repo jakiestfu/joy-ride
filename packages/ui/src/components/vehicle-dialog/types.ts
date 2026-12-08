@@ -10,6 +10,7 @@ import type { DialogThemeMode } from '../ui/sync-shadow-theme';
 export type VehiclePopoverTab = DialogTab;
 export type VehiclePopoverProps = CoreOptionsPatch & {
   dialogTheme?: DialogThemeMode;
+  focusScope?: string;
   /** Optional surface wrapper, retaining the actual dialog content and behavior. */
   frame?: ComponentType<HTMLAttributes<HTMLDivElement>>;
   preset: VehiclePreset;

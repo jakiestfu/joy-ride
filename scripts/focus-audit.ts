@@ -153,6 +153,115 @@ export async function auditFocusedDriving(browser: Browser, origin: string) {
     }
   }
 
+  for (const lightDom of [false, true]) {
+    const page = await browser.newPage({
+      viewport: { width: 1100, height: 800 },
+      reducedMotion: 'reduce',
+    });
+    try {
+      await page.goto(`${origin}/fixtures/focus.html?controls${lightDom ? '&lightdom' : ''}`);
+      await page.waitForFunction('window.focusAudit?.ready');
+      await page.clock.install();
+      const canvas = page.locator('canvas[data-jr-overlay]');
+      const toolbar = page.locator('[data-jr-toolbar]');
+      const volume = toolbar.getByRole('button', { name: /audio/ });
+      const info = toolbar.getByRole('button', { name: 'Open controls help' });
+      await canvas.focus();
+      await page.waitForFunction(
+        () =>
+          document
+            .querySelector('joy-ride-vehicle-toolbar')
+            ?.shadowRoot?.querySelector('[data-jr-toolbar]')
+            ?.getAttribute('data-visible') === 'true',
+      );
+      await page.mouse.move(20, 20);
+      await volume.click();
+      const afterClick = await page.evaluate<number>(
+        'window.focusAudit.ride.settings.game.masterVolume',
+      );
+      assert.ok(afterClick > 0, 'one toolbar click unmutes');
+      assert.equal(await capturesArrow(volume), true, 'volume click retains driving ownership');
+      await volume.focus();
+      await page.keyboard.press('Space');
+      assert.equal(
+        await page.evaluate('window.focusAudit.ride.settings.game.masterVolume'),
+        0,
+        'Space activates the toolbar button normally',
+      );
+      await page.keyboard.press('Tab');
+      assert.equal(
+        await info.evaluate((element) => element.matches(':focus')),
+        true,
+        'Tab navigates within the toolbar',
+      );
+      assert.equal(
+        await capturesArrow(info),
+        true,
+        'Tab within controls retains driving ownership',
+      );
+      await page.keyboard.press('Enter');
+      await page.getByRole('dialog').waitFor();
+      await page.clock.fastForward(30_001);
+      assert.equal(
+        await page.evaluate('window.focusAudit.engagement.at(-1)?.detail?.reason'),
+        'idle',
+        'toolbar and dialog focus never starts a blur timeout',
+      );
+      await page.keyboard.press('Escape');
+      await page.getByRole('dialog').waitFor({ state: 'detached' });
+      assert.equal(
+        await capturesArrow(canvas),
+        true,
+        'closing help resumes driving without clicking the car',
+      );
+      const anchor = await page.evaluate<{ x: number; y: number; width: number; height: number }>(
+        'window.focusAudit.ride.getCarAnchor()',
+      );
+      await page.mouse.click(anchor.x + anchor.width / 2, anchor.y + anchor.height / 2);
+      await page.getByRole('dialog').waitFor();
+      await page.keyboard.press('Escape');
+      await page.getByRole('dialog').waitFor({ state: 'detached' });
+      await page.getByRole('heading', { name: 'Ordinary page controls' }).click();
+      assert.equal(
+        await capturesArrow(canvas),
+        false,
+        'clicking non-focusable page content releases driving',
+      );
+      await canvas.focus();
+      await page.waitForFunction(
+        () =>
+          !document
+            .querySelector('joy-ride-vehicle-toolbar')
+            ?.shadowRoot?.querySelector<HTMLElement>('[data-jr-toolbar]')?.inert,
+      );
+      await volume.focus();
+      assert.equal(
+        await volume.evaluate((element) => element.matches(':focus')),
+        true,
+        'toolbar is keyboard reachable after refocusing',
+      );
+      await page.keyboard.press('Shift+Tab');
+      assert.equal(
+        await canvas.evaluate((element) => element.matches(':focus')),
+        true,
+        'reverse Tab returns from controls to the vehicle',
+      );
+      await page.keyboard.press('Shift+Tab');
+      assert.equal(
+        await capturesArrow(canvas),
+        false,
+        'Tab back to the host page releases driving',
+      );
+    } catch (error) {
+      throw new Error(
+        `Experience focus (${lightDom ? 'light DOM' : 'shadow DOM'}): ${String(error)}`,
+        { cause: error },
+      );
+    } finally {
+      await page.close();
+    }
+  }
+
   for (const variant of ['', 'global']) {
     const page = await browser.newPage({
       viewport: { width: 1100, height: 800 },

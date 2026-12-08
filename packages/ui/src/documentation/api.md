@@ -1081,7 +1081,11 @@ Use `dialog.vehicleTabs` to choose dialog tabs: `vehicle`, `objects`, `weapons`,
 
 ## Accessibility
 
-Use `game.requireFocus` to keep driving shortcuts inside the focused vehicle. Visitors can click the vehicle or Tab to its driving area, then Tab or Shift+Tab back to the page. Leaving releases held driving controls, tools, boost, and camera follow; the vehicle can coast to a stop. Refocusing resumes keyboard control. **Escape** (quit) and **C** (clear/reset) also work outside the vehicle, including while paused. Modified keys, editable fields, Joy Ride dialogs, and events already handled by the page keep their native behavior. Hosts should account for the page-wide C shortcut when evaluating character-key accessibility requirements.
+Use `game.requireFocus` to keep driving shortcuts within the Joy Ride experience. Click the vehicle or Tab to its driving area. The toolbar, touch controls, and dialog share focus, so adjusting volume or opening help keeps it active. Buttons retain Space/Enter activation; dialog controls and text fields keep their own keys.
+
+Tab or Shift+Tab back to the page, or click outside the experience, to release driving controls, tools, boost, and camera follow. The vehicle can coast to a stop. Refocusing resumes control.
+
+**Escape** (quit) and **C** (clear/reset) also work outside the vehicle, including while paused. Modified keys, editable fields, Joy Ride dialogs, and events already handled by the page keep their native behavior. Account for the page-wide C shortcut when evaluating character-key accessibility requirements.
 
 ```ts
 JoyRide.mount({

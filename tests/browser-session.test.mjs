@@ -85,8 +85,11 @@ test('browser session regressions', async () => {
     getClientRects() {
       return [this.getBoundingClientRect()];
     }
-    getAttribute() {
-      return null;
+    getRootNode() {
+      return document;
+    }
+    getAttribute(name) {
+      return name === 'data-jr-focus-scope' ? (this.dataset.jrFocusScope ?? null) : null;
     }
     setAttribute() {}
     removeAttribute() {}
@@ -94,9 +97,14 @@ test('browser session regressions', async () => {
     focus() {
       this.focusCalls++;
       if (document.activeElement === this) return;
-      document.activeElement?.dispatchEvent(new Event('blur'));
+      document.activeElement?.dispatchEvent(
+        Object.assign(new Event('blur'), { relatedTarget: this }),
+      );
       document.activeElement = this;
       this.dispatchEvent(new Event('focus'));
+      const focus = new Event('focusin');
+      focus.composedPath = () => [this, document, window];
+      document.dispatchEvent(focus);
     }
     releasePointerCapture() {}
   }
@@ -224,6 +232,7 @@ test('browser session regressions', async () => {
       entering.dispose();
 
       const focusCanvas = new HostCanvas();
+      focusCanvas.dataset.jrFocusScope = 'first-ride';
       const focusChanges = [];
       const focusedSession = createSession(focusCanvas, {
         overlay: true,
@@ -247,6 +256,27 @@ test('browser session regressions', async () => {
         return event;
       };
       assert.equal(key(focusCanvas).defaultPrevented, true, 'focused canvas accepts driving');
+      const ownedControl = new HostElement('button');
+      ownedControl.dataset.jrFocusScope = 'first-ride';
+      ownedControl.focus();
+      assert.deepEqual(
+        focusChanges,
+        [true],
+        'moving to a related control retains experience focus',
+      );
+      assert.equal(
+        key(ownedControl).defaultPrevented,
+        true,
+        'related controls retain driving ownership',
+      );
+      const otherRide = new HostElement('button');
+      otherRide.dataset.jrFocusScope = 'another-ride';
+      otherRide.focus();
+      assert.equal(
+        key(otherRide).defaultPrevented,
+        false,
+        'another experience does not share focus',
+      );
       new HostElement('button').focus();
       assert.equal(key(document.activeElement).defaultPrevented, false, 'host keys remain native');
       assert.deepEqual(focusChanges, [true, false]);
@@ -265,8 +295,13 @@ test('browser session regressions', async () => {
       focusedSession.update({ paused: false });
       focusedSession.update({ autoFocus: true, quality: 'low' });
       assert.equal(focusCanvas.focusCalls, 1, 'updates do not reclaim focus');
+      const startsBeforeFocus = sounds.get(focusSound)?.starts ?? 0;
       focusedSession.handle.focus();
-      assert.equal(sounds.get(focusSound)?.starts ?? 0, 1, 'refocusing adds no audio start');
+      assert.equal(
+        sounds.get(focusSound)?.starts ?? 0,
+        startsBeforeFocus,
+        'refocusing adds no audio start',
+      );
       assert.deepEqual(focusChanges, [true, false, true]);
       focusedSession.dispose();
       assert.equal(window.listeners.get('keydown')?.size, 0);

@@ -21,10 +21,11 @@ const ride = await mount({
     autoFocus: params.has('autofocus'),
     hint: params.has('nohint') ? false : { text: 'Now you can drive', showAfter: 0 },
     masterVolume: params.has('muted') ? 0 : 0.25,
-    showToolbar: false,
+    showToolbar: params.has('controls'),
     viewportWalls: false,
   },
   dialog: { showTouchControls: false },
+  ...(params.has('lightdom') ? { host: { shadowDom: false } } : {}),
   persist: { audio: false, vehicle: false },
   entry: {
     target: '#arrival',

@@ -35,6 +35,7 @@ type PointerHost = {
   toolbar?: () => HTMLElement | null | undefined;
   beginPlacement: () => void;
   activity?: () => void;
+  hasFocus?: () => boolean;
   carClicked: (anchor: CarAnchor) => void;
 };
 
@@ -115,8 +116,17 @@ export function createBrowserPointer(
   const setToolbarVisible = (visible: boolean) => {
     const toolbar = host.toolbar?.();
     if (!toolbar) return;
-    toolbar.dataset.visible = visible ? 'true' : 'false';
-    toolbar.inert = !visible;
+    visible =
+      (visible || !!host.hasFocus?.()) &&
+      !!host.options().showToolbar &&
+      !host.options().paused &&
+      !manual?.moved &&
+      !document.querySelector('[data-jr-popover-host]');
+    const value = visible ? 'true' : 'false';
+    if (toolbar.dataset.visible !== value) toolbar.dataset.visible = value;
+    // Keep focus on an opening dialog's trigger until the dialog receives it.
+    const inert = !visible && !(host.hasFocus?.() && toolbar.matches(':focus-within'));
+    if (toolbar.inert !== inert) toolbar.inert = inert;
   };
   const hideHover = () => {
     hoverHideTimer = 0;
@@ -128,8 +138,9 @@ export function createBrowserPointer(
   };
   const positionHoverToolbar = () => {
     const toolbar = host.toolbar?.();
-    if (!toolbar || !hoveredVehicle) return;
-    const painted = host.paintedCar(hoveredVehicle.sim);
+    const vehicle = hoveredVehicle ?? (host.hasFocus?.() ? game.focusVehicle : null);
+    if (!toolbar || !vehicle) return;
+    const painted = host.paintedCar(vehicle.sim);
     if (!painted) return;
     const bounds = maskDocumentBounds(painted.mask.alpha, painted.shape);
     const topRight = renderer.viewportFromDocument(v(bounds.x + bounds.width, bounds.y));
@@ -379,6 +390,8 @@ export function createBrowserPointer(
   };
 
   return {
+    hitsVehicle: (event: { clientX: number; clientY: number }) =>
+      !!paintedHit(event) || !!renderer.vehicleMarkerAt(v(event.clientX, event.clientY)),
     get moved() {
       return !!manual?.moved;
     },
@@ -397,6 +410,9 @@ export function createBrowserPointer(
         : null;
     },
     present() {
+      setToolbarVisible(hoveringCar);
+      if (host.hasFocus?.() && !hoveringCar && host.options().showToolbar && !host.options().paused)
+        positionHoverToolbar();
       if (!manual?.moved && hoverPointer && !host.options().paused) {
         const marker = renderer.vehicleMarkerAt(hoverPointer);
         if (marker && !hoveringCar) {

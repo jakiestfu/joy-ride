@@ -9,6 +9,7 @@ import { defaultFocusHint } from '@joy-ride/engine/playground';
 import { VehicleHint } from '../overlays/VehicleHint';
 import { overlayZIndex } from '@joy-ride/engine/rendering';
 import {
+  useId,
   useImperativeHandle,
   useLayoutEffect,
   useRef,
@@ -28,6 +29,8 @@ export type JoyRideProps = BrowserSessionOptions & {
   className?: string;
   style?: CSSProperties;
   onControlsHelp?: () => void;
+  /** Share keyboard ownership with a related Joy Ride dialog. */
+  focusScope?: string;
 };
 
 function browserOptions({
@@ -36,6 +39,7 @@ function browserOptions({
   className: _className,
   style: _style,
   onControlsHelp: _help,
+  focusScope: _scope,
   ...options
 }: JoyRideProps): BrowserSessionOptions {
   return options;
@@ -46,6 +50,8 @@ export const createJoyRide = (
   createSession: (...args: ConstructorParameters<typeof BrowserSession>) => BrowserSession,
 ) => {
   const JoyRide = (props: JoyRideProps) => {
+    const id = useId();
+    const focusScope = props.focusScope ?? `joy-ride-${id}`;
     const options = props;
     const [focused, setFocused] = useState(false);
     const [hintDismissed, setHintDismissed] = useState(false);
@@ -86,7 +92,7 @@ export const createJoyRide = (
     const session = useRef<BrowserSession | null>(null);
     const latest = useRef(runtimeOptions);
     latest.current = runtimeOptions;
-    const presentation = useBrowserPresentation(options, session);
+    const presentation = useBrowserPresentation({ ...options, focusScope }, session);
     useLayoutEffect(() => {
       if (!canvas.current) return;
       const runtime = createSession(canvas.current, latest.current, presentation.adapter);
@@ -140,12 +146,13 @@ export const createJoyRide = (
             ? { position: 'absolute', zIndex: overlayZIndex('world'), pointerEvents: 'none' }
             : {}),
         }}
+        data-jr-focus-scope={focusScope}
         data-jr-overlay={overlay ? '' : undefined}
         data-jr-play-area={focusable ? '' : undefined}
         tabIndex={overlay && !focusable ? -1 : 0}
         aria-label={
           focusable
-            ? 'Joy Ride driving area. Use arrow keys or WASD to drive. Tab returns to the page.'
+            ? 'Joy Ride driving area. Use arrow keys or WASD to drive. Tab moves through controls and back to the page.'
             : 'Joy Ride vehicle simulation'
         }
       />
@@ -156,7 +163,10 @@ export const createJoyRide = (
           <>
             {content}
             {showTouchControls && !paused && (mode ?? initialMode) === 'car' && (
-              <TouchControls onChange={(controls) => session.current?.touchChange(controls)} />
+              <TouchControls
+                focusScope={focusScope}
+                onChange={(controls) => session.current?.touchChange(controls)}
+              />
             )}
           </>,
           overlayRoot ?? document.body,

@@ -26,6 +26,7 @@ export function useBrowserPresentation(
     if (!hasToolbar) return;
     const host = document.createElement('joy-ride-vehicle-toolbar');
     host.dataset.jrUi = '';
+    if (props.focusScope) host.dataset.jrFocusScope = props.focusScope;
     host.style.cssText = `position:fixed;left:0;top:0;z-index:${overlayZIndex('controls')};pointer-events:none`;
     const root = host.attachShadow({ mode: 'open' });
     const style = document.createElement('style');
@@ -37,7 +38,7 @@ export function useBrowserPresentation(
       host.remove();
       setShadow(null);
     };
-  }, [hasToolbar]);
+  }, [hasToolbar, props.focusScope]);
   const call = (callback: (() => void) | undefined) =>
     invokeHost((error) => {
       const registry = session.current?.handle.getPlayground()?.registry;

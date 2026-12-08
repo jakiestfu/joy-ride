@@ -7,6 +7,7 @@ import { placeVehicleModal } from './placement';
 
 export function useDialogSurface({
   styles,
+  focusScope,
   theme = 'auto',
   size,
   onEscape,
@@ -14,6 +15,7 @@ export function useDialogSurface({
   shortcutsEnabled,
 }: {
   styles: string;
+  focusScope?: string;
   theme?: DialogThemeMode;
   size: { width: number; height: number };
   onEscape: () => void;
@@ -40,6 +42,7 @@ export function useDialogSurface({
     const host = document.createElement('div');
     host.dataset.jrUi = '';
     host.dataset.jrPopoverHost = '';
+    if (focusScope) host.dataset.jrFocusScope = focusScope;
     host.style.cssText = `position:fixed;inset:0;z-index:${overlayZIndex('dialog')};pointer-events:none`;
     const shadow = host.attachShadow({ mode: 'open' });
     const style = document.createElement('style');
@@ -53,7 +56,7 @@ export function useDialogSurface({
       stopThemeSync();
       host.remove();
     };
-  }, [theme]);
+  }, [theme, focusScope]);
   useLayoutEffect(() => {
     const style = portalRoot?.querySelector<HTMLStyleElement>('style');
     if (style) style.textContent = styles;
