@@ -18,7 +18,7 @@ export class EmbedEvents {
     let subscribed = true;
     const callback: EventListener = (raw) => {
       const detail = (raw as CustomEvent).detail;
-      if (event === 'dispose') {
+      if (event === 'dispose' || event === 'engagement:start' || event === 'engagement:stop') {
         if (subscribed) {
           try {
             listener(detail);

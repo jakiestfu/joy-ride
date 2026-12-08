@@ -34,6 +34,7 @@ type PointerHost = {
   paintedCar: (sim?: Simulation | null) => PaintedVehicle | null;
   toolbar?: () => HTMLElement | null | undefined;
   beginPlacement: () => void;
+  activity?: () => void;
   carClicked: (anchor: CarAnchor) => void;
 };
 
@@ -192,11 +193,13 @@ export function createBrowserPointer(
     const start = pointerPosition(event);
     const local = sim.body.local(renderer.world(start));
     if (Math.abs(local.x) > 2 || Math.abs(local.y) > 1) return;
+    host.activity?.();
     drag = { pointerId: event.pointerId, local, start, current: start };
     canvas.setPointerCapture(event.pointerId);
   };
   const pointerMove = (event: PointerEvent) => {
     if (!drag || event.pointerId !== drag.pointerId) return;
+    host.activity?.();
     drag.current = pointerPosition(event);
     const delta = minus(drag.current, drag.start);
     const size = magnitude(delta);
@@ -280,6 +283,7 @@ export function createBrowserPointer(
         /* The target may have detached. */
       }
     }
+    host.activity?.();
     event.preventDefault();
     event.stopImmediatePropagation();
     const dt = Math.max(

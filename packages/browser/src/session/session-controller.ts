@@ -41,6 +41,8 @@ export type SessionControllerPort = {
   readonly audio: () => EngineAudio | null;
   readonly hasInputFocus: () => boolean;
   focus: () => void;
+  activity?: () => void;
+  exit?: () => void;
   acceptsKeyboard: (event: KeyboardEvent) => boolean;
   resetClock: () => void;
   report: (error: unknown) => void;
@@ -227,9 +229,10 @@ export class SessionController {
     this.touch = controls;
     if (
       this.options.paused ||
-      !(controls.throttle || controls.steer || controls.action || controls.boost)
+      !(controls.throttle || controls.steer || controls.action || controls.boost || controls.rocket)
     )
       return;
+    this.runtime.activity?.();
     this.renderer?.resumeFollow();
     this.host(this.options.onDriveInput);
     if (this.options.audioEnabled) {
@@ -391,7 +394,6 @@ export class SessionController {
   };
 
   keyDown = (event: KeyboardEvent) => {
-    if (!this.runtime.acceptsKeyboard(event)) return;
     const scene = this.runtime.scene();
     if (!scene) return;
     const { simulation: sim, world: game, collisions } = scene;
@@ -408,6 +410,21 @@ export class SessionController {
         )
     )
       return;
+    if (event.metaKey || event.ctrlKey || event.altKey || isEditableTarget(event)) return;
+    // Clearing and quitting remain available after Tab returns control to the page.
+    if (event.code === 'KeyC' || event.code === 'Escape') {
+      if (event.repeat) return;
+      event.preventDefault();
+      if (event.code === 'KeyC') this.resetScene();
+      else {
+        this.releaseInput();
+        this.pauseInput();
+        this.runtime.exit?.();
+        this.host(this.options.onExit);
+      }
+      return;
+    }
+    if (!this.runtime.acceptsKeyboard(event)) return;
     if (this.options.paused) {
       const activatingControl =
         event.code === 'Space' &&
@@ -415,22 +432,18 @@ export class SessionController {
         !!event.target.closest('button,a,summary,[role="button"],[role="link"]');
       if (
         this.options.onStartRequest &&
-        !event.metaKey &&
-        !event.ctrlKey &&
-        !event.altKey &&
-        !isEditableTarget(event) &&
         !activatingControl &&
         (movementKeys.has(event.code) || event.code === 'KeyH')
       ) {
         event.preventDefault();
         held.add(event.code);
+        this.runtime.activity?.();
         renderer.resumeFollow();
         if (event.code === 'KeyH' && sim.mode === 'car') this.sound?.setHorn(true);
         this.host(this.options.onStartRequest);
       }
       return;
     }
-    if (event.metaKey || event.ctrlKey || event.altKey || isEditableTarget(event)) return;
     if (
       event.code === 'Space' &&
       event.target instanceof Element &&
@@ -443,7 +456,10 @@ export class SessionController {
     if (event.code === 'KeyH' && !held.has('KeyH') && sim.mode === 'car') this.sound?.setHorn(true);
     if (/^Digit[1-9]$/.test(event.code) && !held.has(event.code))
       this.pendingSlotPresses.add(Number(event.code.slice(-1)));
-    held.add(event.code);
+    if (movementKeys.has(event.code) || shortcutKeys.has(event.code) || event.code === 'KeyH') {
+      held.add(event.code);
+      if (!/^Digit[1-9]$/.test(event.code) || this.options.toolsEnabled) this.runtime.activity?.();
+    }
     if (movementKeys.has(event.code) || event.code === 'KeyH') {
       if (movementKeys.has(event.code) && !event.repeat && sim.mode === 'car')
         this.host(this.options.onDriveInput);
@@ -462,9 +478,6 @@ export class SessionController {
         this.host(this.options.onLightingChange, next);
         break;
       }
-      case 'KeyC':
-        this.resetScene();
-        break;
       case 'KeyF':
         renderer.flashTargets((ctx, scroll) => collisions.paintTargetMask(ctx, scroll));
         break;
@@ -480,9 +493,6 @@ export class SessionController {
         break;
       case 'KeyZ':
         if (!this.options.overlay) renderer.deadZone = !renderer.deadZone;
-        break;
-      case 'Escape':
-        this.host(this.options.onExit);
         break;
     }
   };
@@ -501,6 +511,19 @@ export class SessionController {
     const sim = scene.simulation,
       renderer = scene.world.renderer;
     const live = this.runtime.hasInputFocus() ? this.readInput() : this.neutral;
+    if (
+      !sim.paused &&
+      this.runtime.hasInputFocus() &&
+      (live.throttle ||
+        live.steer ||
+        live.action ||
+        live.boost ||
+        live.rocket ||
+        (this.options.toolsEnabled && live.slots?.length) ||
+        this.held.has('KeyH') ||
+        this.held.has('KeyV'))
+    )
+      this.runtime.activity?.();
     if (
       (this.arrival || this.pendingArrival) &&
       (live.throttle !== 0 ||

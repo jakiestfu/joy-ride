@@ -38,6 +38,23 @@ test('embed events preserve listener timing, cleanup, and error reporting', asyn
   await Promise.resolve();
   assert.deepEqual(reported, [failure], 'diagnostic failures do not report recursively');
 
+  const engagement = [];
+  events.on('engagement:start', (detail) => engagement.push(['start', detail]));
+  events.on('engagement:stop', (detail) => engagement.push(['stop', detail]));
+  root.dispatchEvent(new CustomEvent('joyride:engagement:start', { detail: null }));
+  const end = { durationSeconds: 1.5, reason: 'dispose' };
+  stopped = true;
+  root.dispatchEvent(new CustomEvent('joyride:engagement:stop', { detail: end }));
+  assert.deepEqual(
+    engagement,
+    [
+      ['start', null],
+      ['stop', end],
+    ],
+    'lifecycle events deliver synchronously during teardown',
+  );
+  stopped = false;
+
   let disposed = 0;
   events.on('dispose', () => disposed++);
   stopped = true;

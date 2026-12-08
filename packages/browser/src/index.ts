@@ -18,6 +18,7 @@ export type {
   AudioPreference,
   RidePreferences,
 } from './session/preferences';
+export type { EngagementStopDetail } from './session/engagement';
 export type { ObjectEventDetail, ObjectEventName } from './page/object-events';
 export type {
   BrowserSessionOptions,

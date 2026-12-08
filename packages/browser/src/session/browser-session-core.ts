@@ -1,3 +1,4 @@
+import { Engagement } from './engagement';
 import browserStyles from '../browser.css?inline';
 import { SessionController, type SessionScene } from './session-controller';
 import { createBrowserPointer } from '../browser-pointer';
@@ -34,6 +35,10 @@ export class BrowserSessionCore {
   private releaseLayers?: () => void;
   private disposed = false;
   private focused = false;
+  private readonly engagement = new Engagement((event, detail) => {
+    const root = this.playground?.registry.root ?? this.canvas;
+    root.dispatchEvent(new CustomEvent(`joyride:${event}`, { bubbles: true, detail }));
+  });
   private focusCanvas = () => {
     if (!this.disposed) this.canvas.focus({ preventScroll: true });
   };
@@ -41,6 +46,7 @@ export class BrowserSessionCore {
     if (this.focused === focused) return;
     this.focused = focused;
     if (!focused && this.options.requireFocus) {
+      this.engagement.blur();
       this.renderer?.interruptFollow();
       this.controller.releaseInput();
       this.controller.pauseInput();
@@ -75,6 +81,8 @@ export class BrowserSessionCore {
       acceptsKeyboard: (event) =>
         !this.options.requireFocus || (this.focused && event.composedPath().includes(canvas)),
       focus: () => this.focusCanvas(),
+      activity: this.engagement.activity,
+      exit: () => this.engagement.stop('exit'),
       resetClock: () => this.resetFrameClock(),
       report: (error) => this.report(error),
     });
@@ -124,6 +132,7 @@ export class BrowserSessionCore {
     this.authoredOptions = authored;
     this.options = options;
     if (!previous.requireFocus && this.options.requireFocus && !this.focused) {
+      this.engagement.blur();
       this.renderer?.interruptFollow();
       this.controller.releaseInput();
       this.controller.pauseInput();
@@ -350,6 +359,7 @@ export class BrowserSessionCore {
           }),
           toolbar: () => this.host(this.presentation.toolbar),
           paintedCar: this.controller.paintedCar,
+          activity: this.engagement.activity,
           beginPlacement: () => {
             if (this.options.requireFocus) this.focusCanvas();
             this.controller.beginPlacement();
@@ -378,6 +388,7 @@ export class BrowserSessionCore {
       };
       this.resetFrameClock = resetTiming;
       const blur = () => {
+        this.engagement.blur();
         this.setFocused(false);
         pointer.clear();
         resetTiming();
@@ -502,6 +513,7 @@ export class BrowserSessionCore {
   dispose() {
     if (this.disposed) return;
     this.disposed = true;
+    this.engagement.dispose();
     this.resources.dispose();
   }
 }

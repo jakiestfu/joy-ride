@@ -153,6 +153,96 @@ export async function auditFocusedDriving(browser: Browser, origin: string) {
     }
   }
 
+  for (const variant of ['', 'global']) {
+    const page = await browser.newPage({
+      viewport: { width: 1100, height: 800 },
+      reducedMotion: 'reduce',
+    });
+    try {
+      await page.goto(`${origin}/fixtures/focus.html?${variant}`);
+      await page.waitForFunction('window.focusAudit?.ready');
+      await page.clock.install();
+      const canvas = page.locator('canvas[data-jr-overlay]');
+      const native = page.getByRole('button', { name: 'Native action', exact: true });
+      await native.focus();
+      await page.keyboard.press('c');
+      await page.waitForFunction('window.focusAudit.resets === 1');
+      assert.deepEqual(
+        await page.evaluate('window.focusAudit.engagement'),
+        [],
+        'clear and arrival are not engagement',
+      );
+      await canvas.focus();
+      assert.deepEqual(
+        await page.evaluate('window.focusAudit.engagement'),
+        [],
+        'focus alone is not engagement',
+      );
+      await page.keyboard.down('ArrowUp');
+      await page.waitForFunction('window.focusAudit.engagement.length === 1');
+      await page.keyboard.up('ArrowUp');
+      await native.focus();
+      await page.clock.fastForward(15_000);
+      assert.equal(
+        await page.evaluate('window.focusAudit.engagement.length'),
+        1,
+        'blur has a grace period',
+      );
+      await canvas.focus();
+      await page.keyboard.press('ArrowUp');
+      assert.equal(
+        await page.evaluate('window.focusAudit.engagement.length'),
+        1,
+        'input resumes the existing session',
+      );
+      await native.focus();
+      await page.clock.fastForward(30_001);
+      const events = await page.evaluate<
+        { event: string; detail?: { durationSeconds: number; reason: string } }[]
+      >('window.focusAudit.engagement');
+      assert.equal(events.length, 2);
+      assert.equal(events[1].event, 'stop');
+      assert.equal(events[1].detail?.reason, variant === 'global' ? 'idle' : 'blur');
+      assert.ok(
+        events[1].detail!.durationSeconds >= 15 && events[1].detail!.durationSeconds < 20,
+        'duration excludes the grace period',
+      );
+      await canvas.focus();
+      await page.keyboard.press('ArrowUp');
+      await native.focus();
+      await page.keyboard.press('Escape');
+      await page.waitForFunction('window.focusAudit.engagement.length === 4');
+      assert.equal(await page.evaluate('window.focusAudit.engagement[3].detail.reason'), 'exit');
+      assert.equal(
+        await page.locator('canvas[data-jr-overlay]').count(),
+        0,
+        'unfocused Escape quits',
+      );
+      assert.equal(
+        await page.evaluate('window.focusAudit.engagement.length'),
+        4,
+        'disposal does not duplicate the stop',
+      );
+    } finally {
+      await page.close();
+    }
+  }
+  const disposal = await browser.newPage({ reducedMotion: 'reduce' });
+  try {
+    await disposal.goto(`${origin}/fixtures/focus.html?global`);
+    await disposal.waitForFunction('window.focusAudit?.ready');
+    await disposal.keyboard.press('ArrowUp');
+    await disposal.evaluate('window.focusAudit.ride.dispose()');
+    await disposal.waitForFunction('window.focusAudit.engagement.length === 2');
+    assert.equal(
+      await disposal.evaluate('window.focusAudit.engagement[1].detail.reason'),
+      'dispose',
+      'API listeners receive the terminal event during teardown',
+    );
+  } finally {
+    await disposal.close();
+  }
+
   const page = await browser.newPage({
     viewport: { width: 1100, height: 800 },
     reducedMotion: 'no-preference',
@@ -194,5 +284,11 @@ export async function auditFocusedDriving(browser: Browser, origin: string) {
   } finally {
     await page.close();
   }
-  return { variants, decorativeArrival: true, nativePageNavigation: true, immediateDriving: true };
+  return {
+    variants,
+    decorativeArrival: true,
+    nativePageNavigation: true,
+    immediateDriving: true,
+    engagement: true,
+  };
 }

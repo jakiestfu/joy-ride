@@ -973,7 +973,7 @@ JoyRide.mount({
     // Show quick controls when hovering over the vehicle.
     showToolbar: true,
 
-    // Drive only while focused. Use true without a hint, or a hint object to show guidance while unfocused.
+    // Drive only while focused; Escape and C remain available outside the vehicle. Use true without a hint, or a hint object for guidance.
     requireFocus: false,
 
     // Focus the driving area once on mount without scrolling. Later updates do not reclaim focus.
@@ -1020,33 +1020,33 @@ JoyRide.mount({
 
 ### Game settings
 
-| Option                                                                | Default  | Meaning                                                                                               |
-| --------------------------------------------------------------------- | -------- | ----------------------------------------------------------------------------------------------------- |
-| [`game.masterVolume`](#jr-doc-option-game-mastervolume)               | `1`      | Set the master audio volume. 0–1.                                                                     |
-| [`game.idleSound`](#jr-doc-option-game-idlesound)                     | `true`   | Play engine audio while the vehicle is idle.                                                          |
-| [`game.quality`](#jr-doc-option-game-quality)                         | `"high"` | Choose the rendering quality for smoke, fire, and liquids. `high`, `medium`, `low`.                   |
-| [`game.tireSmoke`](#jr-doc-option-game-tiresmoke)                     | `true`   | Show smoke from the tires.                                                                            |
-| [`game.vehicleShadows`](#jr-doc-option-game-vehicleshadows)           | `true`   | Draw shadows beneath vehicles.                                                                        |
-| [`game.sparks`](#jr-doc-option-game-sparks)                           | `true`   | Show sparks when vehicles collide.                                                                    |
-| [`game.deform`](#jr-doc-option-game-deform)                           | `true`   | Visual body deformation from collisions.                                                              |
-| [`game.screenShake`](#jr-doc-option-game-screenshake)                 | `true`   | Shake the view during impacts and tool effects.                                                       |
-| [`game.surfaceTone`](#jr-doc-option-game-surfacetone)                 | `"auto"` | Adapt tire marks to light or dark page backgrounds. `auto`, `light`, `dark`.                          |
-| [`game.debug`](#jr-doc-option-game-debug)                             | `false`  | Show renderer diagnostics.                                                                            |
-| [`game.showHealthBars`](#jr-doc-option-game-showhealthbars)           | `true`   | Show vehicle health bars.                                                                             |
-| [`game.showVehicleMarkers`](#jr-doc-option-game-showvehiclemarkers)   | `true`   | Point toward vehicles outside the view.                                                               |
-| [`game.underglow`](#jr-doc-option-game-underglow)                     | Unset    | Set a six-digit hex glow color, or leave unset to disable it.                                         |
-| [`game.underglowOpacity`](#jr-doc-option-game-underglowopacity)       | `0.6`    | Set the strength of the underglow. 0–1.                                                               |
-| [`game.headlights`](#jr-doc-option-game-headlights)                   | `true`   | Enable the front lights.                                                                              |
-| [`game.taillights`](#jr-doc-option-game-taillights)                   | `true`   | Enable the rear lights.                                                                               |
-| [`game.brakeLights`](#jr-doc-option-game-brakelights)                 | `true`   | Brighten the rear lights while braking.                                                               |
-| [`game.vehicleDestructible`](#jr-doc-option-game-vehicledestructible) | `true`   | Allow vehicles to take damage.                                                                        |
-| [`game.toolsEnabled`](#jr-doc-option-game-toolsenabled)               | `true`   | Enable or disable vehicle tools. Boost stays available.                                               |
-| [`game.viewportWalls`](#jr-doc-option-game-viewportwalls)             | `true`   | Keep vehicles inside the visible screen.                                                              |
-| [`game.autoPaint`](#jr-doc-option-game-autopaint)                     | `false`  | Turn small colored page elements into paint.                                                          |
-| [`game.showToolbar`](#jr-doc-option-game-showtoolbar)                 | `true`   | Show quick controls when hovering over the vehicle.                                                   |
-| [`game.requireFocus`](#jr-doc-option-game-requirefocus)               | `false`  | Drive only while focused. Use true without a hint, or a hint object to show guidance while unfocused. |
-| [`game.autoFocus`](#jr-doc-option-game-autofocus)                     | `false`  | Focus the driving area once on mount without scrolling. Later updates do not reclaim focus.           |
-| [`game.hint`](#jr-doc-option-game-hint)                               | `false`  | Show a hint after arrival, or false to keep it hidden.                                                |
+| Option                                                                | Default  | Meaning                                                                                                                              |
+| --------------------------------------------------------------------- | -------- | ------------------------------------------------------------------------------------------------------------------------------------ |
+| [`game.masterVolume`](#jr-doc-option-game-mastervolume)               | `1`      | Set the master audio volume. 0–1.                                                                                                    |
+| [`game.idleSound`](#jr-doc-option-game-idlesound)                     | `true`   | Play engine audio while the vehicle is idle.                                                                                         |
+| [`game.quality`](#jr-doc-option-game-quality)                         | `"high"` | Choose the rendering quality for smoke, fire, and liquids. `high`, `medium`, `low`.                                                  |
+| [`game.tireSmoke`](#jr-doc-option-game-tiresmoke)                     | `true`   | Show smoke from the tires.                                                                                                           |
+| [`game.vehicleShadows`](#jr-doc-option-game-vehicleshadows)           | `true`   | Draw shadows beneath vehicles.                                                                                                       |
+| [`game.sparks`](#jr-doc-option-game-sparks)                           | `true`   | Show sparks when vehicles collide.                                                                                                   |
+| [`game.deform`](#jr-doc-option-game-deform)                           | `true`   | Visual body deformation from collisions.                                                                                             |
+| [`game.screenShake`](#jr-doc-option-game-screenshake)                 | `true`   | Shake the view during impacts and tool effects.                                                                                      |
+| [`game.surfaceTone`](#jr-doc-option-game-surfacetone)                 | `"auto"` | Adapt tire marks to light or dark page backgrounds. `auto`, `light`, `dark`.                                                         |
+| [`game.debug`](#jr-doc-option-game-debug)                             | `false`  | Show renderer diagnostics.                                                                                                           |
+| [`game.showHealthBars`](#jr-doc-option-game-showhealthbars)           | `true`   | Show vehicle health bars.                                                                                                            |
+| [`game.showVehicleMarkers`](#jr-doc-option-game-showvehiclemarkers)   | `true`   | Point toward vehicles outside the view.                                                                                              |
+| [`game.underglow`](#jr-doc-option-game-underglow)                     | Unset    | Set a six-digit hex glow color, or leave unset to disable it.                                                                        |
+| [`game.underglowOpacity`](#jr-doc-option-game-underglowopacity)       | `0.6`    | Set the strength of the underglow. 0–1.                                                                                              |
+| [`game.headlights`](#jr-doc-option-game-headlights)                   | `true`   | Enable the front lights.                                                                                                             |
+| [`game.taillights`](#jr-doc-option-game-taillights)                   | `true`   | Enable the rear lights.                                                                                                              |
+| [`game.brakeLights`](#jr-doc-option-game-brakelights)                 | `true`   | Brighten the rear lights while braking.                                                                                              |
+| [`game.vehicleDestructible`](#jr-doc-option-game-vehicledestructible) | `true`   | Allow vehicles to take damage.                                                                                                       |
+| [`game.toolsEnabled`](#jr-doc-option-game-toolsenabled)               | `true`   | Enable or disable vehicle tools. Boost stays available.                                                                              |
+| [`game.viewportWalls`](#jr-doc-option-game-viewportwalls)             | `true`   | Keep vehicles inside the visible screen.                                                                                             |
+| [`game.autoPaint`](#jr-doc-option-game-autopaint)                     | `false`  | Turn small colored page elements into paint.                                                                                         |
+| [`game.showToolbar`](#jr-doc-option-game-showtoolbar)                 | `true`   | Show quick controls when hovering over the vehicle.                                                                                  |
+| [`game.requireFocus`](#jr-doc-option-game-requirefocus)               | `false`  | Drive only while focused; Escape and C remain available outside the vehicle. Use true without a hint, or a hint object for guidance. |
+| [`game.autoFocus`](#jr-doc-option-game-autofocus)                     | `false`  | Focus the driving area once on mount without scrolling. Later updates do not reclaim focus.                                          |
+| [`game.hint`](#jr-doc-option-game-hint)                               | `false`  | Show a hint after arrival, or false to keep it hidden.                                                                               |
 
 ### Dialog settings
 
@@ -1081,7 +1081,7 @@ Use `dialog.vehicleTabs` to choose dialog tabs: `vehicle`, `objects`, `weapons`,
 
 ## Accessibility
 
-Use `game.requireFocus` to keep driving shortcuts inside the focused vehicle. Visitors can click the vehicle or Tab to its driving area, then Tab or Shift+Tab back to the page. Leaving releases held driving controls, tools, boost, and camera follow; the vehicle can coast to a stop. Refocusing resumes keyboard control.
+Use `game.requireFocus` to keep driving shortcuts inside the focused vehicle. Visitors can click the vehicle or Tab to its driving area, then Tab or Shift+Tab back to the page. Leaving releases held driving controls, tools, boost, and camera follow; the vehicle can coast to a stop. Refocusing resumes keyboard control. **Escape** (quit) and **C** (clear/reset) also work outside the vehicle, including while paused. Modified keys, editable fields, Joy Ride dialogs, and events already handled by the page keep their native behavior. Hosts should account for the page-wide C shortcut when evaluating character-key accessibility requirements.
 
 ```ts
 JoyRide.mount({
@@ -1397,11 +1397,36 @@ Targets dispatch bubbling `CustomEvent`s prefixed with `joyride:`. The JS subscr
 | `state:change`                                                                                    | The readonly `PlaygroundState` snapshot.                                                      |
 | `diagnostic`                                                                                      | `{code,message,target?}` describing rejected configuration or host errors.                    |
 | `reset`                                                                                           | No detail; scene objects and interactions have been restored.                                 |
+| `engagement:start`                                                                                | `null`; the visitor begins playing.                                                           |
+| `engagement:stop`                                                                                 | `{durationSeconds, reason}`; a play session ends.                                             |
 | `dispose`                                                                                         | No detail; lifecycle notification during cleanup.                                             |
 
 `ride.reset()`, the dialog reset, and **C / Reset screen** restore objects, pickups, zones, objectives, and native checkbox values without repeating click handlers. A car inside a zone must leave and return to trigger it again. Configuration and vehicle placement stay unchanged.
 
 Listen for `joyride:reset` on the document, or `ride.on('reset', …)`, to clear your own counters and controlled inputs. `session.handle.clearEffects()` only fades visual effects.
+
+### Engagement
+
+Use these optional subscriptions to measure play sessions:
+
+```ts
+ride.on('engagement:start', () => {
+  // Record a play start with your own analytics, if wanted.
+});
+ride.on('engagement:stop', ({ durationSeconds, reason }) => {
+  // Record the session's duration in seconds and why it ended.
+});
+```
+
+A session starts with accepted driving, touch controls, vehicle dragging, horn, or a toy shortcut. An entrance, focus alone, hovering, opening settings, and programmatic scene changes do not start one. Held controls and dragging keep it active. C clears without starting or ending a session.
+
+With `requireFocus`, leaving the vehicle starts a 30-second grace period. Playing again during that period continues the same session. Otherwise it ends with reason `blur`. Without a focus requirement, 30 seconds without input ends it with reason `idle`. An inactive focused vehicle also times out. Switching tabs or windows releases controls and uses the same grace period.
+
+Escape ends an active session immediately with reason `exit`. Quitting through the toolbar or calling `ride.dispose()` ends it with reason `dispose`. Ending an inactive session emits nothing; playing after a timeout starts a new one. Events observe input; they never pause or remove the toy themselves.
+
+`durationSeconds` is elapsed time from first input through the last input, blur, or explicit exit. It includes short pauses within a session and excludes the final 30-second wait. It can be fractional or zero for a single brief action. It measures interaction, not attention. Timers may be delayed in background tabs; the duration still excludes that delay. Page closure cannot guarantee delivery, so hosts needing unload delivery should handle that separately.
+
+Listen through `ride.on` or the bubbling `joyride:engagement:start` and `joyride:engagement:stop` document events. Engagement listeners run synchronously so the final event is delivered during disposal; listener errors are isolated. No identifier, storage, network request, or analytics service is added. Hosts choose whether to subscribe and what to collect under their own consent policy.
 
 ### Custom event typing
 

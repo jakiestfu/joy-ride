@@ -260,7 +260,7 @@ export const optionDefinitions = {
       control: 'hint',
       label: 'Require focus',
       description:
-        'Drive only while focused. Use true without a hint, or a hint object to show guidance while unfocused.',
+        'Drive only while focused; Escape and C remain available outside the vehicle. Use true without a hint, or a hint object for guidance.',
       visitor: false,
       valid: (value) => typeof value === 'boolean' || validHint(value),
     } satisfies Definition<boolean | VehicleHintOptions, 'field'>,

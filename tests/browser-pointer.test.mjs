@@ -75,7 +75,8 @@ test('browser pointer regressions', async () => {
     const vehicle = { id: 'player', sim };
     let collisionSteps = 0,
       started = 0,
-      clicks = 0;
+      clicks = 0,
+      activities = 0;
     let marker = null,
       reveals = 0,
       follows = 0;
@@ -131,6 +132,7 @@ test('browser pointer regressions', async () => {
       },
       {
         options: () => options,
+        activity: () => activities++,
         toolbar: () => toolbar,
         paintedCar: (paintedSim = sim) => ({
           mask,
@@ -171,9 +173,11 @@ test('browser pointer regressions', async () => {
       composedPath: () => [target],
     });
     win.emit('pointerdown', event(100, 100));
+    assert.equal(activities, 0, 'clicking/hovering do not count as play');
     win.emit('pointermove', event(103, 100));
     assert.equal(started, 0, 'a click-sized movement does not begin placement');
     win.emit('pointermove', event(120, 100));
+    assert.ok(activities > 0, 'dragging counts as play');
     assert.equal(started, 1);
     assert.equal(pointer.moved, true);
     assert(collisionSteps > 1, 'drag sweeps through collision checks rather than teleporting');

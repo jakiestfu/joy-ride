@@ -236,10 +236,11 @@ test('browser session regressions', async () => {
       assert.equal(document.activeElement, focusCanvas, 'autofocus targets the driving canvas');
       assert.deepEqual(focusChanges, [true]);
       assert.equal(sounds.get(focusSound)?.starts ?? 0, 0, 'focus alone never starts sound');
-      const key = (target) => {
+      const key = (target, code = 'ArrowUp', extra = {}) => {
         const event = new Event('keydown', { cancelable: true });
         Object.defineProperties(event, {
-          code: { value: 'ArrowUp' },
+          code: { value: code },
+          ...Object.fromEntries(Object.entries(extra).map(([key, value]) => [key, { value }])),
           composedPath: { value: () => [target, window] },
         });
         window.dispatchEvent(event);
@@ -249,6 +250,19 @@ test('browser session regressions', async () => {
       new HostElement('button').focus();
       assert.equal(key(document.activeElement).defaultPrevented, false, 'host keys remain native');
       assert.deepEqual(focusChanges, [true, false]);
+      let resets = 0,
+        exits = 0;
+      const reset = focusedSession.handle.getPlayground().reset;
+      focusedSession.handle.getPlayground().reset = () => resets++;
+      focusedSession.update({ onExit: () => exits++, paused: true });
+      assert.equal(key(document.activeElement, 'KeyC').defaultPrevented, true);
+      assert.equal(resets, 1, 'unfocused C clears even while paused');
+      assert.equal(key(document.activeElement, 'Escape').defaultPrevented, true);
+      assert.equal(exits, 1, 'unfocused Escape can quit');
+      assert.equal(key(document.activeElement, 'KeyC', { ctrlKey: true }).defaultPrevented, false);
+      assert.equal(resets, 1, 'copy shortcuts remain native');
+      focusedSession.handle.getPlayground().reset = reset;
+      focusedSession.update({ paused: false });
       focusedSession.update({ autoFocus: true, quality: 'low' });
       assert.equal(focusCanvas.focusCalls, 1, 'updates do not reclaim focus');
       focusedSession.handle.focus();

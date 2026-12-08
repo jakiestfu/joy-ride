@@ -77,6 +77,16 @@ import { fullEmbedCode, bookmarkletUrl } from '@joy-ride/embed/bookmarklet';
 import { type ObjectSpec, type PlayerConfiguration } from '@joy-ride/engine';
 
 function expectType<T>(_value: T): void {}
+function engagementTypes(ride: RideController) {
+  ride.on('engagement:start', detail => expectType<null>(detail));
+  ride.on('engagement:stop', detail => {
+    expectType<number>(detail.durationSeconds);
+    expectType<'idle' | 'blur' | 'exit' | 'dispose'>(detail.reason);
+    // @ts-expect-error Engagement events do not contain a visitor identity.
+    detail.userId;
+  });
+}
+void engagementTypes;
 function objectiveTypes(ride: RideController) {
   const goal: ObjectiveHandle = ride.objective('supplies', {type: 'collect', count: 3});
   ride.on('objective:progress', detail => expectType<number>(detail.objective.current));

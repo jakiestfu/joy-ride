@@ -1,6 +1,7 @@
 import type { DebrisOptions } from '@joy-ride/engine/debris';
 import type { PageDebrisTarget, PageDebrisHandle } from '@joy-ride/browser';
 import type { VehicleHandle, VehicleSpawnOptions } from '@joy-ride/browser';
+import type { EngagementStopDetail } from '@joy-ride/browser';
 import type { PersistOptions } from '@joy-ride/browser';
 import type { ObjectEventDetail, ObjectEventName } from '@joy-ride/browser';
 import type {
@@ -106,6 +107,8 @@ type RouteEventDetail = {
 };
 export interface PlaygroundEventMap extends ObjectEvents {
   reset: null;
+  'engagement:start': null;
+  'engagement:stop': EngagementStopDetail;
   'trigger:enter': DeepReadonly<PlaygroundTriggerDetail>;
   'trigger:leave': DeepReadonly<PlaygroundTriggerDetail>;
   'trigger:qualify': DeepReadonly<PlaygroundTriggerDetail>;

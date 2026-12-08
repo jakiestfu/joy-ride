@@ -1,4 +1,4 @@
-import { mount } from '@joy-ride/embed';
+import { mount, type EngagementStopDetail } from '@joy-ride/embed';
 import { EngineAudio } from '@joy-ride/engine/audio';
 
 const params = new URLSearchParams(location.search);
@@ -41,7 +41,16 @@ void ride.ready.then(
     readyError = String(error);
   },
 );
+const engagement: ({ event: 'start' } | { event: 'stop'; detail: EngagementStopDetail })[] = [];
+ride.on('engagement:start', () => engagement.push({ event: 'start' }));
+ride.on('engagement:stop', (detail) => engagement.push({ event: 'stop', detail }));
+let resets = 0;
+ride.on('reset', () => resets++);
 const audit = {
+  engagement,
+  get resets() {
+    return resets;
+  },
   ride,
   get ready() {
     return ready;

@@ -47,6 +47,7 @@ export type {
   VehicleConfiguration,
   VehiclePatch,
 } from '@joy-ride/engine/playground';
+export type { EngagementStopDetail } from '@joy-ride/browser';
 export type { VehicleHandle, VehicleSpawnOptions } from '@joy-ride/browser';
 export type { PageTarget, PlayerEntryOptions, PlayerEntryResult } from '@joy-ride/browser';
 export type {
