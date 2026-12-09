@@ -1,9 +1,3 @@
-/* This transform targets arbitrary host-page children while overlay controls stay in their own layer. */
-body[data-jr-virtual-camera]
-  > :not([data-jr-overlay]):not([data-jr-ui]):not([data-jr-touch-controls]):not([data-jr-embed]) {
-  translate: var(--joy-ride-scene-x, 0px) var(--joy-ride-scene-y, 0px);
-}
-
 /* Shared DOM object appearance. Hosts can override --stop-zone-color or these selectors. */
 [data-jr-trigger='parking'] {
   --stop-zone-color: var(--drive-ink, currentColor);

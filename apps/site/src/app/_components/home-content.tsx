@@ -234,7 +234,6 @@ export function HomeContent(props: Props) {
         </section>
       </main>
       {props.driveEnabled &&
-        !props.showHint &&
         mounted &&
         createPortal(
           <Button

@@ -18,6 +18,16 @@ Tests use native imports, Node assertions or Vitest matchers, and `vi.stubGlobal
 
 `pnpm bench:browsers --visual-only` checks vehicle shadows and focused driving across browsers, including native page controls, all focus option forms, one-time autofocus, audio preferences, Tab/Shift+Tab handoff, immediate driving during entrance, the hint shimmer sweeping through complete loops in light/dark palettes, vehicle image readiness, failure, and cancellation without placeholders, clear/exit shortcuts outside vehicle focus, and engagement start/stop, resume, timeout, duration, and disposal delivery.
 
+The same command checks unbounded driving in all four directions on a 5,000-element
+page. It verifies that distant travel keeps document and canvas dimensions bounded,
+leaves fixed controls in place, preserves collision coordinates, and restores page
+interaction and authored styles on return/disposal. Open
+`http://127.0.0.1:5174/fixtures/virtual-camera.html` to drive that fixture manually.
+Append `?paint` for twelve rounded liquid elements. The camera audit drives through
+these at retina density while the page is partially visible and translated. It
+checks that tire contacts occur, live liquid fields are never reseeded by camera
+rounding, and viewport-owned vehicle overlays are not translated twice.
+
 Automated regression and scene-capture fixtures live in `tests/browser/fixtures/`.
 Their scripts use TypeScript and are checked by `tsconfig.scripts.json`; keep fixture
 logic in `.ts` or `.tsx` files so CI catches syntax and API errors.

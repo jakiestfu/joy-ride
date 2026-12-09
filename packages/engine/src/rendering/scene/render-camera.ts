@@ -144,9 +144,7 @@ export class RenderCamera {
     invalidatePageScroll();
     this.resize();
     this.cameraRegions.reset();
-    if (this.activeCameraRegion || this.regionScale !== 1)
-      this.pageScene.apply(this.regionScale, this.sceneScroll());
-    else this.pageScene.clear();
+    this.presentPage();
   }
   reset() {
     this.vehicleReveal = null;
@@ -154,17 +152,17 @@ export class RenderCamera {
     this.cameraLockInitialized = false;
     this.slowMoZoom = 1;
     this.zoomAnchor = v();
+    this.pageScene.clear();
+    this.setVirtualScroll(v());
     if (this.overlay)
       this.pageSize = {
         width: document.documentElement.scrollWidth,
         height: document.documentElement.scrollHeight,
       };
-    this.pageScene.clear();
     this.activeCameraRegion = null;
     this.cameraRegions.reset();
     this.regionScale = this.canvasWorld ? this.canvasWorldScale : 1;
     this.resize();
-    this.setVirtualScroll(v());
   }
   private vehicleReveal: {
     sim: Simulation;
@@ -470,6 +468,34 @@ export class RenderCamera {
     };
   }
 
+  private presentPage() {
+    if (!this.overlay) return;
+    if (
+      this.virtualScroll.x ||
+      this.virtualScroll.y ||
+      this.activeCameraRegion ||
+      this.regionScale !== 1
+    ) {
+      this.pageScene.apply(this.regionScale, this.sceneScroll(), {
+        width: this.width,
+        height: this.height,
+        pageWidth: this.pageSize.width,
+        pageHeight: this.pageSize.height,
+      });
+    } else this.pageScene.clear();
+  }
+
+  private scrollPageTo(target: Vec2) {
+    const current = pageScroll();
+    const left =
+      clamp(target.x, 0, Math.max(0, this.pageSize.width - this.outputWidth)) - current.x;
+    const top =
+      clamp(target.y, 0, Math.max(0, this.pageSize.height - this.outputHeight)) - current.y;
+    if (!left && !top) return;
+    window.scrollBy({ left, top, behavior: 'instant' });
+    invalidatePageScroll();
+  }
+
   private setVirtualScroll(offset: Vec2) {
     if (!this.overlay) return;
     this.virtualScroll = v(
@@ -479,12 +505,8 @@ export class RenderCamera {
     const body = document.body;
     if (this.virtualScroll.x || this.virtualScroll.y) {
       if (body.dataset.jrVirtualCamera === undefined) body.dataset.jrVirtualCamera = '';
-      body.style.setProperty('--joy-ride-scene-x', `${-this.virtualScroll.x}px`);
-      body.style.setProperty('--joy-ride-scene-y', `${-this.virtualScroll.y}px`);
     } else {
       if (body.dataset.jrVirtualCamera !== undefined) delete body.dataset.jrVirtualCamera;
-      body.style.removeProperty('--joy-ride-scene-x');
-      body.style.removeProperty('--joy-ride-scene-y');
     }
   }
 
@@ -492,11 +514,24 @@ export class RenderCamera {
     const current = v(pageScroll().x, pageScroll().y);
     if (!fromCar) {
       const manualDelta = minus(current, this.observedScroll);
+      if (magnitude(manualDelta) > 0.5 && (this.virtualScroll.x || this.virtualScroll.y)) {
+        // A presentation transform can temporarily reduce native overflow. The browser
+        // clamps an old scroll position; preserve the scene position instead of treating
+        // that forced clamp as user scrolling. Wheel/touch intent still interrupts follow.
+        const maxX = Math.max(0, document.documentElement.scrollWidth - this.outputWidth);
+        const maxY = Math.max(0, document.documentElement.scrollHeight - this.outputHeight);
+        const clamped = v(
+          this.observedScroll.x > maxX && Math.abs(current.x - maxX) < 1 ? manualDelta.x : 0,
+          this.observedScroll.y > maxY && Math.abs(current.y - maxY) < 1 ? manualDelta.y : 0,
+        );
+        this.setVirtualScroll(minus(this.virtualScroll, clamped));
+        manualDelta.x -= clamped.x;
+        manualDelta.y -= clamped.y;
+      }
       if (magnitude(manualDelta) > 0.5) this.followInterrupted = true;
     }
     this.observedScroll = current;
-    if (this.activeCameraRegion || this.regionScale !== 1)
-      this.pageScene?.apply(this.regionScale, this.sceneScroll());
+    this.presentPage();
     // The spawn scroll position remains fixed. Extra camera travel shifts
     // the page scene when the browser reaches its scroll limit.
     const scene = plus(current, this.virtualScroll);
@@ -575,8 +610,7 @@ export class RenderCamera {
         const remaining = minus(delta, reclaim);
         const before = pageScroll();
         if (remaining.x || remaining.y) {
-          window.scrollBy({ left: remaining.x, top: remaining.y, behavior: 'instant' });
-          invalidatePageScroll();
+          this.scrollPageTo(plus(before, remaining));
         }
         const actual = minus(pageScroll(), before);
         this.setVirtualScroll(plus(this.virtualScroll, minus(remaining, actual)));
@@ -587,12 +621,7 @@ export class RenderCamera {
   }
 
   private moveSceneTo(target: Vec2) {
-    window.scrollBy({
-      left: target.x - pageScroll().x,
-      top: target.y - pageScroll().y,
-      behavior: 'instant',
-    });
-    invalidatePageScroll();
+    this.scrollPageTo(target);
     this.setVirtualScroll(v(target.x - pageScroll().x, target.y - pageScroll().y));
     this.syncScroll(true);
   }
@@ -615,7 +644,7 @@ export class RenderCamera {
     const oldScale = this.regionScale;
     const anchor = times(minus(point, this.sceneScroll()), oldScale);
     this.activeCameraRegion = region;
-    if (leaving) this.pageScene.clear();
+
     if (Math.abs(scale - this.regionScale) > 0.0001) {
       this.regionScale = scale;
       this.resize();
@@ -635,8 +664,7 @@ export class RenderCamera {
     }
     if (!region?.fixed && !leaving && !entering && Math.abs(scale - oldScale) > 0.0001)
       this.moveSceneTo(minus(point, times(anchor, 1 / scale)));
-    if (region || scale !== 1) this.pageScene.apply(this.regionScale, this.sceneScroll());
-    else this.pageScene.clear();
+    this.presentPage();
   }
 
   cameraStep(sim: Simulation, time: number) {

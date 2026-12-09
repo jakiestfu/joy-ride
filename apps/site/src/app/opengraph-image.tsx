@@ -25,12 +25,12 @@ const Image = async () => {
       <img
         alt=""
         src={`data:image/png;base64,${scene.toString('base64')}`}
-        width={1640}
-        height={586}
-        style={{ position: 'absolute', left: -13, top: 51 }}
+        width={896}
+        height={320}
+        style={{ position: 'absolute', left: 0, top: 160 }}
       />
       <svg
-        style={{ position: 'absolute', left: 665, top: 134 }}
+        style={{ position: 'absolute', left: 600, top: 134 }}
         width="470"
         height="302"
         viewBox={joyRideLogo.viewBox}

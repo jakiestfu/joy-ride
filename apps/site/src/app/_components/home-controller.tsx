@@ -223,7 +223,6 @@ export const HomePage = () => {
           onTheme={toggleTheme}
           driveEnabled={driveEnabled}
           muted={settings.masterVolume <= 0}
-          showHint={showHint}
           emitter={emitter}
           onEmitterChange={(liquid) => {
             setEmitter(liquid);

@@ -382,9 +382,8 @@ test('browser session regressions', async () => {
       );
       const activeStyle = browserStyles()[0];
       assert(
-        activeStyle.textContent.includes('data-jr-virtual-camera') &&
-          activeStyle.textContent.includes('--joy-ride-scene-x'),
-        'the browser owns virtual-camera presentation rules',
+        !activeStyle.textContent.includes('--joy-ride-scene-x'),
+        'camera travel must not invalidate the page through inherited CSS variables',
       );
       assert(
         activeStyle.textContent.includes('data-jr-trigger-reveal') &&

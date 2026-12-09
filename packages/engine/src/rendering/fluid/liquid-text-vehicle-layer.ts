@@ -49,6 +49,7 @@ export class LiquidTextVehicleLayer {
     if (tile) return tile;
     const canvas = document.createElement('canvas');
     canvas.dataset.jrLiquidTextVehicle = '';
+    canvas.dataset.jrOverlay = '';
     const context = canvas.getContext('2d');
     if (!context) throw new Error('Joy Ride requires a 2D canvas context.');
     canvas.setAttribute('aria-hidden', 'true');

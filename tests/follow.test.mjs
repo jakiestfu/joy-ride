@@ -17,6 +17,7 @@ test('follow regressions', async () => {
     vi.stubGlobal('document', {
       documentElement: { scrollWidth: 1200, scrollHeight: 800 },
       body: {
+        children: [],
         dataset: {},
         style: {
           setProperty: (name, value) => properties.set(name, value),
@@ -70,9 +71,8 @@ test('follow regressions', async () => {
       'car did not stay inside the vertical safe area',
     );
     check(
-      'jrVirtualCamera' in document.body.dataset &&
-        properties.get('--joy-ride-scene-y') === '-24px',
-      'page scene did not move with the virtual camera',
+      'jrVirtualCamera' in document.body.dataset && properties.size === 0,
+      'virtual follow must not write inherited body style variables',
     );
     sim.body.position = { x: 20, y: -8 };
     check(follow(), 'horizontal camera follow stopped');

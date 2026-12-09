@@ -51,6 +51,8 @@ test('surface camera regressions', async () => {
       },
     );
     const root = {
+      animate: () => ({ pause() {}, cancel() {}, effect: { setKeyframes() {} } }),
+      getBoundingClientRect: () => ({}),
       style: { translate: '', scale: '', transformOrigin: '' },
       offsetLeft: 0,
       offsetTop: 0,
@@ -110,6 +112,7 @@ test('surface camera regressions', async () => {
       documentElement: { scrollWidth: 1280, scrollHeight: 4000 },
       querySelectorAll: () => [element],
     });
+    vi.stubGlobal('getComputedStyle', () => ({ translate: 'none' }));
     const pageScene = new PageScene();
     renderer = Object.assign(Object.create(RenderCamera.prototype), {
       overlay: true,
@@ -296,6 +299,7 @@ test('surface camera regressions', async () => {
     checkpointCamera.slowMoZoom = 1.2;
     checkpointCamera.cameraStep(moving, 1900);
     const saved = checkpointCamera.captureState();
+    const observedBefore = { ...saved.observedScroll };
     const projectedBefore = checkpointCamera.viewportFromDocument({ x: 500, y: 700 });
     const sceneBefore = checkpointCamera.sceneScroll();
     window.scrollX = 200;
@@ -312,7 +316,7 @@ test('surface camera regressions', async () => {
     );
     assert.deepEqual(
       saved.observedScroll,
-      sceneBefore,
+      observedBefore,
       'later scrolling cannot mutate a checkpoint',
     );
     checkpointCamera.dispose();

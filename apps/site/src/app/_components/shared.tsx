@@ -8,7 +8,6 @@ export type HomeContentProps = {
   onTheme: () => void;
   driveEnabled: boolean;
   muted: boolean;
-  showHint: boolean;
   onDriveHere: (surface: HTMLElement) => void;
   onEmbed: () => void;
   onMute: () => void;

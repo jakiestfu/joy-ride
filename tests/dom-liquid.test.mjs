@@ -107,3 +107,66 @@ test('unchanged liquid styles are read once and authored color edits invalidate 
     vi.unstubAllGlobals();
   }
 });
+
+test('camera measurement noise preserves live liquid fields while authored changes reseed', async () => {
+  const { stepElementLiquids } =
+    await import('../packages/engine/src/physics/dom-collisions/liquid/liquid-step.ts');
+  const { LiquidAuthoring } =
+    await import('../packages/engine/src/rendering/fluid/liquid-authoring.ts');
+  const { elementRadii } =
+    await import('../packages/engine/src/physics/dom-collisions/contact/element-shape.ts');
+  vi.stubGlobal('window', { devicePixelRatio: 2 });
+  try {
+    const fields = new Map();
+    let reseeds = 0;
+    const liquids = {
+      seedShape(id) {
+        reseeds++;
+        fields.set(id, { id });
+        return true;
+      },
+      fieldForSeed: (id) => fields.get(id),
+      removeSeed: (id) => fields.delete(id),
+    };
+    const authoring = new LiquidAuthoring(liquids, { particleScale: () => 28 }, true);
+    const renderer = {
+      syncElementLiquids(seeds) {
+        authoring.syncElementLiquids(seeds);
+        return new Map(); // Test source descriptors without installing a DOM backing.
+      },
+    };
+    const zone = {
+      element: {},
+      source: { color: 'rgb(225 49 57)', opacity: 1, distanceM: 30 },
+      liquidSource: null,
+    };
+    const state = { liquidElements: [zone], liquidBackings: new Map() };
+    const measure = (noise = 0, x = 10, radius = '12px') => {
+      zone.rect = { x: x + noise, y: 20 - noise, width: 100 + noise, height: 60 - noise };
+      zone.geometry = {
+        shape: elementRadii(100, 60, [radius, radius, radius, radius]),
+        box: {
+          center: { x: x + 50 + noise, y: 50 - noise },
+          halfX: { x: 50 + noise, y: 0 },
+          halfY: { x: 0, y: 30 - noise },
+        },
+      };
+      stepElementLiquids(state, renderer, [], 1 / 120);
+    };
+    measure();
+    for (let frame = 0; frame < 100; frame++) measure(Math.sin(frame) * 0.012);
+    assert.equal(reseeds, 1, 'subpixel camera noise must not erase mixed pigment or deformation');
+    measure(0, 12);
+    assert.equal(reseeds, 2, 'real element movement still updates its liquid');
+    measure(0, 12, '24px');
+    assert.equal(reseeds, 3, 'rounded outline edits still update the footprint');
+    zone.source = { ...zone.source, color: 'rgb(47 113 255)' };
+    measure(0, 12, '24px');
+    assert.equal(reseeds, 4, 'authored pigment edits still apply');
+    window.devicePixelRatio = 1;
+    measure(0, 12, '24px');
+    assert.equal(reseeds, 5, 'density changes still rebuild sharp edges');
+  } finally {
+    vi.unstubAllGlobals();
+  }
+});

@@ -27,13 +27,36 @@ const seedCache = new WeakMap<
   DomLiquidZone,
   {
     geometry: ElementBox;
+    measuredGeometry: ElementBox;
     source: TirePaintSource | null;
     liquidSource: ElementLiquidSource | null;
     dpr: number;
     bounds: Rect;
+    shapeAttributes: string;
     seed: LiquidElementSeed;
   }
 >();
+
+// Camera transforms round viewport rectangles to float precision. Those differences
+// must not reset live pigment/deformation by rasterizing an unchanged source again.
+// Firefox lays out transformed coordinates in 1/60 px units. Stay below a
+// visible pixel while allowing that quantization when undoing the camera offset.
+const sameNumber = (a: number, b: number) => Math.abs(a - b) < 1 / 32;
+const samePoint = (a: Vec2, b: Vec2) => sameNumber(a.x, b.x) && sameNumber(a.y, b.y);
+const sameBounds = (a: Rect, b: Rect) =>
+  samePoint(a, b) && sameNumber(a.width, b.width) && sameNumber(a.height, b.height);
+function sameGeometry(a: ElementBox, b: ElementBox) {
+  if (a === b) return true;
+  return (
+    a.visibleSignature === b.visibleSignature &&
+    sameNumber(a.shape.width, b.shape.width) &&
+    sameNumber(a.shape.height, b.shape.height) &&
+    a.shape.corners.every((corner, index) => samePoint(corner, b.shape.corners[index])) &&
+    samePoint(a.box.center, b.box.center) &&
+    samePoint(a.box.halfX, b.box.halfX) &&
+    samePoint(a.box.halfY, b.box.halfY)
+  );
+}
 
 function seedFor(zone: DomLiquidZone): LiquidElementSeed | null {
   const source = zone.liquidSource;
@@ -42,38 +65,22 @@ function seedFor(zone: DomLiquidZone): LiquidElementSeed | null {
   const cached = seedCache.get(zone);
   const bounds = zone.rect;
   const dpr = window.devicePixelRatio;
-  if (
-    cached?.geometry === geometry &&
-    cached.source === zone.source &&
-    cached.liquidSource === source &&
-    cached.dpr === dpr &&
-    cached.bounds.x === bounds.x &&
-    cached.bounds.y === bounds.y &&
-    cached.bounds.width === bounds.width &&
-    cached.bounds.height === bounds.height
-  )
-    return cached.seed;
-  const paintColor = zone.source?.color
-    .match(/[\d.]+/g)
-    ?.slice(0, 3)
-    .map(Number);
-  const kind = source?.kind ?? 'paint';
-  const color =
-    source?.color ??
-    (paintColor?.length === 3
-      ? (paintColor as [number, number, number])
-      : liquidConfig.paint.color);
-  const profile = {
-    opacity: source ? liquidConfig[kind].alpha * source.opacity : (zone.source?.opacity ?? 1),
-    deformation: source?.deformation ?? liquidConfig.paint.deformation,
-    distanceM: source?.distanceM ?? zone.source?.distanceM ?? 30,
-  };
-  let contentBounds = bounds;
+  const shapeAttributes =
+    cached?.measuredGeometry === geometry
+      ? cached.shapeAttributes
+      : typeof SVGGeometryElement !== 'undefined' && zone.element instanceof SVGGeometryElement
+        ? JSON.stringify(
+            ['d', 'points', 'x', 'y', 'width', 'height', 'cx', 'cy', 'r', 'rx', 'ry'].map((name) =>
+              zone.element.getAttribute(name),
+            ),
+          )
+        : '';
+  let contentBounds = cached?.measuredGeometry === geometry ? cached.seed.contentBounds! : bounds;
   const svg =
     typeof SVGGeometryElement !== 'undefined' && zone.element instanceof SVGGeometryElement
       ? zone.element.ownerSVGElement
       : null;
-  if (svg) {
+  if (svg && cached?.measuredGeometry !== geometry) {
     // The backing promotes the whole SVG. Use the fill's projection to preserve
     // document coordinates during scrolling and virtual-camera zoom.
     const rect = svg.getBoundingClientRect();
@@ -93,6 +100,34 @@ function seedFor(zone: DomLiquidZone): LiquidElementSeed | null {
       };
     }
   }
+  if (
+    cached &&
+    sameGeometry(cached.geometry, geometry) &&
+    cached.source === zone.source &&
+    cached.liquidSource === source &&
+    cached.dpr === dpr &&
+    cached.shapeAttributes === shapeAttributes &&
+    sameBounds(cached.bounds, bounds) &&
+    sameBounds(cached.seed.contentBounds!, contentBounds)
+  ) {
+    cached.measuredGeometry = geometry;
+    return cached.seed;
+  }
+  const paintColor = zone.source?.color
+    .match(/[\d.]+/g)
+    ?.slice(0, 3)
+    .map(Number);
+  const kind = source?.kind ?? 'paint';
+  const color =
+    source?.color ??
+    (paintColor?.length === 3
+      ? (paintColor as [number, number, number])
+      : liquidConfig.paint.color);
+  const profile = {
+    opacity: source ? liquidConfig[kind].alpha * source.opacity : (zone.source?.opacity ?? 1),
+    deformation: source?.deformation ?? liquidConfig.paint.deformation,
+    distanceM: source?.distanceM ?? zone.source?.distanceM ?? 30,
+  };
   const seed: LiquidElementSeed = {
     key: zone.element,
     kind,
@@ -108,16 +143,21 @@ function seedFor(zone: DomLiquidZone): LiquidElementSeed | null {
       color,
       profile,
       dpr,
-      typeof SVGGeometryElement !== 'undefined' && zone.element instanceof SVGGeometryElement
-        ? ['d', 'points', 'x', 'y', 'width', 'height', 'cx', 'cy', 'r', 'rx', 'ry'].map((name) =>
-            zone.element.getAttribute(name),
-          )
-        : null,
+      shapeAttributes,
     ]),
     contains: (point) => elementContains(geometry, point),
     rasterize: geometry.rasterize,
   };
-  seedCache.set(zone, { geometry, source: zone.source, liquidSource: source, dpr, bounds, seed });
+  seedCache.set(zone, {
+    geometry,
+    measuredGeometry: geometry,
+    source: zone.source,
+    liquidSource: source,
+    dpr,
+    bounds,
+    shapeAttributes,
+    seed,
+  });
   recordDriveCount('liquid seed descriptors');
   return seed;
 }

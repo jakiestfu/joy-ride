@@ -5,6 +5,7 @@ import { resolve, join } from 'node:path';
 import { browserFixtureOrigin, startBrowserFixtures } from './browser-fixtures.ts';
 import { chromium, firefox, webkit } from 'playwright';
 import type { Browser, BrowserType, LaunchOptions } from 'playwright';
+import { auditVirtualCamera } from './virtual-camera-audit.ts';
 import { auditFocusedDriving } from './focus-audit.ts';
 import { auditVehicleImageReadiness } from './vehicle-image-audit.ts';
 import { auditSvgVehicleOcclusion } from './svg-occlusion-audit.ts';
@@ -28,6 +29,7 @@ interface BrowserReport {
   shadow?: ShadowReport;
   article?: ArticleReport;
   focus?: Awaited<ReturnType<typeof auditFocusedDriving>>;
+  virtualCamera?: Awaited<ReturnType<typeof auditVirtualCamera>>;
   vehicleImages?: Awaited<ReturnType<typeof auditVehicleImageReadiness>>;
   svgOcclusion?: Awaited<ReturnType<typeof auditSvgVehicleOcclusion>>;
   softwareGpu?: boolean;
@@ -96,6 +98,11 @@ try {
           `(${shadow.soft.leftTransitionPx}/${shadow.soft.rightTransitionPx}px)`,
       );
 
+      entry.virtualCamera = await auditVirtualCamera(
+        browser,
+        browserFixtureOrigin,
+        join(output, `${name}-camera`),
+      );
       entry.focus = await auditFocusedDriving(
         browser,
         browserFixtureOrigin,
