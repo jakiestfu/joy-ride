@@ -85,7 +85,8 @@ const sceneCapture = {
     if (!world) throw new Error('Scene is not ready');
     const vehicle = world.primaryVehicle;
     const renderer = world.renderer as Renderer;
-    const output = captureCanvas(readme);
+    const center = readme ? renderer.screen(vehicle.sim.body.position) : undefined;
+    const output = captureCanvas(readme, center);
     const pixels = output.getContext('2d')!.getImageData(0, 0, output.width, output.height).data;
     let transparent = 0,
       visible = 0,
@@ -114,10 +115,11 @@ const sceneCapture = {
   dispose: () => session.dispose(),
 };
 
-function captureCanvas(readme: boolean): HTMLCanvasElement {
+function captureCanvas(readme: boolean, center?: { x: number; y: number }): HTMLCanvasElement {
   if (!world) throw new Error('Scene is not ready');
   if (!readme) return canvas;
-  // Keep the README still and animation on the same transparent crop.
+  // Keep a fixed stage for the entrance animation. The fallback still centers
+  // the car at its captured position instead of leaving it midway off to one side.
   const scale = canvas.width / innerWidth;
   const output = document.createElement('canvas');
   output.width = Math.round(560 * scale);
@@ -125,8 +127,8 @@ function captureCanvas(readme: boolean): HTMLCanvasElement {
   const context = output.getContext('2d')!;
   context.drawImage(
     canvas,
-    250 * scale,
-    370 * scale,
+    Math.round((center ? center.x - 280 : 250) * scale),
+    Math.round((center ? center.y - 100 : 370) * scale),
     output.width,
     output.height,
     0,
