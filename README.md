@@ -34,40 +34,32 @@ Joy Ride combines a fixed-step vehicle simulation, Canvas 2D rendering, and WebG
 
 </div>
 
-<table>
-  <thead>
-    <tr>
-      <th>Features</th>
-      <th>Simulations</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <td valign="top">
-        <ul>
-          <li>HTML attributes, JavaScript, and React APIs</li>
-          <li>Webpage and canvas worlds</li>
-          <li>Breakable, burnable, movable, and crushable objects</li>
-          <li>Weapons and custom liquids</li>
-          <li>AI vehicles, routes, and tours</li>
-          <li>Pickups, objectives, and events</li>
-          <li>Configurable vehicles, HUD, and controls</li>
-        </ul>
-      </td>
-      <td valign="top">
-        <ul>
-          <li>Tire grip, drifting, burnouts, and boosting</li>
-          <li>Rigid-body collisions and vehicle damage</li>
-          <li>Fluid smoke and fire</li>
-          <li>Liquid deformation and paint mixing</li>
-          <li>Wet tires, skid marks, and splatter</li>
-          <li>Wind-blown paper, leaves, and dust</li>
-          <li>Synthesized engine and horn audio</li>
-        </ul>
-      </td>
-    </tr>
-  </tbody>
-</table>
+## Features
+
+- Drifting, donuts, burnouts, and boosting
+- Skid marks, colored tire tracks, and directional splatter
+- Fluid smoke, fire, and explosions
+- Synthesized engine sounds, gear changes, exhaust pops, and horns
+- Configurable vehicles, handling, sounds, and weapon loadouts
+- Machine guns, rockets, flamethrowers, oil slicks, and ghost mode
+- Custom liquids and paintable elements with color mixing
+- Breakable, burnable, movable, and crushable text, images, and elements
+- Pickups, objectives, scoring, and parking challenges
+- Drive-over buttons, switches, and timed triggers
+- Headlights, brake lights, underglow, and automatic light/dark adaptation
+- Slow motion with synchronized sound
+- Custom HUD readouts and keyboard/touch controls
+
+## Simulations
+
+- Tire grip, slip, heat, and weight transfer
+- Collision impulses, friction, and vehicle body deformation
+- GPU fluid dynamics for smoke and flames, including vehicle wakes
+- Tire-driven liquid deformation, pigment mixing, and paint transfer
+- Fire ignition, spread, fuel consumption, and burning objects
+- Engine and drivetrain dynamics: RPM, clutch engagement, gear shifts, and turbo response
+- Projectile motion and sparks that bounce off surfaces
+- Wind and vehicle wakes that lift, curl, tumble, and settle paper and leaves
 
 ## Add it to a page
 
