@@ -1,3 +1,4 @@
+import type { FocusAudit } from '../tests/browser/fixtures/focus';
 import type { SceneCapture } from '../tests/browser/fixtures/scene-capture';
 import type { PickupReview } from '../tests/browser/fixtures/pickup-shimmer';
 import type { ObjectiveReview } from '../tests/browser/fixtures/objectives';
@@ -17,6 +18,7 @@ declare global {
     __driveGpu?: Record<string, { count: number; ms: number; max: number; samples: number[] }>;
     __driveGpuSupported?: boolean;
     __breakableCollisions?: DomCollisions;
+    focusAudit: FocusAudit;
     ride: RideController;
     sceneCapture: SceneCapture;
     pickupReview: PickupReview;

@@ -1,6 +1,11 @@
 import assert from 'node:assert/strict';
-import type { Browser, Locator } from 'playwright';
+import type { Browser, Locator, Page } from 'playwright';
 import { auditHintShimmer } from './hint-shimmer-audit.ts';
+import {
+  createAuditPage,
+  expectBrowser as expect,
+  saveAuditFailure,
+} from './browser-audit-page.ts';
 
 const capturesArrow = (target: Locator) =>
   target.evaluate((element) => {
@@ -23,24 +28,56 @@ const capturesArrow = (target: Locator) =>
     return event.defaultPrevented;
   });
 
+async function waitForParkedVehicle(page: Page) {
+  await expect
+    .poll(
+      () =>
+        page.evaluate(() => {
+          const audit = window.focusAudit;
+          const anchor = audit?.ride.getCarAnchor();
+          return (
+            !!audit?.ready &&
+            !!anchor &&
+            anchor.width > 0 &&
+            anchor.height > 0 &&
+            audit.ride.player?.state.speedMps === 0
+          );
+        }),
+      { message: 'vehicle is decoded, painted, and parked before testing focus' },
+    )
+    .toBe(true);
+}
+
+async function clickVehicle(page: Page) {
+  await waitForParkedVehicle(page);
+  const point = await page.evaluate(() => {
+    const anchor = window.focusAudit.ride.getCarAnchor()!;
+    return { x: anchor.x + anchor.width / 2 - scrollX, y: anchor.y + anchor.height / 2 - scrollY };
+  });
+  await page.mouse.click(point.x, point.y);
+}
+
 /** Exercise native focus handoff through the public embed, rather than a simulated session. */
-export async function auditFocusedDriving(browser: Browser, origin: string) {
+export async function auditFocusedDriving(browser: Browser, origin: string, artifacts?: string) {
   const variants = ['', 'boolean', 'muted', 'nohint', 'autofocus', 'global'] as const;
   for (const variant of variants) {
-    const page = await browser.newPage({
-      viewport: { width: 1100, height: 800 },
-      reducedMotion: 'reduce',
-    });
+    const page = await createAuditPage(
+      browser,
+      {
+        viewport: { width: 1100, height: 800 },
+        reducedMotion: 'reduce',
+      },
+      artifacts,
+    );
     const errors: string[] = [];
     page.on('pageerror', (error) => errors.push(error.message));
     let stage = 'mount';
     try {
       await page.goto(`${origin}/fixtures/focus.html?${variant}`);
-      await page.waitForFunction('window.focusAudit?.ride.player');
+      await waitForParkedVehicle(page);
       const canvas = page.locator('canvas[data-jr-overlay]');
       const native = page.getByRole('button', { name: 'Native action', exact: true });
-      if (variant === 'autofocus')
-        assert.equal(await canvas.evaluate((element) => element.matches(':focus')), true);
+      if (variant === 'autofocus') await expect(canvas).toBeFocused();
       assert.equal(
         await page.evaluate('window.focusAudit.audioStarts'),
         0,
@@ -62,7 +99,7 @@ export async function auditFocusedDriving(browser: Browser, origin: string) {
         assert.equal(await page.locator('.jr-vehicle-hint').count(), 0, 'true has no focus hint');
       await native.focus();
       await page.keyboard.press('Space');
-      assert.equal(await page.evaluate('window.focusAudit.nativeClicks'), 1);
+      await expect.poll(() => page.evaluate('window.focusAudit.nativeClicks')).toBe(1);
       assert.equal(await capturesArrow(page.locator('#menu button')), false);
       await page.getByRole('textbox', { name: 'Page input' }).fill('Native input still works');
       stage = 'focus handoff';
@@ -70,15 +107,8 @@ export async function auditFocusedDriving(browser: Browser, origin: string) {
       await page.locator('#artwork [data-jr-text-run]').waitFor({ state: 'attached' });
       const artwork = await page.locator('#artwork').innerHTML();
       if (variant === '') {
-        const anchor = await page.evaluate<{ x: number; y: number; width: number; height: number }>(
-          'window.focusAudit.ride.getCarAnchor()',
-        );
-        await page.mouse.click(anchor.x + anchor.width / 2, anchor.y + anchor.height / 2);
-        assert.equal(
-          await canvas.evaluate((element) => element.matches(':focus')),
-          true,
-          'clicking the painted vehicle focuses driving',
-        );
+        await clickVehicle(page);
+        await expect(canvas, 'clicking the painted vehicle focuses driving').toBeFocused();
         assert.equal(
           await page.locator('[data-jr-popover-host]').count(),
           0,
@@ -109,11 +139,7 @@ export async function auditFocusedDriving(browser: Browser, origin: string) {
       await page.waitForFunction('window.focusAudit.ride.player.state.speedMps > 1');
       assert.equal(await page.evaluate('window.focusAudit.audioStarts > 0'), variant !== 'muted');
       await page.keyboard.press('Tab');
-      assert.equal(
-        await canvas.evaluate((element) => element.matches(':focus')),
-        false,
-        'Tab is not trapped',
-      );
+      await expect(canvas, 'Tab is not trapped').not.toBeFocused();
       stage = 'coasting after blur';
       const speed = await page.evaluate<number>('window.focusAudit.ride.player.state.speedMps');
       await page.waitForFunction(
@@ -128,22 +154,15 @@ export async function auditFocusedDriving(browser: Browser, origin: string) {
       );
       await canvas.focus();
       await page.keyboard.press('Shift+Tab');
-      assert.equal(
-        await canvas.evaluate((element) => element.matches(':focus')),
-        false,
-        'reverse tab is not trapped',
-      );
+      await expect(canvas, 'reverse tab is not trapped').not.toBeFocused();
       await page.keyboard.press('Tab');
-      assert.equal(
-        await canvas.evaluate((element) => element.matches(':focus')),
-        true,
-        'Tab returns to driving',
-      );
+      await expect(canvas, 'Tab returns to driving').toBeFocused();
       await native.focus();
       if (variant !== 'boolean')
         await page.getByText('Focus the vehicle to drive', { exact: true }).waitFor();
       assert.deepEqual(errors, []);
     } catch (error) {
+      await saveAuditFailure(page, artifacts, `focus-${variant || 'hint'}`);
       throw new Error(
         `${variant || 'hint'} (${stage}): ${String(error)}; page errors: ${errors.join('; ')}`,
         { cause: error },
@@ -154,10 +173,14 @@ export async function auditFocusedDriving(browser: Browser, origin: string) {
   }
 
   for (const lightDom of [false, true]) {
-    const page = await browser.newPage({
-      viewport: { width: 1100, height: 800 },
-      reducedMotion: 'reduce',
-    });
+    const page = await createAuditPage(
+      browser,
+      {
+        viewport: { width: 1100, height: 800 },
+        reducedMotion: 'reduce',
+      },
+      artifacts,
+    );
     try {
       await page.goto(`${origin}/fixtures/focus.html?controls${lightDom ? '&lightdom' : ''}`);
       await page.waitForFunction('window.focusAudit?.ready');
@@ -189,11 +212,7 @@ export async function auditFocusedDriving(browser: Browser, origin: string) {
         'Space activates the toolbar button normally',
       );
       await page.keyboard.press('Tab');
-      assert.equal(
-        await info.evaluate((element) => element.matches(':focus')),
-        true,
-        'Tab navigates within the toolbar',
-      );
+      await expect(info, 'Tab navigates within the toolbar').toBeFocused();
       assert.equal(
         await capturesArrow(info),
         true,
@@ -214,10 +233,7 @@ export async function auditFocusedDriving(browser: Browser, origin: string) {
         true,
         'closing help resumes driving without clicking the car',
       );
-      const anchor = await page.evaluate<{ x: number; y: number; width: number; height: number }>(
-        'window.focusAudit.ride.getCarAnchor()',
-      );
-      await page.mouse.click(anchor.x + anchor.width / 2, anchor.y + anchor.height / 2);
+      await clickVehicle(page);
       await page.getByRole('dialog').waitFor();
       await page.keyboard.press('Escape');
       await page.getByRole('dialog').waitFor({ state: 'detached' });
@@ -235,17 +251,9 @@ export async function auditFocusedDriving(browser: Browser, origin: string) {
             ?.shadowRoot?.querySelector<HTMLElement>('[data-jr-toolbar]')?.inert,
       );
       await volume.focus();
-      assert.equal(
-        await volume.evaluate((element) => element.matches(':focus')),
-        true,
-        'toolbar is keyboard reachable after refocusing',
-      );
+      await expect(volume, 'toolbar is keyboard reachable after refocusing').toBeFocused();
       await page.keyboard.press('Shift+Tab');
-      assert.equal(
-        await canvas.evaluate((element) => element.matches(':focus')),
-        true,
-        'reverse Tab returns from controls to the vehicle',
-      );
+      await expect(canvas, 'reverse Tab returns from controls to the vehicle').toBeFocused();
       await page.keyboard.press('Shift+Tab');
       assert.equal(
         await capturesArrow(canvas),
@@ -253,6 +261,7 @@ export async function auditFocusedDriving(browser: Browser, origin: string) {
         'Tab back to the host page releases driving',
       );
     } catch (error) {
+      await saveAuditFailure(page, artifacts, `controls-${lightDom ? 'light' : 'shadow'}`);
       throw new Error(
         `Experience focus (${lightDom ? 'light DOM' : 'shadow DOM'}): ${String(error)}`,
         { cause: error },
@@ -263,10 +272,14 @@ export async function auditFocusedDriving(browser: Browser, origin: string) {
   }
 
   for (const variant of ['', 'global']) {
-    const page = await browser.newPage({
-      viewport: { width: 1100, height: 800 },
-      reducedMotion: 'reduce',
-    });
+    const page = await createAuditPage(
+      browser,
+      {
+        viewport: { width: 1100, height: 800 },
+        reducedMotion: 'reduce',
+      },
+      artifacts,
+    );
     try {
       await page.goto(`${origin}/fixtures/focus.html?${variant}`);
       await page.waitForFunction('window.focusAudit?.ready');
@@ -332,11 +345,14 @@ export async function auditFocusedDriving(browser: Browser, origin: string) {
         4,
         'disposal does not duplicate the stop',
       );
+    } catch (error) {
+      await saveAuditFailure(page, artifacts, `engagement-${variant || 'focused'}`);
+      throw error;
     } finally {
       await page.close();
     }
   }
-  const disposal = await browser.newPage({ reducedMotion: 'reduce' });
+  const disposal = await createAuditPage(browser, { reducedMotion: 'reduce' }, artifacts);
   try {
     await disposal.goto(`${origin}/fixtures/focus.html?global`);
     await disposal.waitForFunction('window.focusAudit?.ready');
@@ -348,14 +364,21 @@ export async function auditFocusedDriving(browser: Browser, origin: string) {
       'dispose',
       'API listeners receive the terminal event during teardown',
     );
+  } catch (error) {
+    await saveAuditFailure(disposal, artifacts, 'disposal');
+    throw error;
   } finally {
     await disposal.close();
   }
 
-  const page = await browser.newPage({
-    viewport: { width: 1100, height: 800 },
-    reducedMotion: 'no-preference',
-  });
+  const page = await createAuditPage(
+    browser,
+    {
+      viewport: { width: 1100, height: 800 },
+      reducedMotion: 'no-preference',
+    },
+    artifacts,
+  );
   try {
     await page.goto(`${origin}/fixtures/focus.html`);
     await page.waitForFunction('window.focusAudit?.ride.player?.state.speedMps > 0.2');
@@ -376,20 +399,19 @@ export async function auditFocusedDriving(browser: Browser, origin: string) {
 
     await page.goto(`${origin}/fixtures/focus.html?autofocus&delayed`);
     await page.waitForFunction('window.focusAudit?.ride.player');
+    await page.clock.install();
     await page.keyboard.down('ArrowUp');
-    await page.waitForFunction('window.focusAudit.ride.player.state.speedMps > 1', null, {
-      timeout: 1200,
-    });
+    await page.waitForFunction('window.focusAudit.ride.player.state.speedMps > 1');
     await page.keyboard.up('ArrowUp');
     await page.getByRole('button', { name: 'Native action', exact: true }).focus();
-    await page.waitForTimeout(1700);
-    assert.equal(
-      await page
-        .locator('canvas[data-jr-play-area]')
-        .evaluate((element) => element.matches(':focus')),
-      false,
+    await page.clock.fastForward(1700);
+    await expect(
+      page.locator('canvas[data-jr-play-area]'),
       'delayed entrance never reclaims focus',
-    );
+    ).not.toBeFocused();
+  } catch (error) {
+    await saveAuditFailure(page, artifacts, 'arrival');
+    throw error;
   } finally {
     await page.close();
   }

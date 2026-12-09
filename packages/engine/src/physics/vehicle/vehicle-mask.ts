@@ -313,8 +313,10 @@ export class VehicleMasks {
     this.pending.add(key);
     const image = new Image();
     image.crossOrigin = 'anonymous';
-    image.onload = () => {
+    image.onload = async () => {
       try {
+        // WebKit can finish loading before its pixels are ready for canvas readback.
+        await image.decode?.();
         const footprint = vehicleImageFootprint(preset, image.naturalWidth, image.naturalHeight);
         const columns = 128;
         const rows = Math.max(
@@ -341,6 +343,8 @@ export class VehicleMasks {
         const solid = new Uint8Array(columns * rows);
         for (let index = 0; index < solid.length; index++)
           solid[index] = pixels[index * 4 + 3] >= 96 ? 1 : 0;
+        // An empty readback must not permanently remove collision and pointer hits.
+        if (!solid.some((pixel) => pixel !== 0)) throw new Error('Empty vehicle alpha mask');
         this.loaded.set(key, {
           columns,
           rows,
@@ -349,8 +353,8 @@ export class VehicleMasks {
           imageHeight: image.naturalHeight,
         });
       } catch {
-        // Cross-origin images without CORS can still render; collision falls
-        // back to the preset geometry when their alpha cannot be read.
+        // Undecodable, empty, or cross-origin alpha can still have visible artwork.
+        // Keep the preset geometry when a usable silhouette cannot be read.
         this.failed.add(key);
       } finally {
         this.pending.delete(key);

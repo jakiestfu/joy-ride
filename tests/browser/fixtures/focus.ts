@@ -66,4 +66,5 @@ const audit = {
     return nativeClicks;
   },
 };
+export type FocusAudit = typeof audit;
 Object.assign(window, { focusAudit: audit });

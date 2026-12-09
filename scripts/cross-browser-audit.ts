@@ -96,8 +96,16 @@ try {
           `(${shadow.soft.leftTransitionPx}/${shadow.soft.rightTransitionPx}px)`,
       );
 
-      entry.focus = await auditFocusedDriving(browser, browserFixtureOrigin);
-      entry.vehicleImages = await auditVehicleImageReadiness(browser, browserFixtureOrigin);
+      entry.focus = await auditFocusedDriving(
+        browser,
+        browserFixtureOrigin,
+        join(output, `${name}-focus`),
+      );
+      entry.vehicleImages = await auditVehicleImageReadiness(
+        browser,
+        browserFixtureOrigin,
+        join(output, `${name}-images`),
+      );
       entry.svgOcclusion = await auditSvgVehicleOcclusion(browser, browserFixtureOrigin);
 
       let article: ArticleReport | undefined;

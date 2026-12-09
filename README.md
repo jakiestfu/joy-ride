@@ -19,7 +19,7 @@ Joy Ride combines a fixed-step vehicle simulation, Canvas 2D rendering, and WebG
 
 ---
 
-[Play the demo](https://jakiestfu.github.io/joy-ride/) · [API guide](packages/ui/src/documentation/api.md) · [Documentation map](docs/README.md)
+[Play](https://jakiestfu.github.io/joy-ride/) · [API guide](packages/ui/src/documentation/api.md) · [Documentation map](docs/README.md)
 
 ---
 
@@ -28,11 +28,46 @@ Joy Ride combines a fixed-step vehicle simulation, Canvas 2D rendering, and WebG
     <source media="(prefers-color-scheme: dark)" type="image/webp" srcset="docs/images/scene-1-dark.webp">
     <source media="(prefers-color-scheme: dark)" srcset="docs/images/scene-1-dark.png">
     <source type="image/webp" srcset="docs/images/scene-1.webp">
-    <img src="docs/images/scene-1.png" alt="A Porsche skidding into Joy Ride, with glowing brake lights, tire smoke, and fresh skid marks. Play the demo." width="1120">
+    <img src="docs/images/scene-1.png" alt="A Porsche skidding into Joy Ride, with glowing brake lights, tire smoke, and fresh skid marks. Play." width="1120">
   </picture>
 </a>
 
 </div>
+
+<table>
+  <thead>
+    <tr>
+      <th>Features</th>
+      <th>Simulations</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td valign="top">
+        <ul>
+          <li>HTML attributes, JavaScript, and React APIs</li>
+          <li>Webpage and canvas worlds</li>
+          <li>Breakable, burnable, movable, and crushable objects</li>
+          <li>Weapons and custom liquids</li>
+          <li>AI vehicles, routes, and tours</li>
+          <li>Pickups, objectives, and events</li>
+          <li>Configurable vehicles, HUD, and controls</li>
+        </ul>
+      </td>
+      <td valign="top">
+        <ul>
+          <li>Tire grip, drifting, burnouts, and boosting</li>
+          <li>Rigid-body collisions and vehicle damage</li>
+          <li>Fluid smoke and fire</li>
+          <li>Liquid deformation and paint mixing</li>
+          <li>Wet tires, skid marks, and splatter</li>
+          <li>Wind-blown paper, leaves, and dust</li>
+          <li>Synthesized engine and horn audio</li>
+        </ul>
+      </td>
+    </tr>
+  </tbody>
+</table>
 
 ## Add it to a page
 
@@ -66,6 +101,8 @@ The script starts automatically. Drive with **WASD** or the arrow keys, and clic
 ## Use JavaScript
 
 ```sh
+pnpm add @joy-ride/game
+yarn add @joy-ride/game
 npm install @joy-ride/game
 ```
 

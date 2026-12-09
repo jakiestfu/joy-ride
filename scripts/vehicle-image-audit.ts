@@ -1,14 +1,27 @@
 import assert from 'node:assert/strict';
 import type { Browser } from 'playwright';
+import {
+  createAuditPage,
+  expectBrowser as expect,
+  saveAuditFailure,
+} from './browser-audit-page.ts';
 
 /** Hold the real sprite request to verify public readiness and every visible vehicle pass. */
-export async function auditVehicleImageReadiness(browser: Browser, origin: string) {
+export async function auditVehicleImageReadiness(
+  browser: Browser,
+  origin: string,
+  artifacts?: string,
+) {
   const cases = ['loaded', 'failed', 'disposed'] as const;
   for (const outcome of cases) {
-    const page = await browser.newPage({
-      viewport: { width: 1100, height: 800 },
-      reducedMotion: 'no-preference',
-    });
+    const page = await createAuditPage(
+      browser,
+      {
+        viewport: { width: 1100, height: 800 },
+        reducedMotion: 'no-preference',
+      },
+      artifacts,
+    );
     let release!: () => void;
     const gate = new Promise<void>((resolve) => {
       release = resolve;
@@ -33,7 +46,7 @@ export async function auditVehicleImageReadiness(browser: Browser, origin: strin
       });
       await page.waitForFunction('window.focusAudit?.ride');
       await requested;
-      await page.waitForTimeout(200);
+      // The request gate, rather than elapsed wall time, keeps the image unavailable.
       assert.equal(
         await page.evaluate('window.focusAudit.ready'),
         false,
@@ -70,6 +83,7 @@ export async function auditVehicleImageReadiness(browser: Browser, origin: strin
         );
       }
     } catch (error) {
+      await saveAuditFailure(page, artifacts, `image-${outcome}`);
       throw new Error(
         `${outcome} vehicle image: ${String(error)}; image requests: ${imageRequests.join(', ')}`,
         { cause: error },
@@ -79,5 +93,81 @@ export async function auditVehicleImageReadiness(browser: Browser, origin: strin
       await page.close();
     }
   }
-  return { cases, noPlaceholder: true, readyWaitsForImage: true };
+  await auditEmptyVehicleMask(browser, origin, artifacts);
+  return { cases, noPlaceholder: true, readyWaitsForImage: true, emptyMaskRemainsClickable: true };
+}
+
+/** Reproduce WebKit's blank alpha readback without relying on GPU/runner timing. */
+async function auditEmptyVehicleMask(browser: Browser, origin: string, artifacts?: string) {
+  for (const reducedMotion of ['reduce', 'no-preference'] as const) {
+    const page = await createAuditPage(
+      browser,
+      {
+        viewport: { width: 1100, height: 800 },
+        reducedMotion,
+      },
+      artifacts,
+    );
+    try {
+      await page.addInitScript(() => {
+        const masks = new WeakSet<CanvasRenderingContext2D>();
+        const draw = CanvasRenderingContext2D.prototype.drawImage;
+        CanvasRenderingContext2D.prototype.drawImage = function (...args: unknown[]) {
+          const image = args[0];
+          if (
+            this.canvas.width === 128 &&
+            image instanceof HTMLImageElement &&
+            image.src.includes('porsche-911-997-top.webp')
+          )
+            masks.add(this);
+          Reflect.apply(draw, this, args);
+        };
+        const read = CanvasRenderingContext2D.prototype.getImageData;
+        CanvasRenderingContext2D.prototype.getImageData = function (
+          ...args: Parameters<typeof read>
+        ) {
+          const pixels = read.apply(this, args);
+          if (masks.has(this)) {
+            pixels.data.fill(0);
+            document.documentElement.dataset.jrAuditEmptyMask = 'true';
+          }
+          return pixels;
+        };
+      });
+      await page.goto(`${origin}/fixtures/focus.html`);
+      await expect(page.locator('html')).toHaveAttribute('data-jr-audit-empty-mask', 'true');
+      await expect
+        .poll(
+          () =>
+            page.evaluate(() => {
+              const audit = window.focusAudit;
+              const anchor = audit?.ride.getCarAnchor();
+              return (
+                !!audit?.ready &&
+                !!anchor &&
+                anchor.width > 0 &&
+                anchor.height > 0 &&
+                audit.ride.player?.state.speedMps === 0
+              );
+            }),
+          { message: 'a blank alpha readback retains a parked, clickable vehicle' },
+        )
+        .toBe(true);
+      await page.getByRole('textbox', { name: 'Page input' }).focus();
+      const point = await page.evaluate(() => {
+        const anchor = window.focusAudit.ride.getCarAnchor()!;
+        return {
+          x: anchor.x + anchor.width / 2 - scrollX,
+          y: anchor.y + anchor.height / 2 - scrollY,
+        };
+      });
+      await page.mouse.click(point.x, point.y);
+      await expect(page.locator('canvas[data-jr-overlay]')).toBeFocused();
+    } catch (error) {
+      await saveAuditFailure(page, artifacts, `empty-mask-${reducedMotion}`);
+      throw new Error(`Empty vehicle mask (${reducedMotion}): ${String(error)}`, { cause: error });
+    } finally {
+      await page.close();
+    }
+  }
 }
