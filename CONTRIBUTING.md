@@ -14,8 +14,8 @@ corepack pnpm dev
 ```
 
 Open `http://127.0.0.1:5173/`. Reuse the existing Next.js server for this checkout.
-The site has no test or editor middleware. Browser checks use their own Vite
-server on port 5174, and the vehicle editor is a separate app on port 5175. See
+The vehicle creator is part of the site at `/vehicle-creator/`. Browser checks
+use their own Vite server on port 5174; test fixtures stay outside the site. See
 the [site guide](apps/site/README.md) for the static export, route layouts, and
 Open Graph image, and the [testing guide](tests/README.md) for fixtures.
 

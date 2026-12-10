@@ -30,7 +30,6 @@ export default tseslint.config(
     files: [
       'packages/*/src/**/*.{ts,tsx}',
       'apps/site/src/**/*.{ts,tsx}',
-      'apps/vehicle-editor/src/**/*.{ts,tsx}',
       'apps/extension/entrypoints/**/*.{ts,tsx}',
       'apps/extension/*.ts',
       'apps/desktop/src/**/*.{ts,tsx,cts}',
@@ -40,7 +39,6 @@ export default tseslint.config(
       'tests/**/*.{mjs,ts,tsx}',
       'vitest*.config.ts',
       'apps/site/*.ts',
-      'apps/vehicle-editor/*.ts',
     ],
     languageOptions: {
       globals: { ...globals.browser, ...globals.node },
@@ -54,11 +52,7 @@ export default tseslint.config(
     },
   },
   {
-    files: [
-      'packages/*/src/**/*.{ts,tsx}',
-      'apps/site/src/**/*.{ts,tsx}',
-      'apps/vehicle-editor/src/**/*.{ts,tsx}',
-    ],
+    files: ['packages/*/src/**/*.{ts,tsx}', 'apps/site/src/**/*.{ts,tsx}'],
     plugins: { 'react-hooks': reactHooks, 'react-refresh': reactRefresh },
     rules: {
       'react-hooks/rules-of-hooks': 'error',

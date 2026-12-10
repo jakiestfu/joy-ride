@@ -10,7 +10,7 @@ const navLink =
   'inline-flex items-center justify-center whitespace-nowrap text-muted-foreground no-underline hover:text-foreground';
 
 type SiteNavbarProps = {
-  page: 'home' | 'docs';
+  page: 'home' | 'docs' | 'creator';
   theme: DemoTheme;
   onTheme: () => void;
   onEmbed?: () => void;
@@ -34,11 +34,22 @@ export const SiteNavbar = ({ page, theme, onTheme, onEmbed }: SiteNavbarProps) =
           className={` ${navLink} px-3 py-2 text-[13px] aria-[current=page]:font-semibold aria-[current=page]:text-foreground max-[760px]:px-[5px] max-[760px]:text-xs max-[480px]:px-1 max-[480px]:text-[11px] `}
           aria-current={page === 'docs' ? 'page' : undefined}
         >
-          Documentation
+          <span className="max-[760px]:hidden">Documentation</span>
+          <span className="hidden max-[760px]:inline">Docs</span>
+        </Link>
+        <Link
+          href="/vehicle-creator/"
+          prefetch={false}
+          aria-label="Create Vehicle"
+          className={`${navLink} px-3 py-2 text-[13px] aria-[current=page]:font-semibold aria-[current=page]:text-foreground max-[760px]:px-[5px] max-[760px]:text-xs max-[480px]:px-1 max-[480px]:text-[11px]`}
+          aria-current={page === 'creator' ? 'page' : undefined}
+        >
+          <span className="max-[760px]:hidden">Create Vehicle</span>
+          <span className="hidden max-[760px]:inline">Create</span>
         </Link>
         <a
           href="https://github.com/jakiestfu/joy-ride"
-          className={` ${navLink} size-9 `}
+          className={` ${navLink} size-9 max-[400px]:hidden `}
           aria-label="Joy Ride on GitHub"
           title="GitHub"
           target="_blank"

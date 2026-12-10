@@ -1,4 +1,5 @@
 import { BrowserSession } from '@joy-ride/browser';
+import { arrivalEntry } from '../../../scenes/arrival.ts';
 import type { GameWorld } from '@joy-ride/engine/engine';
 import { getVehiclePreset } from '@joy-ride/engine/vehicles';
 import type { Renderer } from '@joy-ride/engine/rendering';
@@ -33,15 +34,7 @@ const session = new BrowserSession(canvas, {
   },
 });
 
-// Capture-only recipe: these are the homepage's entrance parameters, copied deliberately.
-const scenes = {
-  'scene-1': () =>
-    session.handle.enterAt({
-      target: document.querySelector('#arrival')!,
-      approach: { angleRad: -0.12, distancePx: 380, initialSpeedMps: 31, fadeFraction: 0.5 },
-      handbrake: { steer: -0.16 },
-    }),
-};
+const scenes = { 'scene-1': () => session.handle.enterAt(arrivalEntry) };
 
 const sceneCapture = {
   get ready() {

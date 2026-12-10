@@ -437,7 +437,7 @@ Liquid doses are engine units, not litres. The `toolsEnabled` switch and ghost r
 
 ### Vehicle definition fields
 
-A `VehicleDefinition` is a deep partial of `VehiclePreset` without its engine ID, plus required `base`, optional `appearance`, and `slots`. Inherit a built-in and override only what you need. For image and physics tuning, run `pnpm run vehicle-editor` from the Joy Ride repository. The editor opens separately from the runtime dialog.
+A `VehicleDefinition` is a deep partial of `VehiclePreset` without its engine ID, plus required `base`, optional `appearance`, and `slots`. Inherit a built-in and override only what you need. Use the [vehicle creator](https://jakiestfu.github.io/joy-ride/vehicle-creator/) to upload an image, tune physics, and place wheels, lights, and exhaust. Export editable JSON, download the image asset, or copy JavaScript that mounts your vehicle. The creator is a site page; the runtime dialog keeps everyday vehicle selection and settings.
 
 | Group                | Fields                                                                                                                                                                                                                                                           |
 | -------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -460,7 +460,7 @@ A `VehicleDefinition` is a deep partial of `VehiclePreset` without its engine ID
 
 Image `crop` has normalized `x`, `y`, `width`, and `height`. `bodyWidthRatio` is the painted body span as a fraction of that crop's height, excluding mirrors. Body width comes from `geometry.widthM`; length follows the cropped artwork's aspect ratio with one uniform scale. Authored `geometry.lengthM` should match that painted length. `vehicleSpriteMetrics`, `vehicleFromSpriteAlpha`, and `vehicleImageFootprint` from `@joy-ride/engine/vehicles` share this analysis and transform across imports, rendering, collision masks, and previews. `wheelVisualScale` optionally adjusts tire `length` and `width` without changing their contact positions.
 
-Mounts use body-local metres: positive X points toward the nose and positive Y toward the driver's side. Lamps use mirrored `{xM,yM}` positions. Exhaust `outlets` are independent points used by pipe mouths and effects, so a side exit or asymmetric pair need not mirror; `[]` disables the outlets. Without explicit points, `layout` selects `left`, `right`, `center`, or `left-right`. In the vehicle editor's **Place vehicle points**, choose **Exhaust outlets**, select an outlet, and click its position. Outlets can be added or removed; changing the layout resets custom positions.
+Mounts use body-local metres: positive X points toward the nose and positive Y toward the driver's side. Lamps use mirrored `{xM,yM}` positions. Exhaust `outlets` are independent points used by pipe mouths and effects, so a side exit or asymmetric pair need not mirror; `[]` disables the outlets. Without explicit points, `layout` selects `left`, `right`, `center`, or `left-right`. In the vehicle creator's **Place vehicle points**, choose **Exhaust outlets**, select an outlet, and click its position. Outlets can be added or removed; changing the layout resets custom positions.
 
 ## Fire and liquids
 

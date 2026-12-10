@@ -172,7 +172,7 @@ corepack pnpm dev
 
 Open `http://127.0.0.1:5173/`. Run `corepack pnpm check` for tests and performance checks, or `corepack pnpm build` for the production site. Run `pre-commit install` once to enable commit checks.
 
-For vehicle tuning and JSON import/export, run `pnpm run vehicle-editor`. See the [vehicle editor guide](docs/vehicle-editor.md).
+Use the [vehicle creator](https://jakiestfu.github.io/joy-ride/vehicle-creator/) to upload artwork, tune handling, test drive your edits, and copy ready-to-use JavaScript. It also runs at `/vehicle-creator/` during local development. See the [creator guide](docs/vehicle-editor.md).
 
 For transparent vehicle scene PNGs, run `pnpm screenshots`; its independent test fixture server starts automatically. Run `pnpm screenshots --readme --once` to refresh both the framed README stills and one-shot WebP scenes in one pass. The animation ends after the car stops and the smoke clears. See [scene captures](tests/README.md#scene-captures) for options.
 

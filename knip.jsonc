@@ -19,10 +19,6 @@
       // The package script runs its own declared Electron binary.
       "ignoreBinaries": ["electron"],
     },
-    "apps/vehicle-editor": {
-      "entry": ["src/main.tsx"],
-      "ignoreDependencies": ["tailwindcss"],
-    },
     "apps/site": {
       "entry": ["src/app/**/{page,layout,opengraph-image}.tsx", "next.config.ts"],
       // Tailwind is resolved from the UI package's CSS @import, outside Knip's JS graph.

@@ -4,15 +4,14 @@ The root manifest defines `@joy-ride/game`; `packages/embed/dist/` holds its pub
 
 ## Where code belongs
 
-| Package               | Responsibility                                                                |
-| --------------------- | ----------------------------------------------------------------------------- |
-| `packages/engine`     | Driving physics, world state, page-object rules, rendering, and audio.        |
-| `packages/browser`    | Browser sessions, input, page integration, arrivals, and resource cleanup.    |
-| `packages/ui`         | Optional React components, vehicle settings, documentation, and logo artwork. |
-| `packages/embed`      | Private assembly package for the public API, browser script, and bookmarklet. |
-| `apps/site`           | Next.js static site: playable demo and API guide.                             |
-| `apps/vehicle-editor` | Independent Vite developer app for vehicle authoring.                         |
-| `tests/browser`       | Test-owned HTML fixtures and their Vite server configuration.                 |
+| Package            | Responsibility                                                                |
+| ------------------ | ----------------------------------------------------------------------------- |
+| `packages/engine`  | Driving physics, world state, page-object rules, rendering, and audio.        |
+| `packages/browser` | Browser sessions, input, page integration, arrivals, and resource cleanup.    |
+| `packages/ui`      | Optional React components, vehicle settings, documentation, and logo artwork. |
+| `packages/embed`   | Private assembly package for the public API, browser script, and bookmarklet. |
+| `apps/site`        | Next.js static site: playable demo, API guide, and vehicle creator.           |
+| `tests/browser`    | Test-owned HTML fixtures and their Vite server configuration.                 |
 
 `browser` depends on `engine`; `ui` depends on both; `embed` assembles all three. Dependencies must not form cycles. Engine and browser code stay independent of React.
 
@@ -83,9 +82,10 @@ shared UI controls; `app/globals.css` supplies only stylesheet imports, the loca
 font, and global runtime variables.
 
 The Next.js site uses port 5173. Browser testing commands independently start or
-reuse Vite on port 5174 through `scripts/browser-fixtures.ts`. The vehicle editor
-uses its own app and port 5175. Test fixtures and editor routes are not served or
-exported by Next.js. See the [site guide](../apps/site/README.md),
+reuse Vite on port 5174 through `scripts/browser-fixtures.ts`. The vehicle creator
+lives under `app/vehicle-creator/` and is included in the static site export. Its
+editor loads only on that route, outside the homepage and npm runtime. Test fixtures
+are not served or exported by Next.js. See the [site guide](../apps/site/README.md),
 [testing guide](../tests/README.md), and [editor guide](vehicle-editor.md).
 
 ## Working across boundaries

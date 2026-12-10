@@ -1,4 +1,5 @@
 import type { FocusAudit } from '../tests/browser/fixtures/focus';
+import type { RecordingCapture } from '../tests/browser/fixtures/recording-capture';
 import type { SceneCapture } from '../tests/browser/fixtures/scene-capture';
 import type { PickupReview } from '../tests/browser/fixtures/pickup-shimmer';
 import type { ObjectiveReview } from '../tests/browser/fixtures/objectives';
@@ -21,6 +22,7 @@ declare global {
     focusAudit: FocusAudit;
     ride: RideController;
     sceneCapture: SceneCapture;
+    recordingCapture: RecordingCapture;
     pickupReview: PickupReview;
     objectiveReview: ObjectiveReview;
     driveReview: { world: GameWorld; session: BrowserSession; collected?: readonly PickupPulse[] };

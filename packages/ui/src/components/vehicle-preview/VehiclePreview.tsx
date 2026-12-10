@@ -19,6 +19,7 @@ import { Simulation, magnitude } from '@joy-ride/engine/simulation';
 import { VehicleEntity, type VehiclePreset, type VehicleTool } from '@joy-ride/engine/vehicles';
 
 import { Button } from '../ui/button';
+import { Checkbox } from '../ui/checkbox';
 import { Tabs, TabsList, TabsTrigger } from '../ui/tabs';
 import { vehiclePreviewInput } from './vehicle-preview-input';
 import { vehiclePreviewScale } from './vehicle-preview-framing';
@@ -43,6 +44,8 @@ export function VehiclePreview({
   availableTools,
   masterVolume = 1,
   showVehicleNames = true,
+  debug = false,
+  onDebugChange,
 }: {
   preset: VehiclePreset;
   point?: VehiclePoint | null;
@@ -51,6 +54,8 @@ export function VehiclePreview({
   availableTools: readonly VehicleTool[];
   masterVolume?: number;
   showVehicleNames?: boolean;
+  debug?: boolean;
+  onDebugChange?: (enabled: boolean) => void;
 }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const runtime = useRef<{
@@ -85,7 +90,7 @@ export function VehiclePreview({
   const previewVolume = masterVolume > 0 ? masterVolume : 0.65;
   const states = previewStates.filter(({ tool }) => !tool || availableTools.includes(tool));
   const activeState = states.some(({ value }) => value === state) ? state : 'idle';
-  const live = useRef({ preset, point, exhaustIndex, dark, state, held, masterVolume });
+  const live = useRef({ preset, point, exhaustIndex, dark, state, held, masterVolume, debug });
   live.current = {
     preset,
     point,
@@ -94,7 +99,11 @@ export function VehiclePreview({
     state: activeState,
     held,
     masterVolume: previewVolume,
+    debug,
   };
+  useEffect(() => {
+    runtime.current?.renderer.setDebugEnabled(debug);
+  }, [debug]);
   const stop = () => {
     setHeld(null);
     runtime.current?.sound?.setHorn(false);
@@ -108,6 +117,7 @@ export function VehiclePreview({
     sim.barrier = false;
     const vehicle = new VehicleEntity('preview', sim);
     const renderer = new Renderer(canvas, false, 'high', true);
+    renderer.setDebugEnabled(live.current.debug);
     renderer.deadZone = false;
     renderer.cameraSmoothing = 0;
     renderer.setTireSmokeEnabled(false);
@@ -317,7 +327,7 @@ export function VehiclePreview({
       >
         <canvas
           ref={canvasRef}
-          className={`block h-[220px] w-full max-sm:h-[190px] ${onPlace && point ? 'cursor-crosshair' : ''}`}
+          className={`block w-full ${debug ? 'h-[360px] max-sm:h-[320px]' : 'h-[220px] max-sm:h-[190px]'} ${onPlace && point ? 'cursor-crosshair' : ''}`}
           style={{ visibility: imageLoading || imageFailed ? 'hidden' : 'visible' }}
           role="img"
           aria-label={`${showVehicleNames ? preset.name : 'Vehicle'} ${activeState} preview${point ? `; place ${point}` : ''}`}
@@ -378,11 +388,20 @@ export function VehiclePreview({
         {(activeState === 'boosting' || held === 'engine') && (
           <output
             aria-label="Simulated speed"
-            className="pointer-events-none absolute bottom-3 right-3 text-[10px] tabular-nums"
+            className={`pointer-events-none absolute right-3 text-[10px] tabular-nums ${onDebugChange ? 'bottom-10' : 'bottom-3'}`}
             style={{ color: dark ? '#aaa' : '#737373' }}
           >
             {previewSpeed} mph
           </output>
+        )}
+        {onDebugChange && (
+          <label
+            className="absolute bottom-3 right-3 flex cursor-pointer items-center gap-2 text-xs"
+            style={{ color: dark ? '#aaa' : '#737373' }}
+          >
+            <Checkbox checked={debug} onCheckedChange={(value) => onDebugChange(!!value)} />
+            Debug
+          </label>
         )}
       </div>
       <div className="flex flex-wrap items-center gap-2">

@@ -66,6 +66,8 @@ const languageNames: Record<CodeLanguage, string> = {
 
 export type CodeBlockProps = {
   code: string;
+  /** Full clipboard text when the displayed example is abbreviated. */
+  copyValue?: string;
   language?: CodeLanguage;
   title?: string;
   toolbar?: ReactNode;
@@ -84,6 +86,7 @@ export type CodeBlockProps = {
 
 export function CodeBlock({
   code,
+  copyValue,
   language = 'text',
   title,
   toolbar,
@@ -126,7 +129,7 @@ export function CodeBlock({
         )}
         {copyable && (
           <CodeBlockActions>
-            <CodeBlockCopyButton value={code} aria-label={`Copy ${label}`} />
+            <CodeBlockCopyButton value={copyValue ?? code} aria-label={`Copy ${label}`} />
           </CodeBlockActions>
         )}
       </CodeBlockHeader>

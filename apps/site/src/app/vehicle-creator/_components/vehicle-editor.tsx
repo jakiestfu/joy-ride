@@ -1,5 +1,10 @@
-import { useEffect, useRef, useState } from 'react';
-import { DownloadSimpleIcon, UploadSimpleIcon } from '@phosphor-icons/react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
+import {
+  CrosshairIcon,
+  CaretDownIcon,
+  DownloadSimpleIcon,
+  UploadSimpleIcon,
+} from '@phosphor-icons/react';
 import {
   Button,
   Input,
@@ -13,10 +18,6 @@ import {
   Collapsible,
   CollapsibleTrigger,
   CollapsibleContent,
-  Accordion,
-  AccordionItem,
-  AccordionTrigger,
-  AccordionContent,
 } from '@joy-ride/ui/controls';
 import {
   copyVehiclePreset,
@@ -33,6 +34,10 @@ import {
 } from '@joy-ride/engine/vehicles';
 
 import { VehiclePreview, type VehiclePoint } from '@joy-ride/ui';
+import { overlayZIndex } from '@joy-ride/engine/rendering';
+import { useVehicleSetup } from './use-vehicle-setup';
+import { useTestDrive } from './use-test-drive';
+import { portablePreset, vehicleFilename, downloadFile } from './vehicle-export';
 
 type Tool = VehiclePoint;
 type NumericField = { path: string; label: string; min: number; max: number; step?: number };
@@ -154,23 +159,11 @@ async function vehicleImage(file: File, preset: VehiclePreset): Promise<VehicleP
   }
 }
 
-async function portablePreset(preset: VehiclePreset): Promise<VehiclePreset> {
-  if (!preset.image || preset.image.src.startsWith('data:')) return preset;
-  const response = await fetch(preset.image.src);
-  if (!response.ok) throw Error('Could not include the vehicle image in the JSON file.');
-  const blob = await response.blob();
-  if (blob.size > 2_000_000) throw Error('This vehicle image is too large for browser storage.');
-  const src = await new Promise<string>((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onload = () => resolve(String(reader.result));
-    reader.onerror = () => reject(Error('Could not include the vehicle image.'));
-    reader.readAsDataURL(blob);
-  });
-  return updated(preset, 'image.src', src);
-}
-
 export function VehicleEditor({
   preset,
+  imagePrompt,
+  library,
+  status,
   createNew = false,
   garage,
   onSave,
@@ -179,6 +172,9 @@ export function VehicleEditor({
   availableTools = vehicleTools.map((tool) => tool.id),
 }: {
   preset: VehiclePreset;
+  imagePrompt: string;
+  library: ReactNode;
+  status: string;
   createNew?: boolean;
   garage: readonly VehiclePreset[];
   onSave: (value: VehiclePreset) => void | Promise<void>;
@@ -204,6 +200,22 @@ export function VehicleEditor({
       setTool(null);
   }, [tool, showRockets, showGuns, showFlames]);
   const [error, setError] = useState('');
+  const [exporting, setExporting] = useState(false);
+  const [debug, setDebug] = useState(false);
+  const [pointsOpen, setPointsOpen] = useState(false);
+  const [floatingEnd, setFloatingEnd] = useState(false);
+  const test = useTestDrive(draft, debug, setError);
+  useEffect(() => {
+    if (!test.testing || !test.trigger.current) {
+      setFloatingEnd(false);
+      return;
+    }
+    const observer = new IntersectionObserver(([entry]) => setFloatingEnd(!entry.isIntersecting), {
+      rootMargin: '-90px 0px 0px 0px',
+    });
+    observer.observe(test.trigger.current);
+    return () => observer.disconnect();
+  }, [test.testing, test.trigger]);
   const imageInput = useRef<HTMLInputElement>(null);
   const jsonInput = useRef<HTMLInputElement>(null);
   const set = (path: string, value: unknown) =>
@@ -283,20 +295,33 @@ export function VehicleEditor({
     }
     if (jsonInput.current) jsonInput.current.value = '';
   };
-  const download = async () => {
+  const download = async (kind: 'json' | 'image') => {
+    setExporting(true);
     try {
-      const portable = await portablePreset(parseVehiclePreset(draft));
-      const url = URL.createObjectURL(
-        new Blob([JSON.stringify(portable, null, 2)], { type: 'application/json' }),
-      );
-      const link = document.createElement('a');
-      link.href = url;
-      link.download = `${draft.name.toLowerCase().replace(/[^a-z0-9]+/g, '-') || 'vehicle'}.json`;
-      link.click();
-      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      const validated = parseVehiclePreset(draft);
+      const name = vehicleFilename(validated);
+      if (kind === 'image') {
+        if (!validated.image) throw Error('Add a vehicle image first.');
+        const response = await fetch(validated.image.src);
+        if (!response.ok) throw Error('Could not download the vehicle image.');
+        const blob = await response.blob();
+        const extension =
+          blob.type === 'image/png' ? 'png' : blob.type === 'image/jpeg' ? 'jpg' : 'webp';
+        downloadFile(`${name}.${extension}`, blob);
+      } else {
+        const portable = await portablePreset(validated);
+        downloadFile(
+          `${name}.json`,
+          new Blob([JSON.stringify(portable, null, 2)], {
+            type: 'application/json',
+          }),
+        );
+      }
       setError('');
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : 'Export failed.');
+    } finally {
+      setExporting(false);
     }
   };
   const save = async () => {
@@ -346,6 +371,12 @@ export function VehicleEditor({
         ))}
     </div>
   );
+  const setup = useVehicleSetup({
+    draft,
+    imagePrompt,
+    onReplaceImage: () => imageInput.current?.click(),
+    onDownloadImage: () => void download('image'),
+  });
   const pointLabels: Record<Tool, string> = {
     front: 'Front wheels',
     rear: 'Rear wheels',
@@ -356,28 +387,101 @@ export function VehicleEditor({
     exhaust: 'Exhaust outlets',
   };
   return (
-    <div className="flex min-h-0 flex-1 flex-col text-sm">
-      <div className="min-h-0 flex-1 overflow-auto">
-        <div className="grid items-start gap-4 p-4 md:grid-cols-[minmax(0,1.35fr)_minmax(230px,.8fr)]">
-          <section className="grid min-w-0 gap-4">
-            <VehiclePreview
-              preset={draft}
-              point={hoveredTool ?? tool}
-              exhaustIndex={selectedExhaustIndex}
-              onPlace={tool ? place : undefined}
-              availableTools={availableTools}
-            />
-            <Accordion
-              onValueChange={(value) => {
-                if (!value.includes('points')) {
-                  setTool(null);
-                  setHoveredTool(null);
-                }
-              }}
+    <div className="grid gap-8 text-sm">
+      <div className="grid min-w-0 gap-6">
+        <fieldset
+          disabled={test.testing}
+          className="m-0 flex min-w-0 flex-wrap items-center justify-between gap-3 border-0 border-b border-solid border-border p-0 pb-4"
+          data-jr-ui=""
+        >
+          {library}
+          <div className="flex gap-1">
+            <Button size="sm" variant="ghost" onClick={() => jsonInput.current?.click()}>
+              <UploadSimpleIcon /> Import JSON
+            </Button>
+            <Button
+              size="sm"
+              variant="ghost"
+              disabled={exporting}
+              onClick={() => void download('json')}
             >
-              <AccordionItem value="points">
-                <AccordionTrigger>Place vehicle points</AccordionTrigger>
-                <AccordionContent className="grid gap-3">
+              <DownloadSimpleIcon /> Export JSON
+            </Button>
+          </div>
+        </fieldset>
+        <p className="m-0 text-xs text-muted-foreground" role="status">
+          {status}
+        </p>
+        <input
+          ref={imageInput}
+          type="file"
+          accept="image/png,image/jpeg,image/webp"
+          hidden
+          onChange={(event) => void upload(event.target.files?.[0])}
+        />
+        <input
+          ref={jsonInput}
+          type="file"
+          accept=".json,application/json"
+          hidden
+          onChange={(event) => void importJson(event.target.files?.[0])}
+        />
+        <div className="grid items-start gap-8 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] lg:gap-12">
+          <section className="grid min-w-0 gap-5">
+            <div ref={test.anchor}>
+              {test.testing ? (
+                <div
+                  className="flex flex-col items-center justify-end gap-2 pb-4 text-center text-muted-foreground"
+                  style={{ height: test.previewHeight }}
+                  role="status"
+                >
+                  <p>{test.ready ? 'Your vehicle is on the page.' : 'Starting test drive…'}</p>
+                  <p className="text-xs">
+                    Drive with WASD or the arrow keys. End the test drive or press Esc to keep
+                    editing.
+                  </p>
+                </div>
+              ) : (
+                <VehiclePreview
+                  preset={draft}
+                  point={hoveredTool ?? tool}
+                  exhaustIndex={selectedExhaustIndex}
+                  onPlace={tool ? place : undefined}
+                  availableTools={availableTools}
+                  debug={debug}
+                  onDebugChange={setDebug}
+                />
+              )}
+            </div>
+            <Collapsible
+              open={pointsOpen}
+              onOpenChange={(open) => {
+                setPointsOpen(open);
+                setTool(open ? 'front' : null);
+                setHoveredTool(null);
+              }}
+              className="grid gap-3"
+              data-jr-ui=""
+            >
+              <div className="flex flex-wrap items-center gap-2">
+                <Button
+                  ref={test.trigger}
+                  disabled={!draft.image}
+                  className={test.testing ? 'bg-red-600 text-white hover:bg-red-700' : ''}
+                  onClick={() => (test.testing ? test.stop() : test.start())}
+                >
+                  {test.testing ? 'End test drive' : 'Start test drive'}
+                </Button>
+                <CollapsibleTrigger render={<Button variant="outline" disabled={test.testing} />}>
+                  <CrosshairIcon /> Place vehicle points
+                  <CaretDownIcon className={pointsOpen ? 'rotate-180' : ''} />
+                </CollapsibleTrigger>
+              </div>
+              <p className="m-0 text-xs text-muted-foreground">
+                Position wheels, lights, exhaust, and tools on the car.
+              </p>
+              <CollapsibleContent>
+                <fieldset disabled={test.testing} className="m-0 grid min-w-0 gap-3 border-0 p-0">
                   <p className="text-xs text-muted-foreground">
                     Select a part, then click its position on the car. Paired points mirror
                     automatically. Exhaust outlets are placed individually.
@@ -421,6 +525,7 @@ export function VehicleEditor({
                         variant="link"
                         size="sm"
                         onClick={() => {
+                          setPointsOpen(false);
                           setTool(null);
                           setHoveredTool(null);
                         }}
@@ -491,39 +596,18 @@ export function VehicleEditor({
                       </p>
                     </div>
                   )}
-                </AccordionContent>
-              </AccordionItem>
-            </Accordion>
-            <div className="flex flex-wrap gap-2">
-              <Button size="sm" variant="outline" onClick={() => imageInput.current?.click()}>
-                <UploadSimpleIcon /> Replace image
-              </Button>
-              <Button size="sm" variant="ghost" onClick={() => jsonInput.current?.click()}>
-                Import JSON
-              </Button>
-              <Button size="sm" variant="ghost" onClick={() => void download()}>
-                <DownloadSimpleIcon /> Export JSON
-              </Button>
-              <input
-                ref={imageInput}
-                type="file"
-                accept="image/png,image/jpeg,image/webp"
-                hidden
-                onChange={(event) => void upload(event.target.files?.[0])}
-              />
-              <input
-                ref={jsonInput}
-                type="file"
-                accept=".json,application/json"
-                hidden
-                onChange={(event) => void importJson(event.target.files?.[0])}
-              />
-            </div>
-            <p className="text-xs leading-relaxed text-muted-foreground">
-              Top-down image, nose facing right. Body size comes from the cutout.
-            </p>
+                </fieldset>
+              </CollapsibleContent>
+            </Collapsible>
+            <fieldset disabled={test.testing} className="m-0 min-w-0 border-0 p-0">
+              {setup.imageStep}
+            </fieldset>
           </section>
-          <section className="grid min-w-0 gap-5">
+          <fieldset
+            disabled={test.testing}
+            className="m-0 grid min-w-0 gap-5 border-0 p-0"
+            data-jr-ui=""
+          >
             <div className="grid grid-cols-2 gap-3">
               {(['name', 'make', 'model', 'year'] as const).map((key) => (
                 <label
@@ -577,47 +661,61 @@ export function VehicleEditor({
               />{' '}
               Turbo
             </label>
-            <Collapsible className="grid gap-3">
-              <CollapsibleTrigger
-                render={<Button variant="ghost" className="justify-between px-0" />}
-              >
-                Advanced tuning <span aria-hidden="true">⌄</span>
-              </CollapsibleTrigger>
-              <CollapsibleContent>
-                <Tabs defaultValue="handling">
-                  <TabsList className="w-full">
-                    <TabsTrigger value="handling">Handling</TabsTrigger>
-                    <TabsTrigger value="power">Power</TabsTrigger>
-                    <TabsTrigger value="weapons">Tools</TabsTrigger>
-                    <TabsTrigger value="sound">Sound</TabsTrigger>
-                  </TabsList>
-                  {Object.keys(fields).map((group) => (
-                    <TabsContent key={group} value={group}>
-                      {numericFields(group as keyof typeof fields)}
-                    </TabsContent>
-                  ))}
-                </Tabs>
-              </CollapsibleContent>
-            </Collapsible>
-          </section>
+            <section className="grid gap-3" aria-label="Advanced tuning">
+              <h2 className="m-0 text-lg font-semibold tracking-tight">Advanced tuning</h2>
+              <Tabs defaultValue="handling">
+                <TabsList className="w-full">
+                  <TabsTrigger value="handling">Handling</TabsTrigger>
+                  <TabsTrigger value="power">Power</TabsTrigger>
+                  <TabsTrigger value="weapons">Tools</TabsTrigger>
+                  <TabsTrigger value="sound">Sound</TabsTrigger>
+                </TabsList>
+                {Object.keys(fields).map((group) => (
+                  <TabsContent key={group} value={group}>
+                    {numericFields(group as keyof typeof fields)}
+                  </TabsContent>
+                ))}
+              </Tabs>
+            </section>
+          </fieldset>
         </div>
-      </div>
-      <div className="flex shrink-0 flex-wrap items-center gap-2 border-t border-border p-4">
-        <span role="status" className="min-w-0 flex-1 text-xs text-destructive">
-          {error}
-        </span>
-        {!createNew && (isCustomVehicle(preset.id) || isOverriddenVehicle(preset.id)) && (
-          <Button variant="ghost" size="sm" onClick={() => onDelete(preset.id)}>
-            {isCustomVehicle(preset.id) ? 'Delete vehicle' : 'Restore original'}
+        <fieldset
+          disabled={test.testing}
+          className="m-0 flex min-w-0 flex-wrap items-center gap-2 border-0 border-t border-solid border-border p-0 pt-4"
+          data-jr-ui=""
+        >
+          <span
+            role="status"
+            className={`min-w-0 basis-full text-xs sm:basis-auto sm:flex-1 ${error ? 'text-destructive' : 'text-muted-foreground'}`}
+          >
+            {error || 'Saving is optional. Test drive and code use your current edits.'}
+          </span>
+          {!createNew && (isCustomVehicle(preset.id) || isOverriddenVehicle(preset.id)) && (
+            <Button variant="ghost" size="sm" onClick={() => onDelete(preset.id)}>
+              {isCustomVehicle(preset.id) ? 'Delete vehicle' : 'Restore original'}
+            </Button>
+          )}
+          <Button variant="outline" size="sm" onClick={onClose}>
+            Discard changes
           </Button>
-        )}
-        <Button variant="outline" size="sm" onClick={onClose}>
-          Cancel
-        </Button>
-        <Button size="sm" onClick={() => void save()}>
-          Save vehicle
-        </Button>
+          <Button variant="outline" size="sm" onClick={() => void save()}>
+            Save vehicle
+          </Button>
+        </fieldset>
       </div>
+      {setup.useSteps}
+      {test.simulation}
+      {test.testing && floatingEnd && (
+        <div
+          className="fixed right-5 top-[calc(var(--site-nav-height)_+_12px)] flex items-center gap-3 rounded-lg border border-border bg-background p-2 shadow-lg"
+          style={{ zIndex: overlayZIndex('dialog') }}
+          data-jr-ui=""
+        >
+          <Button className="bg-red-600 text-white hover:bg-red-700" onClick={test.stop}>
+            End test drive
+          </Button>
+        </div>
+      )}
     </div>
   );
 }

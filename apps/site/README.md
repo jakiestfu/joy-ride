@@ -55,6 +55,7 @@ Run `pnpm build` for a static site build, or `pnpm build:pages` for the GitHub P
 base path and distributable embed files. Next's `opengraph-image.tsx` metadata route
 uses `ImageResponse` to render the social preview during the static build.
 
-The [vehicle editor](../../docs/vehicle-editor.md) is a separate app in
-`apps/vehicle-editor`, running on port 5175. It is not part of this Next.js app or
-its production export.
+The [vehicle creator](../../docs/vehicle-editor.md) lives at `/vehicle-creator/`
+and is included in the static export. It loads its browser-only editor on that
+route, with image, JSON, and JavaScript downloads. Saved vehicles use the same
+browser library as the playground. There is no separate editor server.

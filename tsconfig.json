@@ -15,11 +15,9 @@
   "include": [
     "packages/*/src",
     "apps/site/src",
-    "apps/vehicle-editor/src",
     "packages/embed/vite.config.ts",
     "vitest*.config.ts",
     "apps/site/next.config.ts",
-    "apps/vehicle-editor/vite.config.ts",
     "packages/engine/vite.config.ts",
     "packages/browser/vite.config.ts",
     "packages/ui/vite.config.ts"

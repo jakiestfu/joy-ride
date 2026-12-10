@@ -8,7 +8,7 @@
 
 ## Contribute or release
 
-- [Vehicle editor](vehicle-editor.md): tune a vehicle and export its preset.
+- [Vehicle creator](vehicle-editor.md): make a vehicle and download its image, preset, and JavaScript.
 - [Package architecture](package-architecture.md): where code belongs.
 - [Testing guide](../tests/README.md): checks and browser fixtures.
 - [Publishing guide](npm-publishing.md): build and publish the npm package.

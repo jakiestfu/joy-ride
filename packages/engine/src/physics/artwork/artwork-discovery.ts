@@ -31,6 +31,34 @@ export function restoreArtwork(run: TextRun): void {
   for (const glyph of run.glyphs) glyph.range.detach();
 }
 
+/** Reattach captured source nodes and rebuild live ranges invalidated by DOM removal. */
+export function restoreCapturedArtwork(run: TextRun): void {
+  if (!run.wrapper.isConnected && run.original.isConnected) run.original.replaceWith(run.wrapper);
+  if (run.original.parentNode !== run.wrapper) run.wrapper.append(run.original);
+  if (run.graphic) {
+    run.graphic.style.opacity = '0';
+    for (const glyph of run.glyphs) {
+      const range = document.createRange();
+      range.selectNode(run.original);
+      glyph.range = range;
+    }
+  } else if (typeof Text !== 'undefined' && run.original instanceof Text) {
+    run.original.data = run.source;
+    let glyphIndex = 0;
+    for (const { segment, index } of new Intl.Segmenter(undefined, {
+      granularity: 'grapheme',
+    }).segment(run.source)) {
+      if (/^\s+$/u.test(segment)) continue;
+      const glyph = run.glyphs[glyphIndex++];
+      if (!glyph) break;
+      const range = document.createRange();
+      range.setStart(run.original, index);
+      range.setEnd(run.original, index + segment.length);
+      glyph.range = range;
+    }
+  }
+}
+
 export function discoverTextArtwork(
   roots: { pushable: readonly Element[]; artwork: readonly Element[]; hud: ReadonlySet<Element> },
   measureCanvas: HTMLCanvasElement,

@@ -10,6 +10,7 @@ import {
   discoverTextArtwork,
   discoverGraphicArtwork,
   restoreArtwork,
+  restoreCapturedArtwork,
 } from '../artwork/artwork-discovery';
 import { ArtworkLayout } from '../artwork/artwork-layout';
 import { AutoPaint } from '../paint/auto-paint';
@@ -290,9 +291,7 @@ export class DomCollisions implements SceneGeometry {
     this.burnSprites.clear();
     this.textLayers.clear();
     this.fragmentAtlas.clear();
-    for (const run of this.runs)
-      if (!run.wrapper.isConnected && run.original.isConnected)
-        run.original.replaceWith(run.wrapper);
+    for (const run of this.runs) restoreCapturedArtwork(run);
     for (const [element, style] of state.styles) {
       element.style.opacity = style.opacity;
       element.style.scale = style.scale;
